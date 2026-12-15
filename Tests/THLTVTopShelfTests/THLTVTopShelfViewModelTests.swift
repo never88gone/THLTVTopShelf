@@ -60,4 +60,19 @@ final class THLTVTopShelfViewModelTests: XCTestCase {
         viewModel.toggleItemSelection(lastItem)
         XCTAssertEqual(viewModel.selectedItems.count, 1)
     }
+
+    func testSelectAppOriginalStyleAndRevertToItemSelection() {
+        let config = THLTVTopShelfConfiguration(storageKey: storageKey)
+        let viewModel = THLTVTopShelfPickerViewModel(configuration: config)
+
+        viewModel.selectStyle(.appOriginal)
+        XCTAssertEqual(viewModel.selectedStyle, .appOriginal)
+        XCTAssertFalse(viewModel.selectedStyle.usesSelectedItems)
+
+        if let firstItem = viewModel.availableItems.first {
+            viewModel.toggleItemSelection(firstItem)
+            XCTAssertEqual(viewModel.selectedStyle, .inset)
+            XCTAssertTrue(viewModel.selectedStyle.usesSelectedItems)
+        }
+    }
 }

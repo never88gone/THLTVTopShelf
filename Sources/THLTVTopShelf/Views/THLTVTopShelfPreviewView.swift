@@ -29,8 +29,20 @@ public final class THLTVTopShelfPreviewView: UIView {
         style: THLTVTopShelfStyle,
         imageShape: THLTVTopShelfImageShape,
         sectionTitle: String,
-        items: [THLTVTopShelfItem]
+        items: [THLTVTopShelfItem],
+        appDisplayName: String? = nil,
+        originalPreviewImageName: String? = nil
     ) {
+        if style == .appOriginal {
+            styleSummaryLabel.text = "App 原版 Top Shelf · 展示宿主应用自带原生顶部栏"
+            shelfContentContainer.subviews.forEach { $0.removeFromSuperview() }
+            renderAppOriginalPreview(
+                appDisplayName: appDisplayName,
+                originalPreviewImageName: originalPreviewImageName
+            )
+            return
+        }
+
         let shapeSuffix = style.supportsCustomImageShape ? " · \(imageShape.displayName)" : ""
         styleSummaryLabel.text = "\(style.displayName)\(shapeSuffix) · 共 \(items.count) 项"
 
@@ -42,6 +54,8 @@ public final class THLTVTopShelfPreviewView: UIView {
         }
 
         switch style {
+        case .appOriginal:
+            break
         case .sectioned:
             renderSectionedPreview(items: items, imageShape: imageShape, sectionTitle: sectionTitle)
         case .inset:
@@ -281,6 +295,82 @@ public final class THLTVTopShelfPreviewView: UIView {
             }
         }
         return imageView
+    }
+
+    private func renderAppOriginalPreview(
+        appDisplayName: String?,
+        originalPreviewImageName: String?
+    ) {
+        let container = UIView()
+        container.translatesAutoresizingMaskIntoConstraints = false
+        container.backgroundColor = theme.cardBackgroundColor
+        container.layer.cornerRadius = 16
+        container.layer.cornerCurve = .continuous
+        container.layer.borderWidth = 1.5
+        container.layer.borderColor = theme.accentColor.cgColor
+        container.clipsToBounds = true
+        shelfContentContainer.addSubview(container)
+
+        NSLayoutConstraint.activate([
+            container.topAnchor.constraint(equalTo: shelfContentContainer.topAnchor, constant: 4),
+            container.leadingAnchor.constraint(equalTo: shelfContentContainer.leadingAnchor, constant: 48),
+            container.trailingAnchor.constraint(equalTo: shelfContentContainer.trailingAnchor, constant: -48),
+            container.bottomAnchor.constraint(equalTo: shelfContentContainer.bottomAnchor, constant: -4)
+        ])
+
+        if let imageName = originalPreviewImageName, !imageName.isEmpty,
+           let customImage = UIImage(named: imageName) {
+            let previewImageView = UIImageView(image: customImage)
+            previewImageView.translatesAutoresizingMaskIntoConstraints = false
+            previewImageView.contentMode = .scaleAspectFill
+            container.addSubview(previewImageView)
+            NSLayoutConstraint.activate([
+                previewImageView.topAnchor.constraint(equalTo: container.topAnchor),
+                previewImageView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+                previewImageView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+                previewImageView.bottomAnchor.constraint(equalTo: container.bottomAnchor)
+            ])
+        }
+
+        let badgeOverlay = UIView()
+        badgeOverlay.translatesAutoresizingMaskIntoConstraints = false
+        badgeOverlay.backgroundColor = theme.previewOverlayColor
+        badgeOverlay.layer.cornerRadius = 14
+        badgeOverlay.layer.cornerCurve = .continuous
+
+        let stack = UIStackView()
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 8
+
+        let appTitle = (appDisplayName?.isEmpty == false) ? "\(appDisplayName!) " : ""
+        let titleLabel = UILabel()
+        titleLabel.text = "已选择「使用 \(appTitle)App 原版 Top Shelf」"
+        titleLabel.font = UIFont.systemFont(ofSize: 25, weight: .bold)
+        titleLabel.textColor = theme.artworkPrimaryTextColor
+
+        let subtitleLabel = UILabel()
+        subtitleLabel.text = "返回 Apple TV 主屏幕后，将显示宿主 App 原生内置静态 Top Shelf 或自定义原生内容"
+        subtitleLabel.font = UIFont.systemFont(ofSize: 19, weight: .medium)
+        subtitleLabel.textColor = theme.artworkSecondaryTextColor
+
+        stack.addArrangedSubview(titleLabel)
+        stack.addArrangedSubview(subtitleLabel)
+        container.addSubview(badgeOverlay)
+        badgeOverlay.addSubview(stack)
+
+        NSLayoutConstraint.activate([
+            badgeOverlay.centerXAnchor.constraint(equalTo: container.centerXAnchor),
+            badgeOverlay.centerYAnchor.constraint(equalTo: container.centerYAnchor),
+            badgeOverlay.leadingAnchor.constraint(greaterThanOrEqualTo: container.leadingAnchor, constant: 24),
+            badgeOverlay.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor, constant: -24),
+
+            stack.topAnchor.constraint(equalTo: badgeOverlay.topAnchor, constant: 16),
+            stack.bottomAnchor.constraint(equalTo: badgeOverlay.bottomAnchor, constant: -16),
+            stack.leadingAnchor.constraint(equalTo: badgeOverlay.leadingAnchor, constant: 28),
+            stack.trailingAnchor.constraint(equalTo: badgeOverlay.trailingAnchor, constant: -28)
+        ])
     }
 
     private func addEmptyHint() {

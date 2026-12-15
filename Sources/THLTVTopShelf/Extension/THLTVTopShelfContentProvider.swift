@@ -43,7 +43,18 @@ open class THLTVTopShelfContentProvider: TVTopShelfContentProvider {
             urlScheme: urlScheme,
             theme: theme
         )
+        if builder.shouldUseOriginalAppTopShelf() {
+            loadOriginalTopShelfContent(completionHandler: completionHandler)
+            return
+        }
         let content = builder.buildCurrentContent()
         completionHandler(content)
+    }
+
+    /// Called when the user chooses "App 原版" in the picker.
+    /// By default passes `nil` so tvOS renders the app's static `AppIcon.brandassets` Top Shelf image.
+    /// Host apps with existing custom dynamic Top Shelf logic can override this method.
+    open func loadOriginalTopShelfContent(completionHandler: @escaping (TVTopShelfContent?) -> Void) {
+        completionHandler(nil)
     }
 }

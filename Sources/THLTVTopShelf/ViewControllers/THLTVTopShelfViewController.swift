@@ -195,15 +195,27 @@ public final class THLTVTopShelfViewController: UIViewController {
             style: viewModel.selectedStyle,
             imageShape: viewModel.selectedImageShape,
             sectionTitle: viewModel.sectionTitle,
-            items: viewModel.selectedItems
+            items: viewModel.selectedItems,
+            appDisplayName: viewModel.configuration.appDisplayName,
+            originalPreviewImageName: viewModel.configuration.originalTopShelfPreviewImageName
         )
 
-        let shapeHint = viewModel.selectedStyle.supportsCustomImageShape
-            ? "当前比例：\(viewModel.selectedImageShape.displayName)"
-            : "当前模式使用固定宽屏比例（切换为卡片分组可自定义）"
+        let shapeHint: String
+        if viewModel.selectedStyle == .appOriginal {
+            shapeHint = "当前使用 App 原版 Top Shelf（无需设置比例）"
+        } else if viewModel.selectedStyle.supportsCustomImageShape {
+            shapeHint = "当前比例：\(viewModel.selectedImageShape.displayName)"
+        } else {
+            shapeHint = "当前模式使用固定宽屏比例（切换为卡片分组可自定义）"
+        }
         shapeHeader.configure(title: "卡片比例", detail: shapeHint, theme: theme)
 
-        let itemDetail = "已选 \(viewModel.selectedItems.count) / \(viewModel.configuration.maxSelectedItems) 项（点击卡片可勾选或取消）"
+        let itemDetail: String
+        if viewModel.selectedStyle == .appOriginal {
+            itemDetail = "当前使用 App 原版 Top Shelf（点击任意卡片可切回自定义内容）"
+        } else {
+            itemDetail = "已选 \(viewModel.selectedItems.count) / \(viewModel.configuration.maxSelectedItems) 项（点击卡片可勾选或取消）"
+        }
         itemsHeader.configure(title: "展示内容", detail: itemDetail, theme: theme)
 
         let activeShape: THLTVTopShelfImageShape = viewModel.selectedStyle.supportsCustomImageShape
@@ -255,7 +267,9 @@ extension THLTVTopShelfViewController: UICollectionViewDataSource, UICollectionV
                 : .hdtv
             cell.configure(
                 item: item,
-                selectionOrder: viewModel.selectionOrder(for: item.id),
+                selectionOrder: viewModel.selectedStyle.usesSelectedItems
+                    ? viewModel.selectionOrder(for: item.id)
+                    : nil,
                 imageShape: activeShape,
                 theme: theme
             )

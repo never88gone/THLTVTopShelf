@@ -49,7 +49,9 @@ public final class THLTVTopShelfPickerViewModel {
         selectedStyle = preset.style
         selectedImageShape = preset.imageShape
         sectionTitle = preset.sectionTitle
-        selectedItems = Array(preset.items.prefix(configuration.maxSelectedItems))
+        if preset.style != .appOriginal {
+            selectedItems = Array(preset.items.prefix(configuration.maxSelectedItems))
+        }
         hasUnsavedChanges = true
         onStateChanged?()
         onStatusMessage?("已切换方案「\(preset.name)」，点击右上角保存即可应用到桌面")
@@ -59,7 +61,14 @@ public final class THLTVTopShelfPickerViewModel {
     public func selectStyle(_ style: THLTVTopShelfStyle) {
         guard selectedStyle != style else { return }
         selectedStyle = style
-        selectedPresetID = nil
+        selectedPresetID = (style == .appOriginal) ? "preset.app_original" : nil
+        if style != .appOriginal && selectedItems.isEmpty {
+            let fallback = catalog.defaultSelection(
+                appDisplayName: configuration.appDisplayName,
+                urlScheme: configuration.urlScheme
+            )
+            selectedItems = Array(fallback.selectedItems.prefix(configuration.maxSelectedItems))
+        }
         hasUnsavedChanges = true
         onStateChanged?()
     }
@@ -75,6 +84,10 @@ public final class THLTVTopShelfPickerViewModel {
 
     /// Toggles selection of a Top Shelf item while enforcing min 1 and max limit constraints.
     public func toggleItemSelection(_ item: THLTVTopShelfItem) {
+        if selectedStyle == .appOriginal {
+            selectedStyle = .inset
+            selectedPresetID = nil
+        }
         if let existingIndex = selectedItems.firstIndex(where: { $0.id == item.id }) {
             if selectedItems.count <= 1 {
                 onStatusMessage?("至少需要保留 1 个展示内容")
@@ -100,8 +113,8 @@ public final class THLTVTopShelfPickerViewModel {
 
     /// Resets configuration back to the default preset.
     public func resetToDefault() {
-        if let firstPreset = presets.first {
-            applyPreset(firstPreset)
+        if let firstCustomPreset = presets.first(where: { $0.style != .appOriginal }) ?? presets.first {
+            applyPreset(firstCustomPreset)
             onStatusMessage?("已恢复默认方案，点击「保存并应用」即可生效")
             return
         }
@@ -191,12 +204,12 @@ public final class THLTVTopShelfPickerViewModel {
             return
         }
 
-        if let firstPreset = presets.first {
-            selectedPresetID = firstPreset.id
-            selectedStyle = firstPreset.style
-            selectedImageShape = firstPreset.imageShape
-            sectionTitle = firstPreset.sectionTitle
-            selectedItems = Array(firstPreset.items.prefix(configuration.maxSelectedItems))
+        if let defaultPreset = presets.first(where: { $0.style != .appOriginal }) ?? presets.first {
+            selectedPresetID = defaultPreset.id
+            selectedStyle = defaultPreset.style
+            selectedImageShape = defaultPreset.imageShape
+            sectionTitle = defaultPreset.sectionTitle
+            selectedItems = Array(defaultPreset.items.prefix(configuration.maxSelectedItems))
         } else {
             selectedStyle = .sectioned
             selectedImageShape = .hdtv

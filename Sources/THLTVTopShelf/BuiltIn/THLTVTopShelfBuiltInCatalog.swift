@@ -33,6 +33,18 @@ public final class THLTVTopShelfBuiltInCatalog {
 
         return [
             THLTVTopShelfPreset(
+                id: "preset.app_original",
+                name: "使用 App 原版",
+                subtitle: "保留并使用宿主 App 自带的原生 Top Shelf 展示效果",
+                badge: "原版",
+                style: .appOriginal,
+                imageShape: .hdtv,
+                sectionTitle: "\(brandPrefix)原版 Top Shelf",
+                symbolName: "app.badge.checkmark.fill",
+                artworkStyle: .minimalGeo,
+                items: []
+            ),
+            THLTVTopShelfPreset(
                 id: "preset.thl_inset_banner",
                 name: "糖葫芦精选横幅",
                 subtitle: "Inset 大画幅宽屏展示 · 完美还原 2320×720 原生横幅质感",
@@ -155,7 +167,8 @@ public final class THLTVTopShelfBuiltInCatalog {
         appDisplayName: String? = nil,
         urlScheme: String? = nil
     ) -> THLTVTopShelfSelection {
-        let defaultPreset = presets(appDisplayName: appDisplayName, urlScheme: urlScheme).first
+        let allPresets = presets(appDisplayName: appDisplayName, urlScheme: urlScheme)
+        let defaultPreset = allPresets.first(where: { $0.style != .appOriginal }) ?? allPresets.first
         let items = defaultPreset?.items ?? []
         return THLTVTopShelfSelection(
             style: defaultPreset?.style ?? .inset,

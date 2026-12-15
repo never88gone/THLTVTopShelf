@@ -5,7 +5,9 @@
 ## 核心特性
 
 - **内置 20 套真实糖葫芦系列 Top Shelf 原图**：框架已直接打包收录来自糖葫芦影音、音乐、浏览器、投屏等系列的 20 套真实 Top Shelf 高清横幅图 + 矢量艺术主题，不同 App 引入即可使用，同时支持注入自定义条目与远程/本地封面。
-- **实时所见即所得预览**：在 tvOS 选择器页面内支持实时预览 `Sectioned`（卡片分组）、`Inset`（内嵌横幅）和 `Carousel`（全屏轮播）以及不同卡片比例。
+- **支持「使用 App 原版 Top Shelf」一键切换**：用户可在选择器中随时切回 **「App 原版」**（自动由系统渲染宿主 App `AppIcon.brandassets` 原生静态 Top Shelf，或回调宿主重写的 `loadOriginalTopShelfContent` 保留原动态逻辑）。
+- **免改描述文件的 Keychain 跨进程同步（方案 1）**：基于 Apple 描述文件默认自带的 `<TeamID>.*` 通配符实现跨进程配置同步，老项目接入 **无需修改或重新签发 `.mobileprovision` 描述文件**，仅在 `.entitlements` 添加一行共享组即可。
+- **实时所见即所得预览**：在 tvOS 选择器页面内支持实时预览 `App 原版`、`Sectioned`（卡片分组）、`Inset`（内嵌横幅）和 `Carousel`（全屏轮播）以及不同卡片比例。
 - **UIKit + SwiftUI 双接入**：UIKit 主控制器提供完整 Siri Remote 焦点体验，同时提供 `THLTVTopShelfPickerView` 与 `.thlTVTopShelfPicker(...)` SwiftUI 便捷封装。
 - **外部主题颜色可配置**：全库所有颜色集中定义于 `THLTVTopShelfTheme.swift` 一个文件内，支持主 App 传入品牌主题色，保持与主 App 视觉风格完全一致。
 - **tvOS 焦点防裁切布局**：所有卡片列表统一强制应用上下左右四周焦点安全留白（`THLTVTopShelfLayoutMetrics.cardListEdgeInsets`）与 `clipsToBounds = false`，卡片聚焦放大与阴影绝不会被父视图截断。
@@ -35,7 +37,7 @@ Sources/THLTVTopShelf/
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "1.1.0")
+    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "1.2.0")
 ]
 ```
 
@@ -50,16 +52,29 @@ platform :tvos, '16.0'
 
 target 'YourTVApp' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '1.1.0'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '1.2.0'
 end
 
 target 'YourTVAppTopShelf' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '1.1.0'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '1.2.0'
 end
 ```
 
-## 快速使用
+## 快速使用（推荐方案 1：免改描述文件）
+
+Apple 签发的每一份普通描述文件都天然自带 `keychain-access-groups = ["<TeamID>.*"]`，因此接入本库时**无需去苹果后台勾选 App Group，也无需更换原有 `.mobileprovision` 描述文件**。
+
+### 0. 为主 App 和 Top Shelf Extension 的 `.entitlements` 添加共享 Keychain 组
+
+在两个 Target 的 `.entitlements` 文件中加入同一行（无需改动描述文件）：
+
+```xml
+<key>keychain-access-groups</key>
+<array>
+    <string>$(AppIdentifierPrefix)com.yourcompany.yourtvapp.topshelf.shared</string>
+</array>
+```
 
 ### 1. 主 App 跳转 Top Shelf 选择器（UIKit）
 
@@ -73,7 +88,7 @@ let theme = THLTVTopShelfTheme.custom(
 )
 
 let config = THLTVTopShelfConfiguration(
-    appGroupIdentifier: "group.com.yourcompany.yourtvapp",
+    keychainAccessGroup: "$(AppIdentifierPrefix)com.yourcompany.yourtvapp.topshelf.shared", // 或者直接写 "<TeamID>.com.yourcompany.yourtvapp.topshelf.shared"
     appDisplayName: "我的影院",
     urlScheme: "yourtvapp",
     theme: theme
@@ -83,6 +98,8 @@ let config = THLTVTopShelfConfiguration(
 
 THLTVTopShelfManager.presentPicker(from: self, configuration: config)
 ```
+
+> 提示：如果在运行时不方便用 `$(AppIdentifierPrefix)`，直接把 `<TeamID>.com.yourcompany.yourtvapp.topshelf.shared` 传给 `keychainAccessGroup`（与 `Info.plist`/`entitlements` 中的实际组名一致）即可。
 
 ### 2. 主 App 跳转 Top Shelf 选择器（SwiftUI）
 
@@ -95,7 +112,7 @@ struct SettingsView: View {
 
     private var config: THLTVTopShelfConfiguration {
         THLTVTopShelfConfiguration(
-            appGroupIdentifier: "group.com.yourcompany.yourtvapp",
+            keychainAccessGroup: "YOUR_TEAM_ID.com.yourcompany.yourtvapp.topshelf.shared",
             appDisplayName: "我的影院",
             urlScheme: "yourtvapp",
             theme: .midnightBlue
@@ -119,17 +136,23 @@ struct SettingsView: View {
 import THLTVTopShelf
 
 final class ContentProvider: THLTVTopShelfContentProvider {
-    override var appGroupIdentifier: String? {
-        "group.com.yourcompany.yourtvapp"
+    override var keychainAccessGroup: String? {
+        "YOUR_TEAM_ID.com.yourcompany.yourtvapp.topshelf.shared"
     }
 
     override var urlScheme: String? {
         "yourtvapp"
     }
+
+    // 可选：如果主 App 原本自带动态 Top Shelf 逻辑，重写此方法；
+    // 不重写时，用户选择「App 原版」会自动显示 Assets.xcassets 中的静态 Top Shelf 图片。
+    // override func loadOriginalTopShelfContent(completionHandler: @escaping (TVTopShelfContent?) -> Void) {
+    //     super.loadOriginalTopShelfContent(completionHandler: completionHandler)
+    // }
 }
 ```
 
-> 请确保在主 App 和 Top Shelf Extension 两个 Target 的 **Signing & Capabilities** 中配置相同的 **App Groups** ID 或共享 **Keychain Access Group**。
+> 若宿主 App 已经配置好了 App Group，也可以继续使用 `appGroupIdentifier`（两者可单独或同时使用）。
 
 ## Demo 示例工程
 

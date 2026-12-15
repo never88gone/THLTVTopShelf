@@ -29,6 +29,13 @@ public final class THLTVTopShelfContentBuilder {
         self.urlScheme = urlScheme
     }
 
+    /// Returns true when the saved (or default) selection specifies using the host app's original Top Shelf.
+    public func shouldUseOriginalAppTopShelf() -> Bool {
+        let selection = storage.loadSelection()
+            ?? catalog.defaultSelection(appDisplayName: appDisplayName, urlScheme: urlScheme)
+        return selection.style == .appOriginal
+    }
+
     /// Loads saved selection (falling back to built-in default) and builds TVTopShelfContent.
     public func buildCurrentContent() -> TVTopShelfContent? {
         let selection = storage.loadSelection()
@@ -37,7 +44,12 @@ public final class THLTVTopShelfContentBuilder {
     }
 
     /// Builds a TVTopShelfContent directly from a given selection model.
+    /// Returns `nil` when `selection.style == .appOriginal` so tvOS displays the host app's static Top Shelf.
     public func buildContent(from selection: THLTVTopShelfSelection) -> TVTopShelfContent? {
+        if selection.style == .appOriginal {
+            return nil
+        }
+
         let items = selection.selectedItems.isEmpty
             ? catalog.defaultSelection(appDisplayName: appDisplayName, urlScheme: urlScheme).selectedItems
             : selection.selectedItems
@@ -45,6 +57,8 @@ public final class THLTVTopShelfContentBuilder {
         guard !items.isEmpty else { return nil }
 
         switch selection.style {
+        case .appOriginal:
+            return nil
         case .sectioned:
             return buildSectionedContent(
                 items: items,

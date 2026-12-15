@@ -4,6 +4,7 @@ import TVServices
 
 /// Top Shelf display style supported by tvOS.
 public enum THLTVTopShelfStyle: String, Codable, CaseIterable, Sendable {
+    case appOriginal
     case sectioned
     case inset
     case carousel
@@ -11,6 +12,8 @@ public enum THLTVTopShelfStyle: String, Codable, CaseIterable, Sendable {
     /// Display name shown in the picker UI.
     public var displayName: String {
         switch self {
+        case .appOriginal:
+            return "App 原版"
         case .sectioned:
             return "卡片分组"
         case .inset:
@@ -23,6 +26,8 @@ public enum THLTVTopShelfStyle: String, Codable, CaseIterable, Sendable {
     /// Concise description for tvOS users.
     public var subtitle: String {
         switch self {
+        case .appOriginal:
+            return "保留并使用 App 原本自带的默认 Top Shelf"
         case .sectioned:
             return "经典多卡片横向陈列，支持切换比例"
         case .inset:
@@ -35,6 +40,8 @@ public enum THLTVTopShelfStyle: String, Codable, CaseIterable, Sendable {
     /// SF Symbol name representing this style.
     public var symbolName: String {
         switch self {
+        case .appOriginal:
+            return "app.badge.checkmark.fill"
         case .sectioned:
             return "rectangle.grid.3x2.fill"
         case .inset:
@@ -49,13 +56,18 @@ public enum THLTVTopShelfStyle: String, Codable, CaseIterable, Sendable {
         self == .sectioned
     }
 
+    /// Whether this style uses the picker's selected item list.
+    public var usesSelectedItems: Bool {
+        self != .appOriginal
+    }
+
     /// Recommended artwork pixel dimensions for the given image shape.
     public func recommendedArtworkSize(imageShape: THLTVTopShelfImageShape) -> CGSize {
         switch self {
+        case .appOriginal, .inset:
+            return CGSize(width: 1944, height: 608)
         case .sectioned:
             return imageShape.artworkPixelSize
-        case .inset:
-            return CGSize(width: 1944, height: 608)
         case .carousel:
             return CGSize(width: 1920, height: 1080)
         }

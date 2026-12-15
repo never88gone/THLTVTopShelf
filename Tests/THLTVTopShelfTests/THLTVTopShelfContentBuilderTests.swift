@@ -52,5 +52,16 @@ final class THLTVTopShelfContentBuilderTests: XCTestCase {
             )
         )
         XCTAssertTrue(carousel is TVTopShelfCarouselContent)
+
+        let appOriginal = builder.buildContent(
+            from: THLTVTopShelfSelection(
+                style: .appOriginal,
+                imageShape: .hdtv,
+                sectionTitle: "原版",
+                selectedItemIDs: [],
+                selectedItems: []
+            )
+        )
+        XCTAssertNil(appOriginal)
     }
 }

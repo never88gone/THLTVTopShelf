@@ -11,6 +11,7 @@ public final class THLTVTopShelfConfiguration {
     public let pageSubtitle: String
     public let defaultSectionTitle: String
     public let theme: THLTVTopShelfTheme
+    public let originalTopShelfPreviewImageName: String?
     public let customItems: [THLTVTopShelfItem]
     public let customPresets: [THLTVTopShelfPreset]
     public let includeBuiltInPresets: Bool
@@ -27,6 +28,7 @@ public final class THLTVTopShelfConfiguration {
         pageSubtitle: String = "自定义 Apple TV 主屏幕顶部栏的展示风格、比例与内容",
         defaultSectionTitle: String = "精选推荐",
         theme: THLTVTopShelfTheme = .darkDefault,
+        originalTopShelfPreviewImageName: String? = nil,
         customItems: [THLTVTopShelfItem] = [],
         customPresets: [THLTVTopShelfPreset] = [],
         includeBuiltInPresets: Bool = true,
@@ -42,6 +44,7 @@ public final class THLTVTopShelfConfiguration {
         self.pageSubtitle = pageSubtitle
         self.defaultSectionTitle = defaultSectionTitle
         self.theme = theme
+        self.originalTopShelfPreviewImageName = originalTopShelfPreviewImageName
         self.customItems = customItems
         self.customPresets = customPresets
         self.includeBuiltInPresets = includeBuiltInPresets

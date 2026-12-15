@@ -79,8 +79,12 @@ struct DemoHomeView: View {
     private var currentStatusCard: some View {
         let selection = activeSelection
         let styleName = selection?.style.displayName ?? "未保存（默认内置方案）"
-        let shapeName = selection?.imageShape.displayName ?? "16:9 宽屏"
-        let itemCount = selection?.selectedItems.count ?? 0
+        let shapeName = (selection?.style == .appOriginal)
+            ? "原版自带"
+            : (selection?.imageShape.displayName ?? "16:9 宽屏")
+        let itemSummary = (selection?.style == .appOriginal)
+            ? "App 原生"
+            : "\(selection?.selectedItems.count ?? 0) 项"
 
         return VStack(alignment: .leading, spacing: 14) {
             Text("当前生效的 Top Shelf 配置")
@@ -90,7 +94,7 @@ struct DemoHomeView: View {
             HStack(spacing: 40) {
                 statusMetric(title: "展示风格", value: styleName)
                 statusMetric(title: "卡片比例", value: shapeName)
-                statusMetric(title: "已选条目", value: "\(itemCount) 项")
+                statusMetric(title: "已选条目", value: itemSummary)
                 statusMetric(title: "当前传入主题", value: selectedThemePreset.title)
             }
         }
