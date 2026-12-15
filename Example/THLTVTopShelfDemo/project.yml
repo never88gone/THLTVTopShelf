@@ -26,6 +26,11 @@ targets:
       - path: THLTVTopShelfDemo/Theme
       - path: THLTVTopShelfDemo/Views
       - path: THLTVTopShelfDemo/Resources/Assets.xcassets
+    entitlements:
+      path: THLTVTopShelfDemo/Resources/THLTVTopShelfDemo.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.never88gone.thltopshelf.shared
     dependencies:
       - package: THLTVTopShelf
       - target: THLTVTopShelfDemoTopShelf
@@ -48,6 +53,11 @@ targets:
     platform: tvOS
     sources:
       - path: THLTVTopShelfDemoTopShelf/ContentProvider.swift
+    entitlements:
+      path: THLTVTopShelfDemoTopShelf/THLTVTopShelfDemoTopShelf.entitlements
+      properties:
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.never88gone.thltopshelf.shared
     dependencies:
       - package: THLTVTopShelf
     settings:
