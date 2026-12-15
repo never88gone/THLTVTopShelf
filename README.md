@@ -164,6 +164,12 @@ xcodegen generate
 open THLTVTopShelfDemo.xcodeproj
 ```
 
+一键打包并自动生成 `YYYYMMDDHHMMSS` 构建号（版本号固定 `1.0.0`）上传到 TestFlight 公开测试组：
+
+```bash
+./Example/THLTVTopShelfDemo/scripts/release_testflight.sh
+```
+
 ## 联系方式
 
 - **官网**：[https://www.thltv.com/](https://www.thltv.cn)

@@ -185,7 +185,18 @@ struct DemoHomeView: View {
                 }
             }
             .padding(.vertical, 20)
+
+            Text(versionCaption)
+                .font(.system(size: 20, weight: .medium))
+                .foregroundColor(selectedThemePreset.swiftUISecondaryText)
+                .padding(.top, 8)
         }
+    }
+
+    private var versionCaption: String {
+        let shortVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
+        let buildNumber = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "-"
+        return "当前版本：v\(shortVersion) (\(buildNumber))  ·  TestFlight 公开测试版"
     }
 
     private func statusMetric(title: String, value: String) -> some View {
