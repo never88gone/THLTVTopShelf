@@ -98,14 +98,19 @@ def make_token():
 
 def asc_req(method, path, payload=None):
     token = make_token()
-    cmd = ["curl", "-g", "-sS", "-X", method,
+    cmd = ["curl", "-g", "-sS", "-w", "\n%{http_code}", "-X", method,
            "-H", f"Authorization: Bearer {token}",
            "-H", "Content-Type: application/json",
            "https://api.appstoreconnect.apple.com" + path]
     if payload is not None:
         cmd += ["-d", json.dumps(payload)]
     out = subprocess.check_output(cmd, text=True)
-    return json.loads(out) if out.strip() else {}
+    body, _, status_str = out.rpartition("\n")
+    status = int(status_str) if status_str.isdigit() else 0
+    parsed = json.loads(body) if body.strip() else {}
+    if status >= 400:
+        raise SystemExit(f"ASC API {method} {path} failed HTTP {status}: {parsed}")
+    return parsed
 
 build_id = None
 for attempt in range(70):
@@ -142,6 +147,12 @@ else:
             "relationships": {"build": {"data": {"type": "builds", "id": build_id}}}
         }
     })
+
+# Remove older builds from the public beta group before attaching the newest build
+old_group_builds = asc_req("GET", f"/v1/betaGroups/${BETA_GROUP_ID}/relationships/builds?limit=50").get("data", [])
+old_ids = [b for b in old_group_builds if b.get("id") != build_id]
+if old_ids:
+    asc_req("DELETE", f"/v1/betaGroups/${BETA_GROUP_ID}/relationships/builds", {"data": old_ids})
 
 asc_req("POST", f"/v1/betaGroups/${BETA_GROUP_ID}/relationships/builds", {
     "data": [{"type": "builds", "id": build_id}]
