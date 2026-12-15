@@ -1,23 +1,28 @@
 import Foundation
 import TVServices
 
-/// Persists and loads Top Shelf configurations across the host app and Top Shelf Extension via App Group.
+/// Persists and loads Top Shelf configurations across the host app and Top Shelf Extension
+/// via App Group and/or shared Keychain Access Group.
 public final class THLTVTopShelfStorage {
     public let appGroupIdentifier: String?
+    public let keychainAccessGroup: String?
     public let storageKey: String
     public let imageCacheStore: THLTVTopShelfImageCacheStore
 
     private let userDefaults: UserDefaults
+    private let keychainStore: THLTVTopShelfKeychainStore?
     private let renderer: THLTVTopShelfArtworkRenderer
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
 
     public init(
         appGroupIdentifier: String? = nil,
+        keychainAccessGroup: String? = nil,
         storageKey: String = "com.thl.tvtopshelf.selection",
         renderer: THLTVTopShelfArtworkRenderer = .shared
     ) {
         self.appGroupIdentifier = appGroupIdentifier
+        self.keychainAccessGroup = keychainAccessGroup
         self.storageKey = storageKey
         self.renderer = renderer
         self.imageCacheStore = THLTVTopShelfImageCacheStore(appGroupIdentifier: appGroupIdentifier)
@@ -29,10 +34,20 @@ public final class THLTVTopShelfStorage {
         } else {
             self.userDefaults = .standard
         }
+
+        if let accessGroup = keychainAccessGroup, !accessGroup.isEmpty {
+            self.keychainStore = THLTVTopShelfKeychainStore(accessGroup: accessGroup)
+        } else {
+            self.keychainStore = nil
+        }
     }
 
     /// Loads the saved Top Shelf selection if present.
     public func loadSelection() -> THLTVTopShelfSelection? {
+        if let kcData = keychainStore?.loadData(forKey: storageKey),
+           let decoded = try? decoder.decode(THLTVTopShelfSelection.self, from: kcData) {
+            return decoded
+        }
         guard let data = userDefaults.data(forKey: storageKey) else {
             return nil
         }
@@ -76,6 +91,7 @@ public final class THLTVTopShelfStorage {
 
         if let data = try? encoder.encode(prepared) {
             userDefaults.set(data, forKey: storageKey)
+            keychainStore?.saveData(data, forKey: storageKey)
         }
 
         if notifySystem {
@@ -88,6 +104,7 @@ public final class THLTVTopShelfStorage {
     /// Clears the saved selection and cached artwork files.
     public func clearSelection(notifySystem: Bool = true) {
         userDefaults.removeObject(forKey: storageKey)
+        keychainStore?.deleteData(forKey: storageKey)
         imageCacheStore.removeUnusedFiles(keeping: [])
         if notifySystem {
             notifyTopShelfContentChanged()

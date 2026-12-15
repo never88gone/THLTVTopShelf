@@ -4,7 +4,7 @@
 
 ## 核心特性
 
-- **开箱即用的内置 Top Shelf 方案**：内置多套通用 Top Shelf 预设方案与高清矢量海报渲染引擎（16:9 宽屏、2:3 海报、1:1 方形、Inset 横幅、Carousel 全屏轮播），不同 App 引入即可使用，同时支持注入自定义条目与远程/本地封面。
+- **内置 20 套真实糖葫芦系列 Top Shelf 原图**：框架已直接打包收录来自糖葫芦影音、音乐、浏览器、投屏等系列的 20 套真实 Top Shelf 高清横幅图 + 矢量艺术主题，不同 App 引入即可使用，同时支持注入自定义条目与远程/本地封面。
 - **实时所见即所得预览**：在 tvOS 选择器页面内支持实时预览 `Sectioned`（卡片分组）、`Inset`（内嵌横幅）和 `Carousel`（全屏轮播）以及不同卡片比例。
 - **UIKit + SwiftUI 双接入**：UIKit 主控制器提供完整 Siri Remote 焦点体验，同时提供 `THLTVTopShelfPickerView` 与 `.thlTVTopShelfPicker(...)` SwiftUI 便捷封装。
 - **外部主题颜色可配置**：全库所有颜色集中定义于 `THLTVTopShelfTheme.swift` 一个文件内，支持主 App 传入品牌主题色，保持与主 App 视觉风格完全一致。
@@ -35,7 +35,7 @@ Sources/THLTVTopShelf/
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "1.0.0")
+    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "1.1.0")
 ]
 ```
 
@@ -50,12 +50,12 @@ platform :tvos, '16.0'
 
 target 'YourTVApp' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '1.0.0'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '1.1.0'
 end
 
 target 'YourTVAppTopShelf' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '1.0.0'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '1.1.0'
 end
 ```
 
@@ -129,7 +129,17 @@ final class ContentProvider: THLTVTopShelfContentProvider {
 }
 ```
 
-> 请确保在主 App 和 Top Shelf Extension 两个 Target 的 **Signing & Capabilities** 中都勾选并配置了相同的 **App Groups** ID。
+> 请确保在主 App 和 Top Shelf Extension 两个 Target 的 **Signing & Capabilities** 中配置相同的 **App Groups** ID 或共享 **Keychain Access Group**。
+
+## Demo 示例工程
+
+仓库内 `Example/THLTVTopShelfDemo` 提供了完整的 tvOS 测试 Demo（Bundle ID：`com.never88gone.thltopshelf`），包含主 App 与 Top Shelf Extension，支持切换外部主题色、选择内置 20 套 Top Shelf 原图并实时刷新 Apple TV 桌面 Top Shelf：
+
+```bash
+cd Example/THLTVTopShelfDemo
+xcodegen generate
+open THLTVTopShelfDemo.xcodeproj
+```
 
 ## 联系方式
 

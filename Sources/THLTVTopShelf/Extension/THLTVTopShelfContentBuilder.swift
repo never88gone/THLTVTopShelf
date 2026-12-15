@@ -11,6 +11,7 @@ public final class THLTVTopShelfContentBuilder {
 
     public init(
         appGroupIdentifier: String? = nil,
+        keychainAccessGroup: String? = nil,
         storageKey: String = "com.thl.tvtopshelf.selection",
         appDisplayName: String? = nil,
         urlScheme: String? = nil,
@@ -19,6 +20,7 @@ public final class THLTVTopShelfContentBuilder {
     ) {
         self.storage = THLTVTopShelfStorage(
             appGroupIdentifier: appGroupIdentifier,
+            keychainAccessGroup: keychainAccessGroup,
             storageKey: storageKey
         )
         self.catalog = catalog

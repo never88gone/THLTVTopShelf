@@ -20,7 +20,8 @@ public final class THLTVTopShelfArtworkRenderer {
         let style = item.artworkStyle ?? .auroraCinema
         let widthInt = max(1, Int(size.width.rounded()))
         let heightInt = max(1, Int(size.height.rounded()))
-        let cacheKey = "\(item.id)_\(style.rawValue)_\(widthInt)x\(heightInt)_\(item.title)" as NSString
+        let bundleKey = item.bundledImageName ?? "vector"
+        let cacheKey = "\(item.id)_\(bundleKey)_\(style.rawValue)_\(widthInt)x\(heightInt)_\(item.title)" as NSString
 
         if let cached = imageCache.object(forKey: cacheKey) {
             return cached
@@ -33,17 +34,42 @@ public final class THLTVTopShelfArtworkRenderer {
 
         let renderer = UIGraphicsImageRenderer(size: targetSize, format: format)
         let image = renderer.image { context in
-            drawArtwork(
-                in: context.cgContext,
-                size: targetSize,
-                item: item,
-                style: style,
-                theme: theme
-            )
+            if let bundledName = item.bundledImageName,
+               let bundledImage = THLTVTopShelfResourceBundle.shared.image(named: bundledName) {
+                drawAspectFillImage(bundledImage, in: CGRect(origin: .zero, size: targetSize))
+            } else {
+                drawArtwork(
+                    in: context.cgContext,
+                    size: targetSize,
+                    item: item,
+                    style: style,
+                    theme: theme
+                )
+            }
         }
 
         imageCache.setObject(image, forKey: cacheKey)
         return image
+    }
+
+    private func drawAspectFillImage(_ image: UIImage, in rect: CGRect) {
+        let imageSize = image.size
+        guard imageSize.width > 0, imageSize.height > 0 else {
+            image.draw(in: rect)
+            return
+        }
+        let widthScale = rect.width / imageSize.width
+        let heightScale = rect.height / imageSize.height
+        let scale = max(widthScale, heightScale)
+        let drawWidth = imageSize.width * scale
+        let drawHeight = imageSize.height * scale
+        let drawRect = CGRect(
+            x: rect.midX - drawWidth * 0.5,
+            y: rect.midY - drawHeight * 0.5,
+            width: drawWidth,
+            height: drawHeight
+        )
+        image.draw(in: drawRect)
     }
 
     /// Renders PNG data sized according to the chosen Top Shelf style and card shape.

@@ -8,6 +8,7 @@ public struct THLTVTopShelfItem: Codable, Identifiable, Hashable, Sendable {
     public var badge: String?
     public var category: String
     public var imageURLString: String?
+    public var bundledImageName: String?
     public var cachedImageFileName: String?
     public var artworkStyle: THLTVTopShelfArtworkStyle?
     public var symbolName: String?
@@ -22,6 +23,7 @@ public struct THLTVTopShelfItem: Codable, Identifiable, Hashable, Sendable {
         badge: String? = nil,
         category: String = "精选",
         imageURLString: String? = nil,
+        bundledImageName: String? = nil,
         cachedImageFileName: String? = nil,
         artworkStyle: THLTVTopShelfArtworkStyle? = .auroraCinema,
         symbolName: String? = "sparkles.tv",
@@ -35,6 +37,7 @@ public struct THLTVTopShelfItem: Codable, Identifiable, Hashable, Sendable {
         self.badge = badge
         self.category = category
         self.imageURLString = imageURLString
+        self.bundledImageName = bundledImageName
         self.cachedImageFileName = cachedImageFileName
         self.artworkStyle = artworkStyle
         self.symbolName = symbolName

@@ -3,6 +3,7 @@ import Foundation
 /// Configuration passed by a host app when presenting the Top Shelf picker.
 public final class THLTVTopShelfConfiguration {
     public let appGroupIdentifier: String?
+    public let keychainAccessGroup: String?
     public let storageKey: String
     public let appDisplayName: String?
     public let urlScheme: String?
@@ -18,6 +19,7 @@ public final class THLTVTopShelfConfiguration {
 
     public init(
         appGroupIdentifier: String? = nil,
+        keychainAccessGroup: String? = nil,
         storageKey: String = "com.thl.tvtopshelf.selection",
         appDisplayName: String? = nil,
         urlScheme: String? = nil,
@@ -32,6 +34,7 @@ public final class THLTVTopShelfConfiguration {
         onSelectionSaved: ((THLTVTopShelfSelection) -> Void)? = nil
     ) {
         self.appGroupIdentifier = appGroupIdentifier
+        self.keychainAccessGroup = keychainAccessGroup
         self.storageKey = storageKey
         self.appDisplayName = appDisplayName
         self.urlScheme = urlScheme

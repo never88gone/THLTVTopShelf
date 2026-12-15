@@ -37,13 +37,15 @@ public final class THLTVTopShelfManager {
         navigationController.pushViewController(controller, animated: animated)
     }
 
-    /// Loads the currently persisted selection for the given App Group and key.
+    /// Loads the currently persisted selection for the given App Group / Keychain group and key.
     public static func currentSelection(
         appGroupIdentifier: String? = nil,
+        keychainAccessGroup: String? = nil,
         storageKey: String = "com.thl.tvtopshelf.selection"
     ) -> THLTVTopShelfSelection? {
         let storage = THLTVTopShelfStorage(
             appGroupIdentifier: appGroupIdentifier,
+            keychainAccessGroup: keychainAccessGroup,
             storageKey: storageKey
         )
         return storage.loadSelection()

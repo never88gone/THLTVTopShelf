@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'THLTVTopShelf'
-  s.version          = '1.0.0'
+  s.version          = '1.1.0'
   s.summary          = 'A reusable tvOS Top Shelf picker, themeable configurator, built-in catalog, and Extension content provider.'
   s.description      = <<-DESC
     THLTVTopShelf provides a complete, themeable tvOS Top Shelf picker UI (UIKit + SwiftUI),
@@ -17,6 +17,9 @@ Pod::Spec.new do |s|
   s.swift_versions   = ['5.9', '6.0']
 
   s.source_files     = 'Sources/THLTVTopShelf/**/*.swift'
+  s.resource_bundles = {
+    'THLTVTopShelfResources' => ['Sources/THLTVTopShelf/Resources/**/*']
+  }
   s.frameworks       = 'UIKit', 'SwiftUI', 'TVServices', 'CoreGraphics'
   s.requires_arc     = true
 end

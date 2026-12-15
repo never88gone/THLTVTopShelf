@@ -27,6 +27,7 @@ public final class THLTVTopShelfPickerViewModel {
         self.sectionTitle = configuration.defaultSectionTitle
         self.storage = THLTVTopShelfStorage(
             appGroupIdentifier: configuration.appGroupIdentifier,
+            keychainAccessGroup: configuration.keychainAccessGroup,
             storageKey: configuration.storageKey
         )
 

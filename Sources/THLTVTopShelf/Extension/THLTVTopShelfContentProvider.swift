@@ -9,6 +9,11 @@ open class THLTVTopShelfContentProvider: TVTopShelfContentProvider {
         nil
     }
 
+    /// Optional shared Keychain Access Group matching the host app's THLTVTopShelfConfiguration.
+    open var keychainAccessGroup: String? {
+        nil
+    }
+
     /// Storage key matching the host app's THLTVTopShelfConfiguration.
     open var storageKey: String {
         "com.thl.tvtopshelf.selection"
@@ -32,6 +37,7 @@ open class THLTVTopShelfContentProvider: TVTopShelfContentProvider {
     open override func loadTopShelfContent(completionHandler: @escaping (TVTopShelfContent?) -> Void) {
         let builder = THLTVTopShelfContentBuilder(
             appGroupIdentifier: appGroupIdentifier,
+            keychainAccessGroup: keychainAccessGroup,
             storageKey: storageKey,
             appDisplayName: appDisplayName,
             urlScheme: urlScheme,

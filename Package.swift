@@ -16,7 +16,10 @@ let package = Package(
     targets: [
         .target(
             name: "THLTVTopShelf",
-            path: "Sources/THLTVTopShelf"
+            path: "Sources/THLTVTopShelf",
+            resources: [
+                .process("Resources")
+            ]
         ),
         .testTarget(
             name: "THLTVTopShelfTests",

@@ -1,0 +1,73 @@
+name: THLTVTopShelfDemo
+options:
+  bundleIdPrefix: com.never88gone
+  deploymentTarget:
+    tvOS: "16.0"
+  xcodeVersion: "16.0"
+
+packages:
+  THLTVTopShelf:
+    path: ../..
+
+settings:
+  base:
+    DEVELOPMENT_TEAM: 876385K952
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "20261215102500"
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "3"
+
+targets:
+  THLTVTopShelfDemo:
+    type: application
+    platform: tvOS
+    sources:
+      - path: THLTVTopShelfDemo/App
+      - path: THLTVTopShelfDemo/Theme
+      - path: THLTVTopShelfDemo/Views
+      - path: THLTVTopShelfDemo/Resources/Assets.xcassets
+    dependencies:
+      - package: THLTVTopShelf
+      - target: THLTVTopShelfDemoTopShelf
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.never88gone.thltopshelf
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: THLTVTopShelfDemo/Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: THLTVTopShelfDemo/Resources/THLTVTopShelfDemo.entitlements
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: "Apple Distribution: zhao xiangfeng (876385K952)"
+          PROVISIONING_PROFILE_SPECIFIER: thltopshelf_tvOS_dis
+
+  THLTVTopShelfDemoTopShelf:
+    type: app-extension
+    platform: tvOS
+    sources:
+      - path: THLTVTopShelfDemoTopShelf/ContentProvider.swift
+    dependencies:
+      - package: THLTVTopShelf
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.never88gone.thltopshelf.TopShelf
+        INFOPLIST_FILE: THLTVTopShelfDemoTopShelf/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: THLTVTopShelfDemoTopShelf/THLTVTopShelfDemoTopShelf.entitlements
+        SKIP_INSTALL: YES
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: "Apple Distribution: zhao xiangfeng (876385K952)"
+          PROVISIONING_PROFILE_SPECIFIER: thltopshelf_TopShelf_tvOS_dis
+
+schemes:
+  THLTVTopShelfDemo:
+    build:
+      targets:
+        THLTVTopShelfDemo: all
+        THLTVTopShelfDemoTopShelf: all
+    archive:
+      config: Release
