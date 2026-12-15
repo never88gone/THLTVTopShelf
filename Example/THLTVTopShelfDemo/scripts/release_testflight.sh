@@ -146,6 +146,15 @@ else:
 asc_req("POST", f"/v1/betaGroups/${BETA_GROUP_ID}/relationships/builds", {
     "data": [{"type": "builds", "id": build_id}]
 })
+
+# Expire any older non-expired builds in the app so the newest build can submit cleanly
+existing_builds = asc_req("GET", f"/v1/builds?filter[app]=${APP_ID}&filter[expired]=false&limit=20").get("data", [])
+for old_b in existing_builds:
+    if old_b["id"] != build_id:
+        asc_req("PATCH", f"/v1/builds/{old_b['id']}", {
+            "data": {"type": "builds", "id": old_b["id"], "attributes": {"expired": True}}
+        })
+
 submit = asc_req("POST", "/v1/betaAppReviewSubmissions", {
     "data": {
         "type": "betaAppReviewSubmissions",
