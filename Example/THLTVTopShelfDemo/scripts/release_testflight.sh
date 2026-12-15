@@ -108,7 +108,7 @@ def asc_req(method, path, payload=None):
     return json.loads(out) if out.strip() else {}
 
 build_id = None
-for attempt in range(40):
+for attempt in range(70):
     res = asc_req("GET", f"/v1/builds?filter[app]=${APP_ID}&filter[version]=${BUILD_NUMBER}&limit=5")
     items = res.get("data", [])
     if items:

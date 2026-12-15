@@ -40,7 +40,7 @@
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "2.0.3")
+    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "2.0.4")
 ]
 ```
 
@@ -53,12 +53,17 @@ platform :tvos, '16.0'
 
 target 'YourTVApp' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.3'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.4'
 end
 
 target 'YourTVAppTopShelf' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.3'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.4'
+end
+
+# 可选：添加 post_install 钩子，每次 pod install 自动导入 21 套桌面图标并完成 Xcode 配置
+post_install do |installer|
+  system("bash Pods/THLTVTopShelf/Scripts/install_app_icons.sh")
 end
 ```
 
@@ -167,7 +172,20 @@ struct SettingsView: View {
 
 ---
 
-### 附：tvOS 备选 App 图标上传 App Store Connect 规范化脚本（防 `ITMS-90471`）
+### 一键自动导入全部 21 套桌面图标与 Xcode 配置（可选）
+
+如果宿主 App 希望在引入 `THLTVTopShelf` 后**自动导入全部 21 套 `.imagestack` 桌面图标并配置好 Xcode 工程**（开启 `Include All App Icon Assets = YES` 并注入防 `ITMS-90471` 规范化脚本）：
+
+- **CocoaPods**：在 `Podfile` 的 `post_install` 中加入 `system("bash Pods/THLTVTopShelf/Scripts/install_app_icons.sh")`，执行 `pod install` 时自动同步。
+- **SwiftPM / 手动执行**：在宿主工程根目录运行一次自动脚本即可：
+
+```bash
+bash /path/to/THLTVTopShelf/Scripts/install_app_icons.sh
+```
+
+> 也可通过 `--project`、`--xcassets`、`--target` 显式指定目标工程与资源目录。
+
+### 附：手动接入防 `ITMS-90471` 规范化脚本（可选）
 
 若宿主 App 同时接入桌面图标切换并在上架 / TestFlight 遇到 `ITMS-90471: Missing Image Asset (Alternate Icon)`，可在主 App Target 的 **Build Phases -> New Run Script Phase** 中添加：
 

@@ -141,9 +141,6 @@ public final class THLTVTopShelfContentBuilder {
     ) -> TVTopShelfCarouselContent {
         let carouselItems: [TVTopShelfCarouselItem] = items.map { item in
             let shelfItem = TVTopShelfCarouselItem(identifier: item.id)
-            shelfItem.title = item.title
-            shelfItem.summary = item.subtitle
-            shelfItem.contextTitle = item.badge ?? contextTitle
 
             if let imageURL = storage.resolvedImageURL(
                 for: item,
@@ -155,11 +152,18 @@ public final class THLTVTopShelfContentBuilder {
                 shelfItem.setImageURL(imageURL, for: .screenScale2x)
             }
 
-            if let displayURL = resolveActionURL(path: item.deepLinkPath, fallbackSegment: "item", itemID: item.id) {
-                shelfItem.displayAction = TVTopShelfAction(url: displayURL)
-            }
-            if let playURL = resolveActionURL(path: item.playActionPath, fallbackSegment: "play", itemID: item.id) {
-                shelfItem.playAction = TVTopShelfAction(url: playURL)
+            // Built-in pure artwork banners should mirror the clean system default Top Shelf
+            // without injecting extra "Play / More Info" action buttons or text overlays.
+            if !item.isBuiltIn {
+                shelfItem.title = item.title
+                shelfItem.summary = item.subtitle
+                shelfItem.contextTitle = item.badge ?? contextTitle
+                if let displayURL = resolveActionURL(path: item.deepLinkPath, fallbackSegment: "item", itemID: item.id) {
+                    shelfItem.displayAction = TVTopShelfAction(url: displayURL)
+                }
+                if let playURL = resolveActionURL(path: item.playActionPath, fallbackSegment: "play", itemID: item.id) {
+                    shelfItem.playAction = TVTopShelfAction(url: playURL)
+                }
             }
 
             return shelfItem
