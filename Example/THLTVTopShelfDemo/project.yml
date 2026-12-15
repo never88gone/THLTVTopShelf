@@ -35,6 +35,26 @@ targets:
       - package: THLTVTopShelf
       - target: THLTVTopShelfDemoTopShelf
         embed: true
+    postBuildScripts:
+      - name: Normalize tvOS CFBundleAlternateIcons
+        basedOnDependencyAnalysis: false
+        script: |
+          PLIST_PATH="${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+          if [ -f "${PLIST_PATH}" ]; then
+            /usr/bin/python3 - "${PLIST_PATH}" <<'PY'
+          import plistlib, sys
+          path = sys.argv[1]
+          with open(path, "rb") as f:
+              pl = plistlib.load(f)
+          icons = pl.get("CFBundleIcons")
+          if isinstance(icons, dict):
+              alt = icons.get("CFBundleAlternateIcons")
+              if isinstance(alt, dict) and alt:
+                  icons["CFBundleAlternateIcons"] = sorted(alt.keys())
+                  with open(path, "wb") as f:
+                      plistlib.dump(pl, f)
+          PY
+          fi
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.never88gone.thltopshelf
@@ -44,6 +64,10 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_ENTITLEMENTS: THLTVTopShelfDemo/Resources/THLTVTopShelfDemo.entitlements
       configs:
+        Debug:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: "Apple Development: zhao xiangfeng (37GMBVP6GL)"
+          PROVISIONING_PROFILE_SPECIFIER: thltopshelf_tvOS_dev
         Release:
           CODE_SIGN_STYLE: Manual
           CODE_SIGN_IDENTITY: "Apple Distribution: zhao xiangfeng (876385K952)"
@@ -69,6 +93,10 @@ targets:
         CODE_SIGN_ENTITLEMENTS: THLTVTopShelfDemoTopShelf/THLTVTopShelfDemoTopShelf.entitlements
         SKIP_INSTALL: YES
       configs:
+        Debug:
+          CODE_SIGN_STYLE: Manual
+          CODE_SIGN_IDENTITY: "Apple Development: zhao xiangfeng (37GMBVP6GL)"
+          PROVISIONING_PROFILE_SPECIFIER: thltopshelf_TopShelf_tvOS_dev
         Release:
           CODE_SIGN_STYLE: Manual
           CODE_SIGN_IDENTITY: "Apple Distribution: zhao xiangfeng (876385K952)"

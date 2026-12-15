@@ -18,7 +18,7 @@
 | 页面 / 能力 | 宿主 App 需要配合的配置 |
 | :--- | :--- |
 | **1. 选择 Top Shelf 图标（自动更新主屏顶部栏）** | tvOS 规定只有 App 自带的 **Top Shelf Extension（`.appex`）** 才能向主屏幕提供 Top Shelf。<br>宿主 App 只需：<br>① 主 App 和 Top Shelf Extension **同时引入 `THLTVTopShelf`**；<br>② Extension 的 `ContentProvider` **继承 `THLTVTopShelfContentProvider`**（3 行代码）；<br>③ 两边 `.entitlements` 加同一行 `keychain-access-groups`（**无需修改描述文件**）。 |
-| **2. 选择 App 图标（运行时更换桌面图标）** | tvOS 10.2+ 支持 `setAlternateIconName`，但系统要求备选图标必须是独立的 **`.imagestack`（非 `.brandassets`）** 并编译进**宿主 App 自己的 `Assets.xcassets`**，且在宿主 Target 开启 `Include All App Icon Assets = YES`（示例工程 `Example/THLTVTopShelfDemo` 已内置 6 套可真实切换的 `.imagestack` 图标作为完整示范）。 |
+| **2. 选择 App 图标（运行时更换桌面图标）** | tvOS 10.2+ 支持 `setAlternateIconName`，但系统要求备选图标必须是独立的 **`.imagestack`（非 `.brandassets`）** 并编译进**宿主 App 自己的 `Assets.xcassets`**，且开启 `Include All App Icon Assets = YES`。<br>**TestFlight / App Store Connect 避坑**：部分版本 Xcode `actool` 会将 tvOS `CFBundleAlternateIcons` 写成字典并触发 `ITMS-90471` 校验报错；建议在主 App Target 添加 Run Script 将构建产物 `Info.plist` 中的 `CFBundleIcons.CFBundleAlternateIcons` 规范化为字符串数组（见下方集成说明或 Demo `project.yml`）。 |
 
 ---
 
@@ -40,7 +40,7 @@
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "2.0.0")
+    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "2.0.1")
 ]
 ```
 
@@ -53,12 +53,12 @@ platform :tvos, '16.0'
 
 target 'YourTVApp' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.0'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.1'
 end
 
 target 'YourTVAppTopShelf' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.0'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.1'
 end
 ```
 
@@ -163,6 +163,29 @@ struct SettingsView: View {
         .thlTVTopShelfPicker(isPresented: $showTopShelfPicker, configuration: config)
     }
 }
+```
+
+---
+
+### 附：tvOS 备选 App 图标上传 App Store Connect 规范化脚本（防 `ITMS-90471`）
+
+若宿主 App 同时接入桌面图标切换并在上架 / TestFlight 遇到 `ITMS-90471: Missing Image Asset (Alternate Icon)`，可在主 App Target 的 **Build Phases -> New Run Script Phase** 中添加：
+
+```bash
+PLIST_PATH="${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+if [ -f "${PLIST_PATH}" ]; then
+  /usr/bin/python3 - "${PLIST_PATH}" <<'PY'
+import plistlib, sys
+p = sys.argv[1]
+with open(p, "rb") as f:
+    pl = plistlib.load(f)
+alt = (pl.get("CFBundleIcons") or {}).get("CFBundleAlternateIcons")
+if isinstance(alt, dict) and alt:
+    pl["CFBundleIcons"]["CFBundleAlternateIcons"] = sorted(alt.keys())
+    with open(p, "wb") as f:
+        plistlib.dump(pl, f)
+PY
+fi
 ```
 
 ---

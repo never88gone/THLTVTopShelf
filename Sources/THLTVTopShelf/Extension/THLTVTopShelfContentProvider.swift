@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import TVServices
 
 /// Ready-to-subclass TVTopShelfContentProvider for host app Top Shelf Extensions.
@@ -34,6 +35,8 @@ open class THLTVTopShelfContentProvider: TVTopShelfContentProvider {
         .darkDefault
     }
 
+    private static let logger = Logger(subsystem: "com.thl.tvtopshelf", category: "ContentProvider")
+
     open override func loadTopShelfContent(completionHandler: @escaping (TVTopShelfContent?) -> Void) {
         let builder = THLTVTopShelfContentBuilder(
             appGroupIdentifier: appGroupIdentifier,
@@ -43,11 +46,21 @@ open class THLTVTopShelfContentProvider: TVTopShelfContentProvider {
             urlScheme: urlScheme,
             theme: theme
         )
-        if builder.shouldUseOriginalAppTopShelf() {
+        let shouldOriginal = builder.shouldUseOriginalAppTopShelf()
+        Self.logger.notice("loadTopShelfContent shouldUseOriginal=\(shouldOriginal, privacy: .public)")
+        if shouldOriginal {
             loadOriginalTopShelfContent(completionHandler: completionHandler)
             return
         }
         let content = builder.buildCurrentContent()
+        if let inset = content as? TVTopShelfInsetContent {
+            let urls = inset.items.map { $0.imageURL(for: .screenScale2x)?.absoluteString ?? "nil" }
+            Self.logger.notice("Built inset content items=\(inset.items.count, privacy: .public) urls=\(urls.joined(separator: ","), privacy: .public)")
+        } else if let sectioned = content as? TVTopShelfSectionedContent {
+            Self.logger.notice("Built sectioned content sections=\(sectioned.sections.count, privacy: .public)")
+        } else if content == nil {
+            Self.logger.notice("Built nil content (fallback to static Top Shelf)")
+        }
         completionHandler(content)
     }
 

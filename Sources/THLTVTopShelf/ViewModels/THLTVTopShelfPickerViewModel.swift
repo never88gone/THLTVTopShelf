@@ -107,12 +107,16 @@ public final class THLTVTopShelfPickerViewModel {
             }
         }
         if configuration.includeBuiltInPresets {
+            let hasAppGroup = !(configuration.appGroupIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
             let builtIn = catalog.allBuiltInItems(
                 appDisplayName: configuration.appDisplayName,
                 urlScheme: configuration.urlScheme
             )
             for item in builtIn where seenIDs.insert(item.id).inserted {
-                combined.append(item)
+                let hasDirectMedia = !(item.bundledImageName?.isEmpty ?? true) || !(item.imageURLString?.isEmpty ?? true)
+                if hasAppGroup || hasDirectMedia {
+                    combined.append(item)
+                }
             }
         }
         availableItems = combined

@@ -122,6 +122,18 @@ public final class THLTVTopShelfStorage {
             return url
         }
 
+        // Prefer the in-bundle resource URL when using built-in artwork without an App Group container,
+        // or when the style uses the wide banner natively, because tvOS PineBoard always has read
+        // access to files inside the Top Shelf Extension's bundle (unlike private Extension Caches).
+        if let bundledName = item.bundledImageName, !bundledName.isEmpty {
+            let hasAppGroup = !(appGroupIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+            if !hasAppGroup || style == .inset || style == .appOriginal || (style == .sectioned && imageShape == .hdtv) {
+                if let bundleURL = THLTVTopShelfResourceBundle.shared.imageURL(named: bundledName) {
+                    return bundleURL
+                }
+            }
+        }
+
         if let cachedName = item.cachedImageFileName,
            let existingURL = imageCacheStore.fileURL(for: cachedName) {
             return existingURL
