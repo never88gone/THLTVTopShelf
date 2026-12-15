@@ -1,0 +1,63 @@
+import XCTest
+@testable import THLTVTopShelf
+
+final class THLTVTopShelfViewModelTests: XCTestCase {
+    private var storageKey: String!
+
+    override func setUp() {
+        super.setUp()
+        storageKey = "com.thl.tvtopshelf.vmtests.\(UUID().uuidString)"
+    }
+
+    override func tearDown() {
+        let storage = THLTVTopShelfStorage(appGroupIdentifier: nil, storageKey: storageKey)
+        storage.clearSelection(notifySystem: false)
+        super.tearDown()
+    }
+
+    func testApplyPresetUpdatesStyleShapeAndItems() {
+        let config = THLTVTopShelfConfiguration(
+            storageKey: storageKey,
+            appDisplayName: "CineBox",
+            urlScheme: "cinebox"
+        )
+        let viewModel = THLTVTopShelfPickerViewModel(configuration: config)
+
+        guard let carouselPreset = viewModel.presets.first(where: { $0.style == .carousel }) else {
+            XCTFail("Expected built-in carousel preset")
+            return
+        }
+
+        viewModel.applyPreset(carouselPreset)
+
+        XCTAssertEqual(viewModel.selectedPresetID, carouselPreset.id)
+        XCTAssertEqual(viewModel.selectedStyle, .carousel)
+        XCTAssertEqual(viewModel.selectedItems.count, carouselPreset.items.count)
+        XCTAssertTrue(viewModel.hasUnsavedChanges)
+    }
+
+    func testToggleItemSelectionRespectsMinAndMaxBounds() {
+        let config = THLTVTopShelfConfiguration(
+            storageKey: storageKey,
+            maxSelectedItems: 2
+        )
+        let viewModel = THLTVTopShelfPickerViewModel(configuration: config)
+
+        XCTAssertEqual(viewModel.selectedItems.count, 2)
+
+        if let unselected = viewModel.availableItems.first(where: { item in
+            !viewModel.selectedItems.contains(where: { $0.id == item.id })
+        }) {
+            viewModel.toggleItemSelection(unselected)
+            XCTAssertEqual(viewModel.selectedItems.count, 2)
+        }
+
+        let secondItem = viewModel.selectedItems[1]
+        viewModel.toggleItemSelection(secondItem)
+        XCTAssertEqual(viewModel.selectedItems.count, 1)
+
+        let lastItem = viewModel.selectedItems[0]
+        viewModel.toggleItemSelection(lastItem)
+        XCTAssertEqual(viewModel.selectedItems.count, 1)
+    }
+}

@@ -1,0 +1,138 @@
+import Foundation
+import TVServices
+
+/// Persists and loads Top Shelf configurations across the host app and Top Shelf Extension via App Group.
+public final class THLTVTopShelfStorage {
+    public let appGroupIdentifier: String?
+    public let storageKey: String
+    public let imageCacheStore: THLTVTopShelfImageCacheStore
+
+    private let userDefaults: UserDefaults
+    private let renderer: THLTVTopShelfArtworkRenderer
+    private let encoder = JSONEncoder()
+    private let decoder = JSONDecoder()
+
+    public init(
+        appGroupIdentifier: String? = nil,
+        storageKey: String = "com.thl.tvtopshelf.selection",
+        renderer: THLTVTopShelfArtworkRenderer = .shared
+    ) {
+        self.appGroupIdentifier = appGroupIdentifier
+        self.storageKey = storageKey
+        self.renderer = renderer
+        self.imageCacheStore = THLTVTopShelfImageCacheStore(appGroupIdentifier: appGroupIdentifier)
+
+        if let groupID = appGroupIdentifier,
+           !groupID.isEmpty,
+           let sharedDefaults = UserDefaults(suiteName: groupID) {
+            self.userDefaults = sharedDefaults
+        } else {
+            self.userDefaults = .standard
+        }
+    }
+
+    /// Loads the saved Top Shelf selection if present.
+    public func loadSelection() -> THLTVTopShelfSelection? {
+        guard let data = userDefaults.data(forKey: storageKey) else {
+            return nil
+        }
+        return try? decoder.decode(THLTVTopShelfSelection.self, from: data)
+    }
+
+    /// Saves the selection, materializes built-in artwork into the shared cache, and notifies tvOS.
+    @discardableResult
+    public func saveSelection(
+        _ selection: THLTVTopShelfSelection,
+        theme: THLTVTopShelfTheme = .darkDefault,
+        notifySystem: Bool = true
+    ) -> THLTVTopShelfSelection {
+        var prepared = selection
+        prepared.updatedAt = Date()
+
+        var retainedFiles = Set<String>()
+        prepared.selectedItems = selection.selectedItems.map { item in
+            var updatedItem = item
+            if updatedItem.imageURLString == nil || updatedItem.imageURLString?.isEmpty == true {
+                let fileName = imageCacheStore.makeFileName(
+                    itemID: updatedItem.id,
+                    style: selection.style,
+                    imageShape: selection.imageShape
+                )
+                if let pngData = renderer.renderPNGData(
+                    for: updatedItem,
+                    style: selection.style,
+                    imageShape: selection.imageShape,
+                    theme: theme
+                ), let savedName = imageCacheStore.savePNGData(pngData, fileName: fileName) {
+                    updatedItem.cachedImageFileName = savedName
+                    retainedFiles.insert(savedName)
+                }
+            }
+            return updatedItem
+        }
+
+        prepared.selectedItemIDs = prepared.selectedItems.map(\.id)
+        imageCacheStore.removeUnusedFiles(keeping: retainedFiles)
+
+        if let data = try? encoder.encode(prepared) {
+            userDefaults.set(data, forKey: storageKey)
+        }
+
+        if notifySystem {
+            notifyTopShelfContentChanged()
+        }
+
+        return prepared
+    }
+
+    /// Clears the saved selection and cached artwork files.
+    public func clearSelection(notifySystem: Bool = true) {
+        userDefaults.removeObject(forKey: storageKey)
+        imageCacheStore.removeUnusedFiles(keeping: [])
+        if notifySystem {
+            notifyTopShelfContentChanged()
+        }
+    }
+
+    /// Resolves the best display image URL for an item, rendering on demand when needed.
+    public func resolvedImageURL(
+        for item: THLTVTopShelfItem,
+        style: THLTVTopShelfStyle,
+        imageShape: THLTVTopShelfImageShape,
+        theme: THLTVTopShelfTheme = .darkDefault
+    ) -> URL? {
+        if let rawURL = item.imageURLString, !rawURL.isEmpty, let url = URL(string: rawURL) {
+            return url
+        }
+
+        if let cachedName = item.cachedImageFileName,
+           let existingURL = imageCacheStore.fileURL(for: cachedName) {
+            return existingURL
+        }
+
+        let fileName = imageCacheStore.makeFileName(
+            itemID: item.id,
+            style: style,
+            imageShape: imageShape
+        )
+        if let existingURL = imageCacheStore.fileURL(for: fileName) {
+            return existingURL
+        }
+
+        guard let pngData = renderer.renderPNGData(
+            for: item,
+            style: style,
+            imageShape: imageShape,
+            theme: theme
+        ), let savedName = imageCacheStore.savePNGData(pngData, fileName: fileName) else {
+            return nil
+        }
+
+        return imageCacheStore.fileURL(for: savedName)
+    }
+
+    /// Notifies tvOS that Top Shelf content has changed and should be reloaded.
+    public func notifyTopShelfContentChanged() {
+        TVTopShelfContentProvider.topShelfContentDidChange()
+    }
+}
