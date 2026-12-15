@@ -18,7 +18,7 @@ public final class THLTVTopShelfBuiltInCatalog {
         let productItems = productCatalog.items(urlScheme: urlScheme)
 
         let mediaItems = productItems.filter {
-            ["product.thlglass", "product.thltvcat", "product.thlredguo", "product.thldytv", "product.thltttv", "product.thldance"].contains($0.id)
+            ["product.thlglass", "product.thlemerald", "product.thltvcat", "product.thlredguo", "product.thldytv", "product.thltttv"].contains($0.id)
         }
         let musicItems = productItems.filter {
             ["product.thlmusic_qs", "product.thlmusic_qq", "product.thlmusic_wy", "product.thldance", "product.thlredguo_tf"].contains($0.id)
@@ -28,7 +28,7 @@ public final class THLTVTopShelfBuiltInCatalog {
         }
         let insetItems = Array(productItems.prefix(5))
         let carouselItems = productItems.filter {
-            ["product.thlglass", "product.thltvcat", "product.thlmusic_wy", "product.thlredguo", "product.hsbbrowser_appstore"].contains($0.id)
+            ["product.thlglass", "product.thlemerald", "product.thltvcat", "product.thlmusic_wy", "product.thlredguo"].contains($0.id)
         }
 
         return [

@@ -19,7 +19,7 @@
 
 ## 核心特性
 
-- **内置 21 套真实糖葫芦系列 Top Shelf 原图**：框架已直接打包收录流光玻璃糖葫芦及来自糖葫芦影音、音乐、浏览器、投屏等系列的 21 套真实 Top Shelf 高清横幅图 + 4 套矢量艺术主题，不同 App 引入即可开箱使用，同时支持注入自定义条目与远程/本地封面。
+- **内置 22 套真实糖葫芦系列 Top Shelf 原图**：框架已直接打包收录流光玻璃、翡翠玻璃及来自糖葫芦影音、音乐、浏览器、投屏等系列的 22 套真实 Top Shelf 高清横幅图 + 4 套矢量艺术主题，不同 App 引入即可开箱使用，同时支持注入自定义条目与远程/本地封面。
 - **支持「使用 App 原版 Top Shelf」一键切换**：用户可在选择器中随时切回 **「App 原版」**（自动由系统渲染宿主 App `AppIcon.brandassets` 原生静态 Top Shelf，或回调宿主重写的 `loadOriginalTopShelfContent` 保留原动态逻辑）。
 - **免改描述文件的 Keychain 跨进程同步（方案 1）**：基于 Apple 描述文件默认自带的 `<TeamID>.*` 通配符实现跨进程配置同步，老项目接入 **无需修改或重新签发 `.mobileprovision` 描述文件**，仅在 `.entitlements` 添加一行共享组即可。
 - **实时所见即所得预览**：在 tvOS 选择器页面内支持实时预览 `App 原版`、`Sectioned`（卡片分组）、`Inset`（内嵌横幅）和 `Carousel`（全屏轮播）以及 `16:9` / `2:3` / `1:1` 卡片比例。
@@ -64,7 +64,7 @@ https://github.com/never88gone/THLTVTopShelf.git
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "1.4.0")
+    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "1.5.0")
 ]
 ```
 
@@ -79,12 +79,12 @@ platform :tvos, '16.0'
 
 target 'YourTVApp' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '1.4.0'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '1.5.0'
 end
 
 target 'YourTVAppTopShelf' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '1.4.0'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '1.5.0'
 end
 ```
 
@@ -180,7 +180,7 @@ final class SettingsViewController: UIViewController {
             pageTitle: "桌面 Top Shelf 设置",
             pageSubtitle: "选择风格与封面，保存后返回 Apple TV 桌面即可查看",
             theme: theme,
-            // 可选：附加主 App 自己的业务条目（会与内置 21 套图一起展示，也可设 includeBuiltInPresets: false 仅用自定义）
+            // 可选：附加主 App 自己的业务条目（会与内置 22 套图一起展示，也可设 includeBuiltInPresets: false 仅用自定义）
             customItems: [
                 THLTVTopShelfItem(
                     id: "custom.featured",
@@ -263,7 +263,7 @@ if UIApplication.shared.supportsAlternateIcons {
 
 ## Demo 示例工程
 
-仓库内 `Example/THLTVTopShelfDemo` 提供了完整的 tvOS 测试 Demo（Bundle ID：`com.never88gone.thltopshelf`），包含主 App 与 Top Shelf Extension，支持切换外部主题色、选择内置 21 套 Top Shelf 原图及「App 原版」模式：
+仓库内 `Example/THLTVTopShelfDemo` 提供了完整的 tvOS 测试 Demo（Bundle ID：`com.never88gone.thltopshelf`），包含主 App 与 Top Shelf Extension，支持切换外部主题色、选择内置 22 套 Top Shelf 原图及「App 原版」模式：
 
 ```bash
 cd Example/THLTVTopShelfDemo
