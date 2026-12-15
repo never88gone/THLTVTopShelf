@@ -16,50 +16,7 @@ struct DemoHomeView: View {
     @State private var activeIconTitle: String = "流光玻璃（默认）"
 
     private var iconOptions: [THLTVAppIconOption] {
-        [
-            THLTVAppIconOption(
-                id: "icon.primary",
-                title: "流光玻璃（默认）",
-                subtitle: "紫蓝渐变立体流光糖葫芦",
-                alternateIconName: nil,
-                bundledPreviewImageName: "ts_thlglass.jpg"
-            ),
-            THLTVAppIconOption(
-                id: "icon.emerald",
-                title: "翡翠玻璃",
-                subtitle: "深邃墨绿播放三角糖葫芦",
-                alternateIconName: "AppIconEmerald",
-                bundledPreviewImageName: "ts_thlemerald.jpg"
-            ),
-            THLTVAppIconOption(
-                id: "icon.hosts",
-                title: "糖葫芦 Hosts 蓝",
-                subtitle: "深海蓝霓虹线条风格",
-                alternateIconName: "AppIconHosts",
-                bundledPreviewImageName: "ts_thlhosts.jpg"
-            ),
-            THLTVAppIconOption(
-                id: "icon.cat",
-                title: "糖葫芦影猫",
-                subtitle: "炫彩霓虹三角播放标",
-                alternateIconName: "AppIconCat",
-                bundledPreviewImageName: "ts_thltvcat.jpg"
-            ),
-            THLTVAppIconOption(
-                id: "icon.redlook",
-                title: "糖葫芦红果",
-                subtitle: "绯红舞台聚光灯视觉",
-                alternateIconName: "AppIconRedLook",
-                bundledPreviewImageName: "ts_thlredguo.jpg"
-            ),
-            THLTVAppIconOption(
-                id: "icon.dance",
-                title: "糖葫芦律动",
-                subtitle: "活力粉青动感轮廓",
-                alternateIconName: "AppIconDance",
-                bundledPreviewImageName: "ts_thldance.jpg"
-            )
-        ]
+        THLTVAppIconBuiltInCatalog.builtInDemoOptions()
     }
 
     private var pickerConfiguration: THLTVTopShelfConfiguration {
@@ -142,7 +99,7 @@ struct DemoHomeView: View {
             entryCardButton(
                 symbol: "app.badge.fill",
                 title: "1. 选择 App 图标",
-                subtitle: "内置 6 套 3D 分层桌面图标，点击即自动切换",
+                subtitle: "内置 22 套 3D 分层桌面图标，点击即自动切换",
                 statusText: "当前：\(activeIconTitle)"
             ) {
                 isAppIconPickerPresented = true
