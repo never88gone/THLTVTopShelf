@@ -1,6 +1,6 @@
 import Foundation
 
-/// Configuration passed by a host app when presenting the Top Shelf picker.
+/// Configuration passed by a host app when presenting the Top Shelf or App Icon picker.
 public final class THLTVTopShelfConfiguration {
     public let appGroupIdentifier: String?
     public let keychainAccessGroup: String?
@@ -9,14 +9,20 @@ public final class THLTVTopShelfConfiguration {
     public let urlScheme: String?
     public let pageTitle: String
     public let pageSubtitle: String
+    public let appIconPageTitle: String
+    public let appIconPageSubtitle: String
     public let defaultSectionTitle: String
+    public let defaultStyle: THLTVTopShelfStyle
+    public let defaultImageShape: THLTVTopShelfImageShape
     public let theme: THLTVTopShelfTheme
     public let originalTopShelfPreviewImageName: String?
     public let customItems: [THLTVTopShelfItem]
     public let customPresets: [THLTVTopShelfPreset]
     public let includeBuiltInPresets: Bool
+    public let appIconOptions: [THLTVAppIconOption]
     public let maxSelectedItems: Int
     public let onSelectionSaved: ((THLTVTopShelfSelection) -> Void)?
+    public let onAppIconChanged: ((THLTVAppIconOption) -> Void)?
 
     public init(
         appGroupIdentifier: String? = nil,
@@ -24,16 +30,22 @@ public final class THLTVTopShelfConfiguration {
         storageKey: String = "com.thl.tvtopshelf.selection",
         appDisplayName: String? = nil,
         urlScheme: String? = nil,
-        pageTitle: String = "Top Shelf 展示设置",
-        pageSubtitle: String = "自定义 Apple TV 主屏幕顶部栏的展示风格、比例与内容",
+        pageTitle: String = "选择 Top Shelf 图标",
+        pageSubtitle: String = "点击任意卡片即可立即保存并应用到 Apple TV 主屏幕顶部栏",
+        appIconPageTitle: String = "选择 App 图标",
+        appIconPageSubtitle: String = "点击任意图标即可立即切换并保存桌面应用图标",
         defaultSectionTitle: String = "精选推荐",
+        defaultStyle: THLTVTopShelfStyle = .inset,
+        defaultImageShape: THLTVTopShelfImageShape = .hdtv,
         theme: THLTVTopShelfTheme = .darkDefault,
         originalTopShelfPreviewImageName: String? = nil,
         customItems: [THLTVTopShelfItem] = [],
         customPresets: [THLTVTopShelfPreset] = [],
         includeBuiltInPresets: Bool = true,
+        appIconOptions: [THLTVAppIconOption] = [],
         maxSelectedItems: Int = 10,
-        onSelectionSaved: ((THLTVTopShelfSelection) -> Void)? = nil
+        onSelectionSaved: ((THLTVTopShelfSelection) -> Void)? = nil,
+        onAppIconChanged: ((THLTVAppIconOption) -> Void)? = nil
     ) {
         self.appGroupIdentifier = appGroupIdentifier
         self.keychainAccessGroup = keychainAccessGroup
@@ -42,13 +54,19 @@ public final class THLTVTopShelfConfiguration {
         self.urlScheme = urlScheme
         self.pageTitle = pageTitle
         self.pageSubtitle = pageSubtitle
+        self.appIconPageTitle = appIconPageTitle
+        self.appIconPageSubtitle = appIconPageSubtitle
         self.defaultSectionTitle = defaultSectionTitle
+        self.defaultStyle = defaultStyle
+        self.defaultImageShape = defaultImageShape
         self.theme = theme
         self.originalTopShelfPreviewImageName = originalTopShelfPreviewImageName
         self.customItems = customItems
         self.customPresets = customPresets
         self.includeBuiltInPresets = includeBuiltInPresets
+        self.appIconOptions = appIconOptions
         self.maxSelectedItems = max(1, maxSelectedItems)
         self.onSelectionSaved = onSelectionSaved
+        self.onAppIconChanged = onAppIconChanged
     }
 }

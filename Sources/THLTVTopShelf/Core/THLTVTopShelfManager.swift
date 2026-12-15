@@ -1,13 +1,13 @@
 import UIKit
 import TVServices
 
-/// Public facade for host tvOS apps to present the Top Shelf picker and manage saved settings.
+/// Public facade for host tvOS apps to present the App Icon picker or Top Shelf picker.
 public final class THLTVTopShelfManager {
     private init() {}
 
-    /// Creates the Top Shelf picker view controller configured with the given options and theme.
+    /// Creates the Top Shelf picker view controller (auto-saves immediately on tap).
     @MainActor
-    public static func makePickerViewController(
+    public static func makeTopShelfPickerViewController(
         configuration: THLTVTopShelfConfiguration = THLTVTopShelfConfiguration()
     ) -> THLTVTopShelfViewController {
         THLTVTopShelfViewController(configuration: configuration)
@@ -15,15 +15,60 @@ public final class THLTVTopShelfManager {
 
     /// Presents the Top Shelf picker modally from any view controller.
     @MainActor
+    public static func presentTopShelfPicker(
+        from presenter: UIViewController,
+        configuration: THLTVTopShelfConfiguration = THLTVTopShelfConfiguration(),
+        animated: Bool = true,
+        completion: (() -> Void)? = nil
+    ) {
+        let controller = makeTopShelfPickerViewController(configuration: configuration)
+        controller.modalPresentationStyle = .fullScreen
+        presenter.present(controller, animated: animated, completion: completion)
+    }
+
+    /// Creates the App Icon picker view controller (auto-applies & saves immediately on tap).
+    @MainActor
+    public static func makeAppIconPickerViewController(
+        configuration: THLTVTopShelfConfiguration = THLTVTopShelfConfiguration()
+    ) -> THLTVAppIconPickerViewController {
+        THLTVAppIconPickerViewController(configuration: configuration)
+    }
+
+    /// Presents the App Icon picker modally from any view controller.
+    @MainActor
+    public static func presentAppIconPicker(
+        from presenter: UIViewController,
+        configuration: THLTVTopShelfConfiguration = THLTVTopShelfConfiguration(),
+        animated: Bool = true,
+        completion: (() -> Void)? = nil
+    ) {
+        let controller = makeAppIconPickerViewController(configuration: configuration)
+        controller.modalPresentationStyle = .fullScreen
+        presenter.present(controller, animated: animated, completion: completion)
+    }
+
+    /// Legacy alias for `makeTopShelfPickerViewController`.
+    @MainActor
+    public static func makePickerViewController(
+        configuration: THLTVTopShelfConfiguration = THLTVTopShelfConfiguration()
+    ) -> THLTVTopShelfViewController {
+        makeTopShelfPickerViewController(configuration: configuration)
+    }
+
+    /// Legacy alias for `presentTopShelfPicker`.
+    @MainActor
     public static func presentPicker(
         from presenter: UIViewController,
         configuration: THLTVTopShelfConfiguration = THLTVTopShelfConfiguration(),
         animated: Bool = true,
         completion: (() -> Void)? = nil
     ) {
-        let controller = makePickerViewController(configuration: configuration)
-        controller.modalPresentationStyle = .fullScreen
-        presenter.present(controller, animated: animated, completion: completion)
+        presentTopShelfPicker(
+            from: presenter,
+            configuration: configuration,
+            animated: animated,
+            completion: completion
+        )
     }
 
     /// Pushes the Top Shelf picker onto an existing navigation controller.
@@ -33,7 +78,7 @@ public final class THLTVTopShelfManager {
         configuration: THLTVTopShelfConfiguration = THLTVTopShelfConfiguration(),
         animated: Bool = true
     ) {
-        let controller = makePickerViewController(configuration: configuration)
+        let controller = makeTopShelfPickerViewController(configuration: configuration)
         navigationController.pushViewController(controller, animated: animated)
     }
 

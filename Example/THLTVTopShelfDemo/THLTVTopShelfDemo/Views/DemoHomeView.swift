@@ -1,16 +1,66 @@
 import SwiftUI
 import THLTVTopShelf
 
-/// Home screen for the tvOS Demo App allowing testers to inspect current Top Shelf state,
-/// switch host-injected color themes, and launch the THLTVTopShelf picker.
+/// Home screen for the tvOS Demo App presenting two clear, focused entry points:
+/// 1) App Icon picker (auto-applies & saves on tap)
+/// 2) Top Shelf picker (auto-saves & refreshes on tap)
 struct DemoHomeView: View {
     private let keychainAccessGroup = "876385K952.com.never88gone.thltopshelf.shared"
     private let urlScheme = "thltopshelf"
 
     @Binding var incomingDeepLink: String?
     @State private var selectedThemePreset: DemoThemePreset = .darkDefault
-    @State private var isPickerPresented = ProcessInfo.processInfo.arguments.contains("--open-picker")
+    @State private var isAppIconPickerPresented = ProcessInfo.processInfo.arguments.contains("--open-appicon")
+    @State private var isTopShelfPickerPresented = ProcessInfo.processInfo.arguments.contains("--open-topshelf")
     @State private var activeSelection: THLTVTopShelfSelection?
+    @State private var activeIconTitle: String = "流光玻璃（默认）"
+
+    private var iconOptions: [THLTVAppIconOption] {
+        [
+            THLTVAppIconOption(
+                id: "icon.primary",
+                title: "流光玻璃（默认）",
+                subtitle: "紫蓝渐变立体流光糖葫芦",
+                alternateIconName: nil,
+                bundledPreviewImageName: "ts_thlglass.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.emerald",
+                title: "翡翠玻璃",
+                subtitle: "深邃墨绿播放三角糖葫芦",
+                alternateIconName: "AppIconEmerald",
+                bundledPreviewImageName: "ts_thlemerald.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.hosts",
+                title: "糖葫芦 Hosts 蓝",
+                subtitle: "深海蓝霓虹线条风格",
+                alternateIconName: "AppIconHosts",
+                bundledPreviewImageName: "ts_thlhosts.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.cat",
+                title: "糖葫芦影猫",
+                subtitle: "炫彩霓虹三角播放标",
+                alternateIconName: "AppIconCat",
+                bundledPreviewImageName: "ts_thltvcat.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.redlook",
+                title: "糖葫芦红果",
+                subtitle: "绯红舞台聚光灯视觉",
+                alternateIconName: "AppIconRedLook",
+                bundledPreviewImageName: "ts_thlredguo.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.dance",
+                title: "糖葫芦律动",
+                subtitle: "活力粉青动感轮廓",
+                alternateIconName: "AppIconDance",
+                bundledPreviewImageName: "ts_thldance.jpg"
+            )
+        ]
+    }
 
     private var pickerConfiguration: THLTVTopShelfConfiguration {
         THLTVTopShelfConfiguration(
@@ -18,196 +68,196 @@ struct DemoHomeView: View {
             keychainAccessGroup: keychainAccessGroup,
             appDisplayName: "糖葫芦TopShelf",
             urlScheme: urlScheme,
-            pageTitle: "糖葫芦 Top Shelf 选择器",
-            pageSubtitle: "已内置 22 套糖葫芦系列 Top Shelf 原图，保存后返回 Apple TV 桌面即可实时查看",
+            pageTitle: "选择 Top Shelf 图标",
+            pageSubtitle: "点击任意卡片即可立即保存并应用到 Apple TV 主屏幕顶部栏",
+            appIconPageTitle: "选择 App 图标",
+            appIconPageSubtitle: "点击任意图标即可立即更换并保存桌面应用图标",
             defaultSectionTitle: "糖葫芦精选",
+            defaultStyle: .inset,
             theme: selectedThemePreset.theme,
             originalTopShelfPreviewImageName: "OriginalTopShelfPreview",
             includeBuiltInPresets: true,
-            maxSelectedItems: 10,
+            appIconOptions: iconOptions,
             onSelectionSaved: { saved in
                 activeSelection = saved
+            },
+            onAppIconChanged: { icon in
+                activeIconTitle = icon.title
             }
         )
     }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 36) {
+            VStack(alignment: .leading, spacing: 40) {
                 headerSection
-                currentStatusCard
+                entryCardsSection
                 themeSelectorSection
-                launchSection
+                versionFooter
             }
             .padding(.horizontal, 80)
-            .padding(.vertical, 60)
+            .padding(.vertical, 56)
         }
         .background(selectedThemePreset.swiftUIBackground.ignoresSafeArea())
         .onAppear {
             activeSelection = THLTVTopShelfManager.currentSelection(
                 appGroupIdentifier: nil,
                 keychainAccessGroup: keychainAccessGroup
-            ) ?? THLTVTopShelfBuiltInCatalog().defaultSelection(
-                appDisplayName: "糖葫芦TopShelf",
-                urlScheme: urlScheme
             )
+            let currentAlt = UIApplication.shared.alternateIconName
+            if let matched = iconOptions.first(where: { $0.alternateIconName == currentAlt }) {
+                activeIconTitle = matched.title
+            }
         }
+        .thlTVAppIconPicker(
+            isPresented: $isAppIconPickerPresented,
+            configuration: pickerConfiguration
+        )
         .thlTVTopShelfPicker(
-            isPresented: $isPickerPresented,
+            isPresented: $isTopShelfPickerPresented,
             configuration: pickerConfiguration
         )
     }
 
     private var headerSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("THLTVTopShelf 测试中心")
-                .font(.system(size: 54, weight: .heavy))
+        VStack(alignment: .leading, spacing: 10) {
+            Text("THLTVTopShelf 演示中心")
+                .font(.system(size: 52, weight: .heavy))
                 .foregroundColor(selectedThemePreset.swiftUIPrimaryText)
 
-            Text("内置 22 套糖葫芦全系列 Top Shelf 横幅，支持风格切换、比例定制、实时预览与外部颜色主题注入。")
-                .font(.system(size: 26, weight: .regular))
+            Text("两个极简配置页，点选即自动保存：支持切换桌面 App 图标与 22 套糖葫芦 Top Shelf 图库（含 App 原版）。")
+                .font(.system(size: 25, weight: .regular))
                 .foregroundColor(selectedThemePreset.swiftUISecondaryText)
 
             if let deepLink = incomingDeepLink, !deepLink.isEmpty {
                 Text("最近从 Top Shelf 跳转：\(deepLink)")
                     .font(.system(size: 22, weight: .semibold))
                     .foregroundColor(selectedThemePreset.swiftUIAccent)
-                    .padding(.top, 4)
             }
         }
     }
 
-    private var currentStatusCard: some View {
-        let selection = activeSelection
-        let styleName = selection?.style.displayName ?? "未保存（默认内置方案）"
-        let shapeName = (selection?.style == .appOriginal)
-            ? "原版自带"
-            : (selection?.imageShape.displayName ?? "16:9 宽屏")
-        let itemSummary = (selection?.style == .appOriginal)
-            ? "App 原生"
-            : "\(selection?.selectedItems.count ?? 0) 项"
+    private var entryCardsSection: some View {
+        HStack(spacing: 48) {
+            entryCardButton(
+                symbol: "app.badge.fill",
+                title: "1. 选择 App 图标",
+                subtitle: "内置 6 套 3D 分层桌面图标，点击即自动切换",
+                statusText: "当前：\(activeIconTitle)"
+            ) {
+                isAppIconPickerPresented = true
+            }
 
-        return VStack(alignment: .leading, spacing: 14) {
-            Text("当前生效的 Top Shelf 配置")
-                .font(.system(size: 30, weight: .bold))
-                .foregroundColor(selectedThemePreset.swiftUIPrimaryText)
-
-            HStack(spacing: 40) {
-                statusMetric(title: "展示风格", value: styleName)
-                statusMetric(title: "卡片比例", value: shapeName)
-                statusMetric(title: "已选条目", value: itemSummary)
-                statusMetric(title: "当前传入主题", value: selectedThemePreset.title)
+            entryCardButton(
+                symbol: "sparkles.tv.fill",
+                title: "2. 选择 Top Shelf 图标",
+                subtitle: "支持 App 原版及 22 套糖葫芦横幅，点击即自动保存",
+                statusText: "当前：\(currentTopShelfSummary)"
+            ) {
+                isTopShelfPickerPresented = true
             }
         }
-        .padding(34)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(selectedThemePreset.swiftUICardBackground)
-        )
+        .padding(.vertical, 24)
+    }
+
+    private var currentTopShelfSummary: String {
+        guard let sel = activeSelection else {
+            return "默认内置（糖葫芦流光玻璃）"
+        }
+        if sel.style == .appOriginal {
+            return "App 原版 Top Shelf"
+        }
+        return sel.selectedItems.first?.title ?? "默认推荐"
+    }
+
+    private func entryCardButton(
+        symbol: String,
+        title: String,
+        subtitle: String,
+        statusText: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 16) {
+                    Image(systemName: symbol)
+                        .font(.system(size: 38, weight: .semibold))
+                        .foregroundColor(selectedThemePreset.swiftUIAccent)
+                    Spacer()
+                    Image(systemName: "chevron.right.circle.fill")
+                        .font(.system(size: 30, weight: .semibold))
+                        .foregroundColor(selectedThemePreset.swiftUISecondaryText)
+                }
+
+                Text(title)
+                    .font(.system(size: 34, weight: .heavy))
+                    .foregroundColor(selectedThemePreset.swiftUIPrimaryText)
+
+                Text(subtitle)
+                    .font(.system(size: 21, weight: .regular))
+                    .foregroundColor(selectedThemePreset.swiftUISecondaryText)
+                    .lineLimit(2)
+
+                Text(statusText)
+                    .font(.system(size: 21, weight: .bold))
+                    .foregroundColor(selectedThemePreset.swiftUIAccent)
+                    .padding(.top, 4)
+            }
+            .padding(34)
+            .frame(maxWidth: .infinity, minHeight: 256, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .fill(selectedThemePreset.swiftUICardBackground)
+            )
+        }
+        .buttonStyle(.card)
     }
 
     private var themeSelectorSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("第一步：选择外部传入的主题风格")
-                .font(.system(size: 32, weight: .bold))
+        VStack(alignment: .leading, spacing: 10) {
+            Text("外部传入主题色测试（保持与主 App 一致）")
+                .font(.system(size: 28, weight: .bold))
                 .foregroundColor(selectedThemePreset.swiftUIPrimaryText)
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 40) {
+                HStack(spacing: 36) {
                     ForEach(DemoThemePreset.allCases) { preset in
                         Button {
                             selectedThemePreset = preset
                         } label: {
-                            VStack(alignment: .leading, spacing: 12) {
-                                HStack {
-                                    Circle()
-                                        .fill(preset.swiftUIAccent)
-                                        .frame(width: 24, height: 24)
-                                    Text(preset.title)
-                                        .font(.system(size: 26, weight: .bold))
-                                        .foregroundColor(preset.swiftUIPrimaryText)
-                                    Spacer()
-                                    if selectedThemePreset == preset {
-                                        Image(systemName: "checkmark.circle.fill")
-                                            .foregroundColor(preset.swiftUIAccent)
-                                    }
+                            HStack(spacing: 14) {
+                                Circle()
+                                    .fill(preset.swiftUIAccent)
+                                    .frame(width: 22, height: 22)
+                                Text(preset.title)
+                                    .font(.system(size: 23, weight: .bold))
+                                    .foregroundColor(preset.swiftUIPrimaryText)
+                                if selectedThemePreset == preset {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundColor(preset.swiftUIAccent)
                                 }
-                                Text(preset.subtitle)
-                                    .font(.system(size: 20, weight: .regular))
-                                    .foregroundColor(preset.swiftUISecondaryText)
-                                    .lineLimit(2)
                             }
-                            .padding(26)
-                            .frame(width: 480, height: 156, alignment: .leading)
+                            .padding(.horizontal, 28)
+                            .padding(.vertical, 20)
                             .background(
-                                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
                                     .fill(preset.swiftUICardBackground)
                             )
                         }
                         .buttonStyle(.card)
                     }
                 }
-                .padding(.horizontal, 40)
-                .padding(.vertical, 36)
+                .padding(.horizontal, 36)
+                .padding(.vertical, 28)
             }
         }
     }
 
-    private var launchSection: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text("第二步：进入 Top Shelf 选择器配置桌面顶部栏")
-                .font(.system(size: 32, weight: .bold))
-                .foregroundColor(selectedThemePreset.swiftUIPrimaryText)
-
-            HStack(spacing: 36) {
-                Button {
-                    isPickerPresented = true
-                } label: {
-                    HStack(spacing: 14) {
-                        Image(systemName: "sparkles.tv.fill")
-                        Text("打开 Top Shelf 选择器")
-                    }
-                    .font(.system(size: 28, weight: .bold))
-                    .padding(.horizontal, 36)
-                    .padding(.vertical, 20)
-                }
-
-                Button {
-                    THLTVTopShelfManager.notifySystemTopShelfChanged()
-                } label: {
-                    HStack(spacing: 14) {
-                        Image(systemName: "arrow.clockwise.circle.fill")
-                        Text("立即通知系统刷新 Top Shelf")
-                    }
-                    .font(.system(size: 26, weight: .semibold))
-                    .padding(.horizontal, 32)
-                    .padding(.vertical, 20)
-                }
-            }
-            .padding(.vertical, 20)
-
-            Text(versionCaption)
-                .font(.system(size: 20, weight: .medium))
-                .foregroundColor(selectedThemePreset.swiftUISecondaryText)
-                .padding(.top, 8)
-        }
-    }
-
-    private var versionCaption: String {
+    private var versionFooter: some View {
         let shortVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
         let buildNumber = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "-"
-        return "当前版本：v\(shortVersion) (\(buildNumber))  ·  TestFlight 公开测试版"
-    }
-
-    private func statusMetric(title: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.system(size: 20, weight: .medium))
-                .foregroundColor(selectedThemePreset.swiftUISecondaryText)
-            Text(value)
-                .font(.system(size: 26, weight: .bold))
-                .foregroundColor(selectedThemePreset.swiftUIAccent)
-        }
+        return Text("当前版本：v\(shortVersion) (\(buildNumber))  ·  TestFlight 公开测试版")
+            .font(.system(size: 20, weight: .medium))
+            .foregroundColor(selectedThemePreset.swiftUISecondaryText)
     }
 }

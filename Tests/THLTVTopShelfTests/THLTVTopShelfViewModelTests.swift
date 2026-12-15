@@ -15,7 +15,7 @@ final class THLTVTopShelfViewModelTests: XCTestCase {
         super.tearDown()
     }
 
-    func testApplyPresetUpdatesStyleShapeAndItems() {
+    func testSelectItemAndSavePersistsImmediately() {
         let config = THLTVTopShelfConfiguration(
             storageKey: storageKey,
             appDisplayName: "CineBox",
@@ -23,72 +23,45 @@ final class THLTVTopShelfViewModelTests: XCTestCase {
         )
         let viewModel = THLTVTopShelfPickerViewModel(configuration: config)
 
-        guard let carouselPreset = viewModel.presets.first(where: { $0.style == .carousel }) else {
-            XCTFail("Expected built-in carousel preset")
+        guard let target = viewModel.availableItems.last else {
+            XCTFail("Expected built-in items")
             return
         }
 
-        viewModel.applyPreset(carouselPreset)
-
-        XCTAssertEqual(viewModel.selectedPresetID, carouselPreset.id)
-        XCTAssertEqual(viewModel.selectedStyle, .carousel)
-        XCTAssertEqual(viewModel.selectedItems.count, carouselPreset.items.count)
-        XCTAssertTrue(viewModel.hasUnsavedChanges)
+        let saved = viewModel.selectItemAndSave(target)
+        XCTAssertFalse(viewModel.isUsingAppOriginal)
+        XCTAssertEqual(viewModel.selectedItemID, target.id)
+        XCTAssertTrue(viewModel.isItemSelected(target.id))
+        XCTAssertEqual(saved.selectedItems.first?.id, target.id)
     }
 
-    func testToggleItemSelectionRespectsMinAndMaxBounds() {
+    func testSelectAppOriginalAndSaveSwitchesMode() {
+        let config = THLTVTopShelfConfiguration(storageKey: storageKey)
+        let viewModel = THLTVTopShelfPickerViewModel(configuration: config)
+
+        let saved = viewModel.selectAppOriginalAndSave()
+        XCTAssertTrue(viewModel.isUsingAppOriginal)
+        XCTAssertNil(viewModel.selectedItemID)
+        XCTAssertEqual(saved.style, .appOriginal)
+
+        if let first = viewModel.availableItems.first {
+            let nextSaved = viewModel.selectItemAndSave(first)
+            XCTAssertFalse(viewModel.isUsingAppOriginal)
+            XCTAssertEqual(nextSaved.selectedItems.first?.id, first.id)
+        }
+    }
+
+    func testAppIconViewModelInitializesDefaultOption() {
+        let options = [
+            THLTVAppIconOption(id: "default", title: "默认图标", alternateIconName: nil),
+            THLTVAppIconOption(id: "alt1", title: "翡翠图标", alternateIconName: "AppIconEmerald")
+        ]
         let config = THLTVTopShelfConfiguration(
             storageKey: storageKey,
-            maxSelectedItems: 2
+            appIconOptions: options
         )
-        let viewModel = THLTVTopShelfPickerViewModel(configuration: config)
-
-        XCTAssertEqual(viewModel.selectedItems.count, 2)
-
-        if let unselected = viewModel.availableItems.first(where: { item in
-            !viewModel.selectedItems.contains(where: { $0.id == item.id })
-        }) {
-            viewModel.toggleItemSelection(unselected)
-            XCTAssertEqual(viewModel.selectedItems.count, 2)
-        }
-
-        let secondItem = viewModel.selectedItems[1]
-        viewModel.toggleItemSelection(secondItem)
-        XCTAssertEqual(viewModel.selectedItems.count, 1)
-
-        let lastItem = viewModel.selectedItems[0]
-        viewModel.toggleItemSelection(lastItem)
-        XCTAssertEqual(viewModel.selectedItems.count, 1)
-    }
-
-    func testSelectAppOriginalStyleAndRevertToItemSelection() {
-        let config = THLTVTopShelfConfiguration(storageKey: storageKey)
-        let viewModel = THLTVTopShelfPickerViewModel(configuration: config)
-
-        viewModel.selectStyle(.appOriginal)
-        XCTAssertEqual(viewModel.selectedStyle, .appOriginal)
-        XCTAssertFalse(viewModel.selectedStyle.usesSelectedItems)
-
-        if let firstItem = viewModel.availableItems.first {
-            viewModel.toggleItemSelection(firstItem)
-            XCTAssertEqual(viewModel.selectedStyle, .inset)
-            XCTAssertTrue(viewModel.selectedStyle.usesSelectedItems)
-        }
-    }
-
-    func testCategoryFilterNarrowsFilteredItemsWithoutLosingSelections() {
-        let config = THLTVTopShelfConfiguration(storageKey: storageKey)
-        let viewModel = THLTVTopShelfPickerViewModel(configuration: config)
-
-        XCTAssertTrue(viewModel.categories.contains("全部"))
-        XCTAssertEqual(viewModel.filteredItems.count, viewModel.availableItems.count)
-
-        if let secondCategory = viewModel.categories.first(where: { $0 != "全部" }) {
-            let initialSelectedCount = viewModel.selectedItems.count
-            viewModel.selectCategory(secondCategory)
-            XCTAssertEqual(viewModel.selectedCategory, secondCategory)
-            XCTAssertTrue(viewModel.filteredItems.allSatisfy { $0.category == secondCategory })
-            XCTAssertEqual(viewModel.selectedItems.count, initialSelectedCount)
-        }
+        let iconVM = THLTVAppIconPickerViewModel(configuration: config)
+        XCTAssertEqual(iconVM.iconOptions.count, 2)
+        XCTAssertEqual(iconVM.selectedIconID, "default")
     }
 }
