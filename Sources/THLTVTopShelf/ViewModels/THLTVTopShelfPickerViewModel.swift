@@ -8,12 +8,22 @@ public final class THLTVTopShelfPickerViewModel {
 
     public private(set) var presets: [THLTVTopShelfPreset] = []
     public private(set) var availableItems: [THLTVTopShelfItem] = []
+    public private(set) var categories: [String] = ["全部"]
+    public private(set) var selectedCategory: String = "全部"
     public private(set) var selectedStyle: THLTVTopShelfStyle = .sectioned
     public private(set) var selectedImageShape: THLTVTopShelfImageShape = .hdtv
     public private(set) var sectionTitle: String
     public private(set) var selectedPresetID: String?
     public private(set) var selectedItems: [THLTVTopShelfItem] = []
     public private(set) var hasUnsavedChanges: Bool = false
+
+    /// Items filtered by the currently selected category pill.
+    public var filteredItems: [THLTVTopShelfItem] {
+        guard selectedCategory != "全部" else {
+            return availableItems
+        }
+        return availableItems.filter { $0.category == selectedCategory }
+    }
 
     public var onStateChanged: (() -> Void)?
     public var onStatusMessage: ((String) -> Void)?
@@ -55,6 +65,13 @@ public final class THLTVTopShelfPickerViewModel {
         hasUnsavedChanges = true
         onStateChanged?()
         onStatusMessage?("已切换方案「\(preset.name)」，点击右上角保存即可应用到桌面")
+    }
+
+    /// Changes the active category filter for the content gallery.
+    public func selectCategory(_ category: String) {
+        guard selectedCategory != category else { return }
+        selectedCategory = category
+        onStateChanged?()
     }
 
     /// Changes the active Top Shelf display style.
@@ -187,6 +204,13 @@ public final class THLTVTopShelfPickerViewModel {
         }
 
         availableItems = combinedItems
+
+        var orderedCategories = ["全部"]
+        var seenCats = Set<String>(["全部"])
+        for item in combinedItems where seenCats.insert(item.category).inserted {
+            orderedCategories.append(item.category)
+        }
+        categories = orderedCategories
     }
 
     private func loadInitialSelection() {

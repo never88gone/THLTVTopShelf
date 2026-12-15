@@ -9,7 +9,7 @@ struct DemoHomeView: View {
 
     @Binding var incomingDeepLink: String?
     @State private var selectedThemePreset: DemoThemePreset = .darkDefault
-    @State private var isPickerPresented = false
+    @State private var isPickerPresented = ProcessInfo.processInfo.arguments.contains("--open-picker")
     @State private var activeSelection: THLTVTopShelfSelection?
 
     private var pickerConfiguration: THLTVTopShelfConfiguration {

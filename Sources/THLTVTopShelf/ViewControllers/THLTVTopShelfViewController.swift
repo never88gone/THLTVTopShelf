@@ -10,17 +10,13 @@ public final class THLTVTopShelfViewController: UIViewController {
 
     private let headerBar: THLTVTopShelfHeaderBarView
     private let previewView: THLTVTopShelfPreviewView
+    private let controlPanel: THLTVTopShelfControlPanelView
 
     private let presetsHeader: THLTVTopShelfSectionHeaderView
     private let presetsCarousel: THLTVTopShelfHorizontalCarouselView
 
-    private let styleHeader: THLTVTopShelfSectionHeaderView
-    private let styleCarousel: THLTVTopShelfHorizontalCarouselView
-
-    private let shapeHeader: THLTVTopShelfSectionHeaderView
-    private let shapeCarousel: THLTVTopShelfHorizontalCarouselView
-
     private let itemsHeader: THLTVTopShelfSectionHeaderView
+    private let categoryCarousel: THLTVTopShelfHorizontalCarouselView
     private let itemsCarousel: THLTVTopShelfHorizontalCarouselView
 
     private let styles = THLTVTopShelfStyle.allCases
@@ -41,6 +37,7 @@ public final class THLTVTopShelfViewController: UIViewController {
             onSave: { saveClosure?() }
         )
         self.previewView = THLTVTopShelfPreviewView(theme: configuration.theme)
+        self.controlPanel = THLTVTopShelfControlPanelView(theme: configuration.theme)
 
         self.presetsHeader = THLTVTopShelfSectionHeaderView(
             title: "内置推荐方案",
@@ -52,29 +49,15 @@ public final class THLTVTopShelfViewController: UIViewController {
             theme: configuration.theme
         )
 
-        self.styleHeader = THLTVTopShelfSectionHeaderView(
-            title: "展示风格",
-            detail: "切换 tvOS Top Shelf 布局模式",
-            theme: configuration.theme
-        )
-        self.styleCarousel = THLTVTopShelfHorizontalCarouselView(
-            itemSize: THLTVTopShelfLayoutMetrics.styleCardSize,
-            theme: configuration.theme
-        )
-
-        self.shapeHeader = THLTVTopShelfSectionHeaderView(
-            title: "卡片比例",
-            detail: "仅在卡片分组模式下生效",
-            theme: configuration.theme
-        )
-        self.shapeCarousel = THLTVTopShelfHorizontalCarouselView(
-            itemSize: THLTVTopShelfLayoutMetrics.shapeCardSize,
-            theme: configuration.theme
-        )
-
         self.itemsHeader = THLTVTopShelfSectionHeaderView(
             title: "展示内容",
             detail: nil,
+            theme: configuration.theme
+        )
+        self.categoryCarousel = THLTVTopShelfHorizontalCarouselView(
+            itemSize: THLTVTopShelfLayoutMetrics.categoryPillSize,
+            edgeInsets: THLTVTopShelfLayoutMetrics.pillListEdgeInsets,
+            interItemSpacing: THLTVTopShelfLayoutMetrics.pillInterItemSpacing,
             theme: configuration.theme
         )
         self.itemsCarousel = THLTVTopShelfHorizontalCarouselView(
@@ -133,17 +116,17 @@ public final class THLTVTopShelfViewController: UIViewController {
 
         contentStack.addArrangedSubview(headerBar)
         contentStack.addArrangedSubview(previewView)
+        contentStack.addArrangedSubview(controlPanel)
 
         if !viewModel.presets.isEmpty {
             contentStack.addArrangedSubview(presetsHeader)
             contentStack.addArrangedSubview(presetsCarousel)
         }
 
-        contentStack.addArrangedSubview(styleHeader)
-        contentStack.addArrangedSubview(styleCarousel)
-        contentStack.addArrangedSubview(shapeHeader)
-        contentStack.addArrangedSubview(shapeCarousel)
         contentStack.addArrangedSubview(itemsHeader)
+        if viewModel.categories.count > 1 {
+            contentStack.addArrangedSubview(categoryCarousel)
+        }
         contentStack.addArrangedSubview(itemsCarousel)
 
         NSLayoutConstraint.activate([
@@ -161,15 +144,21 @@ public final class THLTVTopShelfViewController: UIViewController {
     }
 
     private func configureCarousels() {
-        let optionCarousels = [presetsCarousel, styleCarousel, shapeCarousel]
-        for carousel in optionCarousels {
-            carousel.collectionView.register(
-                THLTVTopShelfOptionCardCell.self,
-                forCellWithReuseIdentifier: THLTVTopShelfOptionCardCell.reuseIdentifier
+        for pillCarousel in [controlPanel.styleCarousel, controlPanel.shapeCarousel, categoryCarousel] {
+            pillCarousel.collectionView.register(
+                THLTVTopShelfPillChipCell.self,
+                forCellWithReuseIdentifier: THLTVTopShelfPillChipCell.reuseIdentifier
             )
-            carousel.collectionView.dataSource = self
-            carousel.collectionView.delegate = self
+            pillCarousel.collectionView.dataSource = self
+            pillCarousel.collectionView.delegate = self
         }
+
+        presetsCarousel.collectionView.register(
+            THLTVTopShelfOptionCardCell.self,
+            forCellWithReuseIdentifier: THLTVTopShelfOptionCardCell.reuseIdentifier
+        )
+        presetsCarousel.collectionView.dataSource = self
+        presetsCarousel.collectionView.delegate = self
 
         itemsCarousel.collectionView.register(
             THLTVTopShelfItemCardCell.self,
@@ -202,13 +191,13 @@ public final class THLTVTopShelfViewController: UIViewController {
 
         let shapeHint: String
         if viewModel.selectedStyle == .appOriginal {
-            shapeHint = "当前使用 App 原版 Top Shelf（无需设置比例）"
+            shapeHint = "当前为 App 原版模式"
         } else if viewModel.selectedStyle.supportsCustomImageShape {
-            shapeHint = "当前比例：\(viewModel.selectedImageShape.displayName)"
+            shapeHint = "当前：\(viewModel.selectedImageShape.displayName)"
         } else {
-            shapeHint = "当前模式使用固定宽屏比例（切换为卡片分组可自定义）"
+            shapeHint = "仅卡片分组模式可调"
         }
-        shapeHeader.configure(title: "卡片比例", detail: shapeHint, theme: theme)
+        controlPanel.updateShapeHint(shapeHint)
 
         let itemDetail: String
         if viewModel.selectedStyle == .appOriginal {
@@ -223,9 +212,9 @@ public final class THLTVTopShelfViewController: UIViewController {
             : .hdtv
         itemsCarousel.updateItemSize(THLTVTopShelfLayoutMetrics.itemCardSize(for: activeShape))
 
+        controlPanel.reloadData()
         presetsCarousel.reloadData()
-        styleCarousel.reloadData()
-        shapeCarousel.reloadData()
+        categoryCarousel.reloadData()
         itemsCarousel.reloadData()
     }
 }
@@ -235,17 +224,20 @@ extension THLTVTopShelfViewController: UICollectionViewDataSource, UICollectionV
         _ collectionView: UICollectionView,
         numberOfItemsInSection section: Int
     ) -> Int {
+        if collectionView === controlPanel.styleCarousel.collectionView {
+            return styles.count
+        }
+        if collectionView === controlPanel.shapeCarousel.collectionView {
+            return shapes.count
+        }
         if collectionView === presetsCarousel.collectionView {
             return viewModel.presets.count
         }
-        if collectionView === styleCarousel.collectionView {
-            return styles.count
-        }
-        if collectionView === shapeCarousel.collectionView {
-            return shapes.count
+        if collectionView === categoryCarousel.collectionView {
+            return viewModel.categories.count
         }
         if collectionView === itemsCarousel.collectionView {
-            return viewModel.availableItems.count
+            return viewModel.filteredItems.count
         }
         return 0
     }
@@ -254,36 +246,52 @@ extension THLTVTopShelfViewController: UICollectionViewDataSource, UICollectionV
         _ collectionView: UICollectionView,
         cellForItemAt indexPath: IndexPath
     ) -> UICollectionViewCell {
-        if collectionView === itemsCarousel.collectionView {
+        if collectionView === controlPanel.styleCarousel.collectionView ||
+            collectionView === controlPanel.shapeCarousel.collectionView ||
+            collectionView === categoryCarousel.collectionView {
             guard let cell = collectionView.dequeueReusableCell(
-                withReuseIdentifier: THLTVTopShelfItemCardCell.reuseIdentifier,
+                withReuseIdentifier: THLTVTopShelfPillChipCell.reuseIdentifier,
                 for: indexPath
-            ) as? THLTVTopShelfItemCardCell else {
+            ) as? THLTVTopShelfPillChipCell else {
                 return UICollectionViewCell()
             }
-            let item = viewModel.availableItems[indexPath.item]
-            let activeShape: THLTVTopShelfImageShape = viewModel.selectedStyle.supportsCustomImageShape
-                ? viewModel.selectedImageShape
-                : .hdtv
-            cell.configure(
-                item: item,
-                selectionOrder: viewModel.selectedStyle.usesSelectedItems
-                    ? viewModel.selectionOrder(for: item.id)
-                    : nil,
-                imageShape: activeShape,
-                theme: theme
-            )
+
+            if collectionView === controlPanel.styleCarousel.collectionView {
+                let style = styles[indexPath.item]
+                cell.configure(
+                    title: style.displayName,
+                    symbolName: style.symbolName,
+                    isSelected: viewModel.selectedStyle == style,
+                    theme: theme
+                )
+            } else if collectionView === controlPanel.shapeCarousel.collectionView {
+                let shape = shapes[indexPath.item]
+                cell.configure(
+                    title: shape.displayName,
+                    symbolName: shape.symbolName,
+                    isSelected: viewModel.selectedImageShape == shape,
+                    isEnabled: viewModel.selectedStyle.supportsCustomImageShape,
+                    theme: theme
+                )
+            } else {
+                let category = viewModel.categories[indexPath.item]
+                cell.configure(
+                    title: category,
+                    symbolName: nil,
+                    isSelected: viewModel.selectedCategory == category,
+                    theme: theme
+                )
+            }
             return cell
         }
 
-        guard let cell = collectionView.dequeueReusableCell(
-            withReuseIdentifier: THLTVTopShelfOptionCardCell.reuseIdentifier,
-            for: indexPath
-        ) as? THLTVTopShelfOptionCardCell else {
-            return UICollectionViewCell()
-        }
-
         if collectionView === presetsCarousel.collectionView {
+            guard let cell = collectionView.dequeueReusableCell(
+                withReuseIdentifier: THLTVTopShelfOptionCardCell.reuseIdentifier,
+                for: indexPath
+            ) as? THLTVTopShelfOptionCardCell else {
+                return UICollectionViewCell()
+            }
             let preset = viewModel.presets[indexPath.item]
             cell.configure(
                 title: preset.name,
@@ -293,28 +301,27 @@ extension THLTVTopShelfViewController: UICollectionViewDataSource, UICollectionV
                 isSelected: viewModel.selectedPresetID == preset.id,
                 theme: theme
             )
-        } else if collectionView === styleCarousel.collectionView {
-            let style = styles[indexPath.item]
-            cell.configure(
-                title: style.displayName,
-                subtitle: style.subtitle,
-                symbolName: style.symbolName,
-                badge: nil,
-                isSelected: viewModel.selectedStyle == style,
-                theme: theme
-            )
-        } else if collectionView === shapeCarousel.collectionView {
-            let shape = shapes[indexPath.item]
-            cell.configure(
-                title: shape.displayName,
-                subtitle: shape.subtitle,
-                symbolName: shape.symbolName,
-                badge: nil,
-                isSelected: viewModel.selectedImageShape == shape,
-                isEnabled: viewModel.selectedStyle.supportsCustomImageShape,
-                theme: theme
-            )
+            return cell
         }
+
+        guard let cell = collectionView.dequeueReusableCell(
+            withReuseIdentifier: THLTVTopShelfItemCardCell.reuseIdentifier,
+            for: indexPath
+        ) as? THLTVTopShelfItemCardCell else {
+            return UICollectionViewCell()
+        }
+        let item = viewModel.filteredItems[indexPath.item]
+        let activeShape: THLTVTopShelfImageShape = viewModel.selectedStyle.supportsCustomImageShape
+            ? viewModel.selectedImageShape
+            : .hdtv
+        cell.configure(
+            item: item,
+            selectionOrder: viewModel.selectedStyle.usesSelectedItems
+                ? viewModel.selectionOrder(for: item.id)
+                : nil,
+            imageShape: activeShape,
+            theme: theme
+        )
         return cell
     }
 
@@ -322,18 +329,20 @@ extension THLTVTopShelfViewController: UICollectionViewDataSource, UICollectionV
         _ collectionView: UICollectionView,
         didSelectItemAt indexPath: IndexPath
     ) {
-        if collectionView === presetsCarousel.collectionView {
-            viewModel.applyPreset(viewModel.presets[indexPath.item])
-        } else if collectionView === styleCarousel.collectionView {
+        if collectionView === controlPanel.styleCarousel.collectionView {
             viewModel.selectStyle(styles[indexPath.item])
-        } else if collectionView === shapeCarousel.collectionView {
+        } else if collectionView === controlPanel.shapeCarousel.collectionView {
             if !viewModel.selectedStyle.supportsCustomImageShape {
                 headerBar.showStatusMessage("请先选择「卡片分组」模式以自定义卡片比例")
                 return
             }
             viewModel.selectImageShape(shapes[indexPath.item])
+        } else if collectionView === presetsCarousel.collectionView {
+            viewModel.applyPreset(viewModel.presets[indexPath.item])
+        } else if collectionView === categoryCarousel.collectionView {
+            viewModel.selectCategory(viewModel.categories[indexPath.item])
         } else if collectionView === itemsCarousel.collectionView {
-            viewModel.toggleItemSelection(viewModel.availableItems[indexPath.item])
+            viewModel.toggleItemSelection(viewModel.filteredItems[indexPath.item])
         }
     }
 }

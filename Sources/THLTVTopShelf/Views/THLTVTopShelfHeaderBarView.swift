@@ -79,14 +79,14 @@ public final class THLTVTopShelfHeaderBarView: UIView {
 
         titleStack.translatesAutoresizingMaskIntoConstraints = false
         titleStack.axis = .vertical
-        titleStack.spacing = 8
+        titleStack.spacing = 6
 
         titleLabel.text = title
-        titleLabel.font = UIFont.systemFont(ofSize: 48, weight: .heavy)
+        titleLabel.font = UIFont.systemFont(ofSize: 42, weight: .heavy)
         titleLabel.textColor = theme.primaryTextColor
 
         subtitleLabel.text = subtitle
-        subtitleLabel.font = UIFont.systemFont(ofSize: 24, weight: .regular)
+        subtitleLabel.font = UIFont.systemFont(ofSize: 21, weight: .regular)
         subtitleLabel.textColor = theme.secondaryTextColor
 
         titleStack.addArrangedSubview(titleLabel)

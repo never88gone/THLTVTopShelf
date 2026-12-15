@@ -75,4 +75,20 @@ final class THLTVTopShelfViewModelTests: XCTestCase {
             XCTAssertTrue(viewModel.selectedStyle.usesSelectedItems)
         }
     }
+
+    func testCategoryFilterNarrowsFilteredItemsWithoutLosingSelections() {
+        let config = THLTVTopShelfConfiguration(storageKey: storageKey)
+        let viewModel = THLTVTopShelfPickerViewModel(configuration: config)
+
+        XCTAssertTrue(viewModel.categories.contains("全部"))
+        XCTAssertEqual(viewModel.filteredItems.count, viewModel.availableItems.count)
+
+        if let secondCategory = viewModel.categories.first(where: { $0 != "全部" }) {
+            let initialSelectedCount = viewModel.selectedItems.count
+            viewModel.selectCategory(secondCategory)
+            XCTAssertEqual(viewModel.selectedCategory, secondCategory)
+            XCTAssertTrue(viewModel.filteredItems.allSatisfy { $0.category == secondCategory })
+            XCTAssertEqual(viewModel.selectedItems.count, initialSelectedCount)
+        }
+    }
 }

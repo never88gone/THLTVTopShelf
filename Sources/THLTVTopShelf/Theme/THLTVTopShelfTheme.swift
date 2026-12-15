@@ -22,10 +22,15 @@ public final class THLTVTopShelfTheme: @unchecked Sendable {
     public let buttonFocusedTextColor: UIColor
     public let secondaryButtonBackgroundColor: UIColor
     public let secondaryButtonFocusedBackgroundColor: UIColor
+    public let chipBackgroundColor: UIColor
+    public let chipSelectedBackgroundColor: UIColor
+    public let chipFocusedBackgroundColor: UIColor
+    public let chipFocusedTextColor: UIColor
     public let shadowColor: UIColor
     public let previewContainerBackgroundColor: UIColor
     public let previewScreenBackgroundColor: UIColor
     public let previewOverlayColor: UIColor
+    public let artworkBackdropColor: UIColor
     public let dividerColor: UIColor
     public let transparentColor: UIColor
     public let successColor: UIColor
@@ -36,35 +41,40 @@ public final class THLTVTopShelfTheme: @unchecked Sendable {
     public let artworkGlowColor: UIColor
 
     public init(
-        backgroundColor: UIColor = UIColor(red: 0.06, green: 0.07, blue: 0.10, alpha: 1.0),
-        secondaryBackgroundColor: UIColor = UIColor(red: 0.11, green: 0.13, blue: 0.18, alpha: 1.0),
-        cardBackgroundColor: UIColor = UIColor(red: 0.14, green: 0.16, blue: 0.22, alpha: 0.96),
-        cardFocusedBackgroundColor: UIColor = UIColor(red: 0.20, green: 0.24, blue: 0.34, alpha: 1.0),
+        backgroundColor: UIColor = UIColor(red: 0.05, green: 0.06, blue: 0.09, alpha: 1.0),
+        secondaryBackgroundColor: UIColor = UIColor(red: 0.10, green: 0.12, blue: 0.17, alpha: 1.0),
+        cardBackgroundColor: UIColor = UIColor(red: 0.13, green: 0.15, blue: 0.21, alpha: 0.96),
+        cardFocusedBackgroundColor: UIColor = UIColor(red: 0.19, green: 0.23, blue: 0.33, alpha: 1.0),
         primaryTextColor: UIColor = UIColor(red: 0.96, green: 0.97, blue: 0.99, alpha: 1.0),
-        secondaryTextColor: UIColor = UIColor(red: 0.67, green: 0.72, blue: 0.80, alpha: 1.0),
-        accentColor: UIColor = UIColor(red: 0.22, green: 0.58, blue: 1.00, alpha: 1.0),
+        secondaryTextColor: UIColor = UIColor(red: 0.67, green: 0.72, blue: 0.81, alpha: 1.0),
+        accentColor: UIColor = UIColor(red: 0.24, green: 0.58, blue: 1.00, alpha: 1.0),
         accentTextColor: UIColor = UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1.0),
         borderColor: UIColor = UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 0.12),
-        focusedBorderColor: UIColor = UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 0.92),
-        badgeBackgroundColor: UIColor = UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 0.14),
+        focusedBorderColor: UIColor = UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 0.94),
+        badgeBackgroundColor: UIColor = UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 0.13),
         badgeTextColor: UIColor = UIColor(red: 0.95, green: 0.97, blue: 1.00, alpha: 1.0),
-        buttonBackgroundColor: UIColor = UIColor(red: 0.22, green: 0.58, blue: 1.00, alpha: 1.0),
+        buttonBackgroundColor: UIColor = UIColor(red: 0.24, green: 0.58, blue: 1.00, alpha: 1.0),
         buttonFocusedBackgroundColor: UIColor = UIColor(red: 0.97, green: 0.98, blue: 1.00, alpha: 1.0),
         buttonTextColor: UIColor = UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1.0),
         buttonFocusedTextColor: UIColor = UIColor(red: 0.06, green: 0.08, blue: 0.12, alpha: 1.0),
-        secondaryButtonBackgroundColor: UIColor = UIColor(red: 0.17, green: 0.20, blue: 0.28, alpha: 1.0),
-        secondaryButtonFocusedBackgroundColor: UIColor = UIColor(red: 0.95, green: 0.96, blue: 0.98, alpha: 1.0),
-        shadowColor: UIColor = UIColor(red: 0.00, green: 0.00, blue: 0.00, alpha: 0.55),
-        previewContainerBackgroundColor: UIColor = UIColor(red: 0.09, green: 0.11, blue: 0.16, alpha: 1.0),
-        previewScreenBackgroundColor: UIColor = UIColor(red: 0.04, green: 0.05, blue: 0.08, alpha: 1.0),
-        previewOverlayColor: UIColor = UIColor(red: 0.02, green: 0.03, blue: 0.05, alpha: 0.58),
-        dividerColor: UIColor = UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 0.10),
+        secondaryButtonBackgroundColor: UIColor = UIColor(red: 0.16, green: 0.19, blue: 0.27, alpha: 1.0),
+        secondaryButtonFocusedBackgroundColor: UIColor = UIColor(red: 0.95, green: 0.96, blue: 0.99, alpha: 1.0),
+        chipBackgroundColor: UIColor = UIColor(red: 0.14, green: 0.16, blue: 0.23, alpha: 0.92),
+        chipSelectedBackgroundColor: UIColor = UIColor(red: 0.24, green: 0.58, blue: 1.00, alpha: 0.24),
+        chipFocusedBackgroundColor: UIColor = UIColor(red: 0.97, green: 0.98, blue: 1.00, alpha: 1.0),
+        chipFocusedTextColor: UIColor = UIColor(red: 0.06, green: 0.08, blue: 0.12, alpha: 1.0),
+        shadowColor: UIColor = UIColor(red: 0.00, green: 0.00, blue: 0.00, alpha: 0.58),
+        previewContainerBackgroundColor: UIColor = UIColor(red: 0.08, green: 0.10, blue: 0.15, alpha: 1.0),
+        previewScreenBackgroundColor: UIColor = UIColor(red: 0.03, green: 0.04, blue: 0.07, alpha: 1.0),
+        previewOverlayColor: UIColor = UIColor(red: 0.02, green: 0.03, blue: 0.05, alpha: 0.64),
+        artworkBackdropColor: UIColor = UIColor(red: 0.06, green: 0.08, blue: 0.13, alpha: 1.0),
+        dividerColor: UIColor = UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 0.11),
         transparentColor: UIColor = UIColor(red: 0.00, green: 0.00, blue: 0.00, alpha: 0.0),
         successColor: UIColor = UIColor(red: 0.20, green: 0.78, blue: 0.48, alpha: 1.0),
         toastBackgroundColor: UIColor = UIColor(red: 0.12, green: 0.28, blue: 0.20, alpha: 0.95),
         artworkPrimaryTextColor: UIColor = UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1.0),
         artworkSecondaryTextColor: UIColor = UIColor(red: 0.92, green: 0.94, blue: 0.98, alpha: 0.85),
-        artworkBadgeBackgroundColor: UIColor = UIColor(red: 0.00, green: 0.00, blue: 0.00, alpha: 0.34),
+        artworkBadgeBackgroundColor: UIColor = UIColor(red: 0.00, green: 0.00, blue: 0.00, alpha: 0.36),
         artworkGlowColor: UIColor = UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 0.18)
     ) {
         self.backgroundColor = backgroundColor
@@ -85,10 +95,15 @@ public final class THLTVTopShelfTheme: @unchecked Sendable {
         self.buttonFocusedTextColor = buttonFocusedTextColor
         self.secondaryButtonBackgroundColor = secondaryButtonBackgroundColor
         self.secondaryButtonFocusedBackgroundColor = secondaryButtonFocusedBackgroundColor
+        self.chipBackgroundColor = chipBackgroundColor
+        self.chipSelectedBackgroundColor = chipSelectedBackgroundColor
+        self.chipFocusedBackgroundColor = chipFocusedBackgroundColor
+        self.chipFocusedTextColor = chipFocusedTextColor
         self.shadowColor = shadowColor
         self.previewContainerBackgroundColor = previewContainerBackgroundColor
         self.previewScreenBackgroundColor = previewScreenBackgroundColor
         self.previewOverlayColor = previewOverlayColor
+        self.artworkBackdropColor = artworkBackdropColor
         self.dividerColor = dividerColor
         self.transparentColor = transparentColor
         self.successColor = successColor
@@ -110,6 +125,8 @@ public final class THLTVTopShelfTheme: @unchecked Sendable {
         cardFocusedBackgroundColor: UIColor(red: 0.16, green: 0.27, blue: 0.45, alpha: 1.0),
         accentColor: UIColor(red: 0.24, green: 0.72, blue: 1.00, alpha: 1.0),
         buttonBackgroundColor: UIColor(red: 0.24, green: 0.72, blue: 1.00, alpha: 1.0),
+        chipBackgroundColor: UIColor(red: 0.09, green: 0.16, blue: 0.29, alpha: 0.92),
+        chipSelectedBackgroundColor: UIColor(red: 0.24, green: 0.72, blue: 1.00, alpha: 0.26),
         previewContainerBackgroundColor: UIColor(red: 0.06, green: 0.11, blue: 0.21, alpha: 1.0)
     )
 
@@ -123,6 +140,8 @@ public final class THLTVTopShelfTheme: @unchecked Sendable {
         accentTextColor: UIColor(red: 0.10, green: 0.08, blue: 0.05, alpha: 1.0),
         buttonBackgroundColor: UIColor(red: 0.95, green: 0.72, blue: 0.26, alpha: 1.0),
         buttonTextColor: UIColor(red: 0.10, green: 0.08, blue: 0.05, alpha: 1.0),
+        chipBackgroundColor: UIColor(red: 0.17, green: 0.14, blue: 0.11, alpha: 0.92),
+        chipSelectedBackgroundColor: UIColor(red: 0.95, green: 0.72, blue: 0.26, alpha: 0.24),
         previewContainerBackgroundColor: UIColor(red: 0.12, green: 0.10, blue: 0.08, alpha: 1.0)
     )
 
@@ -140,7 +159,8 @@ public final class THLTVTopShelfTheme: @unchecked Sendable {
             primaryTextColor: primaryTextColor,
             secondaryTextColor: secondaryTextColor,
             accentColor: accentColor,
-            buttonBackgroundColor: accentColor
+            buttonBackgroundColor: accentColor,
+            chipSelectedBackgroundColor: accentColor.withAlphaComponent(0.24)
         )
     }
 

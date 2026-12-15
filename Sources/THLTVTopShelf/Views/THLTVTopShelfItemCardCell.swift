@@ -1,12 +1,15 @@
 import UIKit
 
-/// Focusable Top Shelf content card cell showing item artwork, metadata, and selection order badge.
+/// Focusable Top Shelf content card cell showing uncropped wide artwork or fitted poster,
+/// category pill, metadata, and selection order badge.
 public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
     public static let reuseIdentifier = "THLTVTopShelfItemCardCell"
 
     private let cardContainer = UIView()
     private let artworkContainer = UIView()
     private let artworkImageView = UIImageView()
+    private let categoryBadgeView = UIView()
+    private let categoryLabel = UILabel()
     private let orderBadgeView = UIView()
     private let orderLabel = UILabel()
     private let titleLabel = UILabel()
@@ -51,6 +54,14 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         titleLabel.text = item.title
         subtitleLabel.text = item.subtitle
 
+        let tagText = item.badge ?? item.category
+        if !tagText.isEmpty {
+            categoryLabel.text = tagText
+            categoryBadgeView.isHidden = false
+        } else {
+            categoryBadgeView.isHidden = true
+        }
+
         if let order = selectionOrder {
             orderLabel.text = "\(order)"
             orderBadgeView.isHidden = false
@@ -58,13 +69,21 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
             orderBadgeView.isHidden = true
         }
 
-        let previewSize = previewRenderSize(for: imageShape)
-        let fallbackImage = THLTVTopShelfArtworkRenderer.shared.renderImage(
-            for: item,
-            size: previewSize,
-            theme: theme
-        )
-        artworkImageView.image = fallbackImage
+        // Preserve full wide banner content when rendering bundled 2320x720 artworks
+        let isBundledBanner = (item.bundledImageName != nil && imageShape == .hdtv)
+        if let bundledName = item.bundledImageName, isBundledBanner,
+           let rawBundled = THLTVTopShelfResourceBundle.shared.image(named: bundledName) {
+            artworkImageView.contentMode = .scaleAspectFit
+            artworkImageView.image = rawBundled
+        } else {
+            artworkImageView.contentMode = .scaleAspectFill
+            let previewSize = previewRenderSize(for: imageShape)
+            artworkImageView.image = THLTVTopShelfArtworkRenderer.shared.renderImage(
+                for: item,
+                size: previewSize,
+                theme: theme
+            )
+        }
 
         if let rawURL = item.imageURLString, !rawURL.isEmpty {
             let expectedID = item.id
@@ -72,6 +91,7 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
                 guard let self = self, self.currentItemID == expectedID, let loaded = loaded else {
                     return
                 }
+                self.artworkImageView.contentMode = .scaleAspectFill
                 self.artworkImageView.image = loaded
             }
         }
@@ -118,6 +138,13 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         artworkImageView.translatesAutoresizingMaskIntoConstraints = false
         artworkImageView.contentMode = .scaleAspectFill
 
+        categoryBadgeView.translatesAutoresizingMaskIntoConstraints = false
+        categoryBadgeView.layer.cornerRadius = 10
+        categoryBadgeView.layer.cornerCurve = .continuous
+
+        categoryLabel.translatesAutoresizingMaskIntoConstraints = false
+        categoryLabel.font = UIFont.systemFont(ofSize: 16, weight: .bold)
+
         orderBadgeView.translatesAutoresizingMaskIntoConstraints = false
         orderBadgeView.layer.cornerRadius = 21
         orderBadgeView.layer.cornerCurve = .continuous
@@ -137,6 +164,8 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         contentView.addSubview(cardContainer)
         cardContainer.addSubview(artworkContainer)
         artworkContainer.addSubview(artworkImageView)
+        cardContainer.addSubview(categoryBadgeView)
+        categoryBadgeView.addSubview(categoryLabel)
         cardContainer.addSubview(orderBadgeView)
         orderBadgeView.addSubview(orderLabel)
         cardContainer.addSubview(titleLabel)
@@ -158,8 +187,16 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
             artworkImageView.trailingAnchor.constraint(equalTo: artworkContainer.trailingAnchor),
             artworkImageView.bottomAnchor.constraint(equalTo: artworkContainer.bottomAnchor),
 
-            orderBadgeView.topAnchor.constraint(equalTo: cardContainer.topAnchor, constant: 22),
-            orderBadgeView.trailingAnchor.constraint(equalTo: cardContainer.trailingAnchor, constant: -22),
+            categoryBadgeView.topAnchor.constraint(equalTo: artworkContainer.topAnchor, constant: 10),
+            categoryBadgeView.leadingAnchor.constraint(equalTo: artworkContainer.leadingAnchor, constant: 10),
+
+            categoryLabel.topAnchor.constraint(equalTo: categoryBadgeView.topAnchor, constant: 5),
+            categoryLabel.bottomAnchor.constraint(equalTo: categoryBadgeView.bottomAnchor, constant: -5),
+            categoryLabel.leadingAnchor.constraint(equalTo: categoryBadgeView.leadingAnchor, constant: 11),
+            categoryLabel.trailingAnchor.constraint(equalTo: categoryBadgeView.trailingAnchor, constant: -11),
+
+            orderBadgeView.topAnchor.constraint(equalTo: cardContainer.topAnchor, constant: 20),
+            orderBadgeView.trailingAnchor.constraint(equalTo: cardContainer.trailingAnchor, constant: -20),
             orderBadgeView.widthAnchor.constraint(equalToConstant: 42),
             orderBadgeView.heightAnchor.constraint(equalToConstant: 42),
 
@@ -182,7 +219,9 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         backgroundColor = theme.transparentColor
         contentView.backgroundColor = theme.transparentColor
         cardContainer.backgroundColor = focused ? theme.cardFocusedBackgroundColor : theme.cardBackgroundColor
-        artworkContainer.backgroundColor = theme.secondaryBackgroundColor
+        artworkContainer.backgroundColor = theme.artworkBackdropColor
+        categoryBadgeView.backgroundColor = theme.artworkBadgeBackgroundColor
+        categoryLabel.textColor = theme.artworkPrimaryTextColor
         titleLabel.textColor = theme.primaryTextColor
         subtitleLabel.textColor = theme.secondaryTextColor
         orderBadgeView.backgroundColor = theme.accentColor

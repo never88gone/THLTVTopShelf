@@ -99,11 +99,11 @@ public final class THLTVTopShelfOptionCardCell: UICollectionViewCell {
         checkmarkImageView.contentMode = .scaleAspectFit
 
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.font = UIFont.systemFont(ofSize: 27, weight: .bold)
+        titleLabel.font = UIFont.systemFont(ofSize: 25, weight: .bold)
         titleLabel.numberOfLines = 1
 
         subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
-        subtitleLabel.font = UIFont.systemFont(ofSize: 20, weight: .regular)
+        subtitleLabel.font = UIFont.systemFont(ofSize: 17, weight: .regular)
         subtitleLabel.numberOfLines = 2
 
         contentView.addSubview(cardContainer)
@@ -121,34 +121,34 @@ public final class THLTVTopShelfOptionCardCell: UICollectionViewCell {
             cardContainer.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             cardContainer.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
 
-            iconBadgeView.topAnchor.constraint(equalTo: cardContainer.topAnchor, constant: 20),
-            iconBadgeView.leadingAnchor.constraint(equalTo: cardContainer.leadingAnchor, constant: 22),
-            iconBadgeView.widthAnchor.constraint(equalToConstant: 52),
-            iconBadgeView.heightAnchor.constraint(equalToConstant: 52),
+            iconBadgeView.topAnchor.constraint(equalTo: cardContainer.topAnchor, constant: 16),
+            iconBadgeView.leadingAnchor.constraint(equalTo: cardContainer.leadingAnchor, constant: 20),
+            iconBadgeView.widthAnchor.constraint(equalToConstant: 46),
+            iconBadgeView.heightAnchor.constraint(equalToConstant: 46),
 
             iconImageView.centerXAnchor.constraint(equalTo: iconBadgeView.centerXAnchor),
             iconImageView.centerYAnchor.constraint(equalTo: iconBadgeView.centerYAnchor),
 
-            checkmarkImageView.topAnchor.constraint(equalTo: cardContainer.topAnchor, constant: 22),
-            checkmarkImageView.trailingAnchor.constraint(equalTo: cardContainer.trailingAnchor, constant: -22),
-            checkmarkImageView.widthAnchor.constraint(equalToConstant: 32),
-            checkmarkImageView.heightAnchor.constraint(equalToConstant: 32),
+            checkmarkImageView.topAnchor.constraint(equalTo: cardContainer.topAnchor, constant: 18),
+            checkmarkImageView.trailingAnchor.constraint(equalTo: cardContainer.trailingAnchor, constant: -20),
+            checkmarkImageView.widthAnchor.constraint(equalToConstant: 30),
+            checkmarkImageView.heightAnchor.constraint(equalToConstant: 30),
 
             badgeContainer.centerYAnchor.constraint(equalTo: iconBadgeView.centerYAnchor),
-            badgeContainer.leadingAnchor.constraint(equalTo: iconBadgeView.trailingAnchor, constant: 14),
-            badgeLabel.topAnchor.constraint(equalTo: badgeContainer.topAnchor, constant: 5),
-            badgeLabel.bottomAnchor.constraint(equalTo: badgeContainer.bottomAnchor, constant: -5),
-            badgeLabel.leadingAnchor.constraint(equalTo: badgeContainer.leadingAnchor, constant: 12),
-            badgeLabel.trailingAnchor.constraint(equalTo: badgeContainer.trailingAnchor, constant: -12),
+            badgeContainer.leadingAnchor.constraint(equalTo: iconBadgeView.trailingAnchor, constant: 12),
+            badgeLabel.topAnchor.constraint(equalTo: badgeContainer.topAnchor, constant: 4),
+            badgeLabel.bottomAnchor.constraint(equalTo: badgeContainer.bottomAnchor, constant: -4),
+            badgeLabel.leadingAnchor.constraint(equalTo: badgeContainer.leadingAnchor, constant: 10),
+            badgeLabel.trailingAnchor.constraint(equalTo: badgeContainer.trailingAnchor, constant: -10),
 
-            titleLabel.topAnchor.constraint(equalTo: iconBadgeView.bottomAnchor, constant: 16),
-            titleLabel.leadingAnchor.constraint(equalTo: cardContainer.leadingAnchor, constant: 22),
-            titleLabel.trailingAnchor.constraint(equalTo: cardContainer.trailingAnchor, constant: -22),
+            titleLabel.topAnchor.constraint(equalTo: iconBadgeView.bottomAnchor, constant: 12),
+            titleLabel.leadingAnchor.constraint(equalTo: cardContainer.leadingAnchor, constant: 20),
+            titleLabel.trailingAnchor.constraint(equalTo: cardContainer.trailingAnchor, constant: -20),
 
-            subtitleLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 6),
-            subtitleLabel.leadingAnchor.constraint(equalTo: cardContainer.leadingAnchor, constant: 22),
-            subtitleLabel.trailingAnchor.constraint(equalTo: cardContainer.trailingAnchor, constant: -22),
-            subtitleLabel.bottomAnchor.constraint(lessThanOrEqualTo: cardContainer.bottomAnchor, constant: -16)
+            subtitleLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 4),
+            subtitleLabel.leadingAnchor.constraint(equalTo: cardContainer.leadingAnchor, constant: 20),
+            subtitleLabel.trailingAnchor.constraint(equalTo: cardContainer.trailingAnchor, constant: -20),
+            subtitleLabel.bottomAnchor.constraint(lessThanOrEqualTo: cardContainer.bottomAnchor, constant: -14)
         ])
     }
 
