@@ -165,7 +165,7 @@ public final class THLTVTopShelfContentBuilder {
             return shelfItem
         }
 
-        return TVTopShelfCarouselContent(style: .details, items: carouselItems)
+        return TVTopShelfCarouselContent(style: .actions, items: carouselItems)
     }
 
     private func resolveActionURL(

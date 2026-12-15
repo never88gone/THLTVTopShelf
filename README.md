@@ -40,7 +40,7 @@
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "2.0.1")
+    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "2.0.2")
 ]
 ```
 
@@ -53,12 +53,12 @@ platform :tvos, '16.0'
 
 target 'YourTVApp' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.1'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.2'
 end
 
 target 'YourTVAppTopShelf' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.1'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.2'
 end
 ```
 

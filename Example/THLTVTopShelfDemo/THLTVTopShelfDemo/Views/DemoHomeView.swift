@@ -73,7 +73,7 @@ struct DemoHomeView: View {
             appIconPageTitle: "选择 App 图标",
             appIconPageSubtitle: "点击任意图标即可立即更换并保存桌面应用图标",
             defaultSectionTitle: "糖葫芦精选",
-            defaultStyle: .inset,
+            defaultStyle: .carousel,
             theme: selectedThemePreset.theme,
             originalTopShelfPreviewImageName: "OriginalTopShelfPreview",
             includeBuiltInPresets: true,

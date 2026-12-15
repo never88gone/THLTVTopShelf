@@ -168,10 +168,10 @@ public final class THLTVTopShelfBuiltInCatalog {
         urlScheme: String? = nil
     ) -> THLTVTopShelfSelection {
         let allPresets = presets(appDisplayName: appDisplayName, urlScheme: urlScheme)
-        let defaultPreset = allPresets.first(where: { $0.style != .appOriginal }) ?? allPresets.first
+        let defaultPreset = allPresets.first(where: { $0.style == .carousel }) ?? allPresets.first(where: { $0.style != .appOriginal }) ?? allPresets.first
         let items = defaultPreset?.items ?? []
         return THLTVTopShelfSelection(
-            style: defaultPreset?.style ?? .inset,
+            style: defaultPreset?.style ?? .carousel,
             imageShape: defaultPreset?.imageShape ?? .hdtv,
             sectionTitle: defaultPreset?.sectionTitle ?? "糖葫芦精选",
             selectedItemIDs: items.map(\.id),

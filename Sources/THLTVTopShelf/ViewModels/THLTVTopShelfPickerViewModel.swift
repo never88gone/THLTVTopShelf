@@ -21,7 +21,7 @@ public final class THLTVTopShelfPickerViewModel {
     ) {
         self.configuration = configuration
         self.catalog = catalog
-        self.selectedStyle = (configuration.defaultStyle == .appOriginal) ? .inset : configuration.defaultStyle
+        self.selectedStyle = (configuration.defaultStyle == .appOriginal) ? .carousel : configuration.defaultStyle
         self.selectedImageShape = configuration.defaultImageShape
         self.storage = THLTVTopShelfStorage(
             appGroupIdentifier: configuration.appGroupIdentifier,
@@ -61,7 +61,7 @@ public final class THLTVTopShelfPickerViewModel {
         isUsingAppOriginal = false
         selectedItemID = item.id
 
-        let targetStyle = (configuration.defaultStyle == .appOriginal) ? .inset : configuration.defaultStyle
+        let targetStyle = (configuration.defaultStyle == .appOriginal) ? .carousel : configuration.defaultStyle
         selectedStyle = targetStyle
 
         let draft = THLTVTopShelfSelection(

@@ -35,7 +35,7 @@ public final class THLTVTopShelfConfiguration {
         appIconPageTitle: String = "选择 App 图标",
         appIconPageSubtitle: String = "点击任意图标即可立即切换并保存桌面应用图标",
         defaultSectionTitle: String = "精选推荐",
-        defaultStyle: THLTVTopShelfStyle = .inset,
+        defaultStyle: THLTVTopShelfStyle = .carousel,
         defaultImageShape: THLTVTopShelfImageShape = .hdtv,
         theme: THLTVTopShelfTheme = .darkDefault,
         originalTopShelfPreviewImageName: String? = nil,

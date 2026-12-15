@@ -127,7 +127,7 @@ public final class THLTVTopShelfStorage {
         // access to files inside the Top Shelf Extension's bundle (unlike private Extension Caches).
         if let bundledName = item.bundledImageName, !bundledName.isEmpty {
             let hasAppGroup = !(appGroupIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
-            if !hasAppGroup || style == .inset || style == .appOriginal || (style == .sectioned && imageShape == .hdtv) {
+            if !hasAppGroup || style == .carousel || style == .inset || style == .appOriginal || (style == .sectioned && imageShape == .hdtv) {
                 if let bundleURL = THLTVTopShelfResourceBundle.shared.imageURL(named: bundledName) {
                     return bundleURL
                 }
