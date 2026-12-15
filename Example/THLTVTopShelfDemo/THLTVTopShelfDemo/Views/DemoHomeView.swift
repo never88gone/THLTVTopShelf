@@ -19,9 +19,10 @@ struct DemoHomeView: View {
             appDisplayName: "糖葫芦TopShelf",
             urlScheme: urlScheme,
             pageTitle: "糖葫芦 Top Shelf 选择器",
-            pageSubtitle: "已内置 20 套糖葫芦系列 Top Shelf 原图，保存后返回 Apple TV 桌面即可实时查看",
+            pageSubtitle: "已内置 21 套糖葫芦系列 Top Shelf 原图，保存后返回 Apple TV 桌面即可实时查看",
             defaultSectionTitle: "糖葫芦精选",
             theme: selectedThemePreset.theme,
+            originalTopShelfPreviewImageName: "OriginalTopShelfPreview",
             includeBuiltInPresets: true,
             maxSelectedItems: 10,
             onSelectionSaved: { saved in
@@ -63,7 +64,7 @@ struct DemoHomeView: View {
                 .font(.system(size: 54, weight: .heavy))
                 .foregroundColor(selectedThemePreset.swiftUIPrimaryText)
 
-            Text("内置 20 套糖葫芦全系列 Top Shelf 横幅，支持风格切换、比例定制、实时预览与外部颜色主题注入。")
+            Text("内置 21 套糖葫芦全系列 Top Shelf 横幅，支持风格切换、比例定制、实时预览与外部颜色主题注入。")
                 .font(.system(size: 26, weight: .regular))
                 .foregroundColor(selectedThemePreset.swiftUISecondaryText)
 

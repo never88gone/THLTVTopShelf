@@ -5,9 +5,20 @@ import Foundation
 public final class THLTVTopShelfProductAssetsCatalog {
     public init() {}
 
-    /// Returns all 20 bundled real Top Shelf items from the Product collection.
+    /// Returns all 21 bundled real Top Shelf items from the Product collection.
     public func items(urlScheme: String? = nil) -> [THLTVTopShelfItem] {
         return [
+            makeBundledItem(
+                id: "product.thlglass",
+                title: "糖葫芦流光玻璃",
+                subtitle: "幻彩紫青霓虹 · 通透立体玻璃糖葫芦精选横幅",
+                badge: "新款",
+                category: "精选视觉",
+                fileName: "ts_thlglass.jpg",
+                artworkStyle: .cyberNeon,
+                symbolName: "sparkles.tv.fill",
+                urlScheme: urlScheme
+            ),
             makeBundledItem(
                 id: "product.thltvcat",
                 title: "糖葫芦影猫",
