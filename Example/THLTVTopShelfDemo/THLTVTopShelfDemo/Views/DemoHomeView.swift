@@ -99,7 +99,7 @@ struct DemoHomeView: View {
             entryCardButton(
                 symbol: "app.badge.fill",
                 title: "1. 选择 App 图标",
-                subtitle: "内置 22 套 3D 分层桌面图标，点击即自动切换",
+                subtitle: "内置 17 套 3D 分层桌面图标，点击即自动切换",
                 statusText: "当前：\(activeIconTitle)"
             ) {
                 isAppIconPickerPresented = true

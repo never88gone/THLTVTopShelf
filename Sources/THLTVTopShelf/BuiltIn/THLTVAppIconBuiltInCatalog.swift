@@ -1,10 +1,10 @@
 import Foundation
 
-/// Curated catalog of 22 real Tanghulu tvOS App Icon options paired with bundled 5:3 previews.
+/// Curated catalog of 17 real Tanghulu tvOS App Icon options paired with bundled 5:3 previews.
 public final class THLTVAppIconBuiltInCatalog {
     public init() {}
 
-    /// Returns all 22 Tanghulu App Icon options configured with their alternate icon names and previews.
+    /// Returns all 17 Tanghulu App Icon options configured with their alternate icon names and previews.
     public static func builtInDemoOptions() -> [THLTVAppIconOption] {
         [
             THLTVAppIconOption(
@@ -29,13 +29,6 @@ public final class THLTVAppIconBuiltInCatalog {
                 bundledPreviewImageName: "icon_preview_redlook.jpg"
             ),
             THLTVAppIconOption(
-                id: "icon.redlook_tf",
-                title: "糖葫芦红果 TF",
-                subtitle: "TestFlight 定制版红果图标",
-                alternateIconName: "AppIconRedLookTF",
-                bundledPreviewImageName: "icon_preview_redlook_tf.jpg"
-            ),
-            THLTVAppIconOption(
                 id: "icon.cat",
                 title: "糖葫芦影猫",
                 subtitle: "炫彩霓虹三角播放标",
@@ -50,13 +43,6 @@ public final class THLTVAppIconBuiltInCatalog {
                 bundledPreviewImageName: "icon_preview_dytv.jpg"
             ),
             THLTVAppIconOption(
-                id: "icon.dytv_tf",
-                title: "糖葫芦短视频 TF",
-                subtitle: "TestFlight 定制短视频图标",
-                alternateIconName: "AppIconDYTVTF",
-                bundledPreviewImageName: "icon_preview_dytv_tf.jpg"
-            ),
-            THLTVAppIconOption(
                 id: "icon.tttv",
                 title: "糖葫芦 TTTV",
                 subtitle: "流媒体霓虹 T 字标图标",
@@ -69,13 +55,6 @@ public final class THLTVAppIconBuiltInCatalog {
                 subtitle: "活力粉青动感霓虹轮廓",
                 alternateIconName: "AppIconDance",
                 bundledPreviewImageName: "icon_preview_dance.jpg"
-            ),
-            THLTVAppIconOption(
-                id: "icon.dance_beta",
-                title: "糖葫芦律动 Beta",
-                subtitle: "动感霓虹 Beta 测试徽章",
-                alternateIconName: "AppIconDanceBeta",
-                bundledPreviewImageName: "icon_preview_dance_beta.jpg"
             ),
             THLTVAppIconOption(
                 id: "icon.music_qs",
@@ -139,20 +118,6 @@ public final class THLTVAppIconBuiltInCatalog {
                 subtitle: "炫光暗黑双环糖葫芦",
                 alternateIconName: "AppIconShiyue",
                 bundledPreviewImageName: "icon_preview_shiyue.jpg"
-            ),
-            THLTVAppIconOption(
-                id: "icon.tvbox",
-                title: "糖葫芦 TVBox",
-                subtitle: "晴空蓝写实红果串图标",
-                alternateIconName: "AppIconTVBox",
-                bundledPreviewImageName: "icon_preview_tvbox.jpg"
-            ),
-            THLTVAppIconOption(
-                id: "icon.dict",
-                title: "糖葫芦词典",
-                subtitle: "萌趣书卷糖葫芦词典",
-                alternateIconName: "AppIconDict",
-                bundledPreviewImageName: "icon_preview_dict.jpg"
             ),
             THLTVAppIconOption(
                 id: "icon.classic",
