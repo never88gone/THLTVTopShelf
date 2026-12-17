@@ -21,10 +21,10 @@ public final class THLTVTopShelfBuiltInCatalog {
             ["product.thlglass", "product.thlemerald", "product.thltvcat", "product.thlredguo", "product.thldytv", "product.thltttv"].contains($0.id)
         }
         let musicItems = productItems.filter {
-            ["product.thlmusic_qs", "product.thlmusic_qq", "product.thlmusic_wy", "product.thldance", "product.thlredguo_tf"].contains($0.id)
+            ["product.thlmusic_qs", "product.thlmusic_qq", "product.thlmusic_wy", "product.thldance"].contains($0.id)
         }
         let toolItems = productItems.filter {
-            ["product.hsbbrowser_appstore", "product.hsbbrowser_pro", "product.hsbiptv", "product.hsbsmb", "product.thlhosts", "product.thlsharescreen"].contains($0.id)
+            ["product.hsbbrowser_appstore", "product.hsbbrowser_pro", "product.hsbiptv", "product.hsbsmb", "product.thlhosts", "product.thlairplay"].contains($0.id)
         }
         let insetItems = Array(productItems.prefix(5))
         let carouselItems = productItems.filter {
@@ -107,7 +107,7 @@ public final class THLTVTopShelfBuiltInCatalog {
         ]
     }
 
-    /// Returns all built-in Top Shelf items (20 bundled Product artworks + procedural themes).
+    /// Returns all built-in Top Shelf items (17 bundled Product artworks + procedural themes).
     public func allBuiltInItems(
         appDisplayName: String? = nil,
         urlScheme: String? = nil

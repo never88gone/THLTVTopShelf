@@ -5,7 +5,7 @@ import Foundation
 public final class THLTVTopShelfProductAssetsCatalog {
     public init() {}
 
-    /// Returns all 22 bundled real Top Shelf items from the Product collection.
+    /// Returns all 17 bundled real Top Shelf items from the Product collection.
     public func items(urlScheme: String? = nil) -> [THLTVTopShelfItem] {
         return [
             makeBundledItem(
@@ -53,17 +53,6 @@ public final class THLTVTopShelfProductAssetsCatalog {
                 urlScheme: urlScheme
             ),
             makeBundledItem(
-                id: "product.thldytv_tf",
-                title: "糖葫芦短视频 TF",
-                subtitle: "TestFlight 定制版短视频 Top Shelf 横幅",
-                badge: "TF 版",
-                category: "糖葫芦影音",
-                fileName: "ts_thldytv_tf.jpg",
-                artworkStyle: .cyberNeon,
-                symbolName: "sparkles.tv.fill",
-                urlScheme: urlScheme
-            ),
-            makeBundledItem(
                 id: "product.thltttv",
                 title: "糖葫芦 TTTV",
                 subtitle: "精选流媒体频道 · TTTV 专属横幅",
@@ -83,17 +72,6 @@ public final class THLTVTopShelfProductAssetsCatalog {
                 fileName: "ts_thlredguo.jpg",
                 artworkStyle: .crimsonSpotlight,
                 symbolName: "flame.fill",
-                urlScheme: urlScheme
-            ),
-            makeBundledItem(
-                id: "product.thlredguo_tf",
-                title: "糖葫芦红果 TF",
-                subtitle: "红果 TestFlight 专属视觉 Top Shelf",
-                badge: "TF 版",
-                category: "糖葫芦影音",
-                fileName: "ts_thlredguo_tf.jpg",
-                artworkStyle: .warmLounge,
-                symbolName: "star.fill",
                 urlScheme: urlScheme
             ),
             makeBundledItem(
@@ -174,17 +152,6 @@ public final class THLTVTopShelfProductAssetsCatalog {
                 urlScheme: urlScheme
             ),
             makeBundledItem(
-                id: "product.hsbbrowser_classic",
-                title: "糖葫芦浏览器经典版",
-                subtitle: "经典怀旧配色浏览器 Top Shelf 横幅",
-                badge: "经典",
-                category: "浏览器与网络",
-                fileName: "ts_hsbbrowser_classic.jpg",
-                artworkStyle: .minimalGeo,
-                symbolName: "sparkles",
-                urlScheme: urlScheme
-            ),
-            makeBundledItem(
                 id: "product.hsbiptv",
                 title: "糖葫芦 IPTV",
                 subtitle: "电视直播与自定义播放源 Top Shelf 横幅",
@@ -226,28 +193,6 @@ public final class THLTVTopShelfProductAssetsCatalog {
                 fileName: "ts_thlairplay.jpg",
                 artworkStyle: .auroraCinema,
                 symbolName: "airplayvideo",
-                urlScheme: urlScheme
-            ),
-            makeBundledItem(
-                id: "product.thlcast",
-                title: "糖葫芦投屏版",
-                subtitle: "多设备一键投屏专属视觉横幅",
-                badge: "投屏",
-                category: "工具与投屏",
-                fileName: "ts_thlcast.jpg",
-                artworkStyle: .warmLounge,
-                symbolName: "tv.badge.wifi.fill",
-                urlScheme: urlScheme
-            ),
-            makeBundledItem(
-                id: "product.thlsharescreen",
-                title: "糖葫芦享屏",
-                subtitle: "高清实时同屏共享 · 糖葫芦享屏横幅",
-                badge: "享屏",
-                category: "工具与投屏",
-                fileName: "ts_thlsharescreen.jpg",
-                artworkStyle: .midnightStar,
-                symbolName: "rectangle.on.rectangle.angled",
                 urlScheme: urlScheme
             )
         ]

@@ -82,7 +82,7 @@ struct DemoHomeView: View {
                 .font(.system(size: 52, weight: .heavy))
                 .foregroundColor(selectedThemePreset.swiftUIPrimaryText)
 
-            Text("两个极简配置页，点选即自动保存：支持切换桌面 App 图标与 22 套糖葫芦 Top Shelf 图库（含 App 原版）。")
+            Text("两个极简配置页，点选即自动保存：支持切换桌面 App 图标与 17 套糖葫芦 Top Shelf 图库（含 App 原版）。")
                 .font(.system(size: 25, weight: .regular))
                 .foregroundColor(selectedThemePreset.swiftUISecondaryText)
 
@@ -108,7 +108,7 @@ struct DemoHomeView: View {
             entryCardButton(
                 symbol: "sparkles.tv.fill",
                 title: "2. 选择 Top Shelf 图标",
-                subtitle: "支持 App 原版及 22 套糖葫芦横幅，点击即自动保存",
+                subtitle: "支持 App 原版及 17 套糖葫芦横幅，点击即自动保存",
                 statusText: "当前：\(currentTopShelfSummary)"
             ) {
                 isTopShelfPickerPresented = true
