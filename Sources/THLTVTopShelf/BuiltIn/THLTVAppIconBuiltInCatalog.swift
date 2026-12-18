@@ -1,10 +1,10 @@
 import Foundation
 
-/// Curated catalog of 17 real Tanghulu tvOS App Icon options paired with bundled 5:3 previews.
+/// Curated catalog of 19 real Tanghulu tvOS App Icon options paired with bundled 5:3 previews.
 public final class THLTVAppIconBuiltInCatalog {
     public init() {}
 
-    /// Returns all 17 Tanghulu App Icon options configured with their alternate icon names and previews.
+    /// Returns all 19 Tanghulu App Icon options configured with their alternate icon names and previews.
     public static func builtInDemoOptions() -> [THLTVAppIconOption] {
         [
             THLTVAppIconOption(
@@ -118,6 +118,20 @@ public final class THLTVAppIconBuiltInCatalog {
                 subtitle: "炫光暗黑双环糖葫芦",
                 alternateIconName: "AppIconShiyue",
                 bundledPreviewImageName: "icon_preview_shiyue.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.blbl",
+                title: "糖葫芦干杯",
+                subtitle: "暖米双串干杯萌趣图标",
+                alternateIconName: "AppIconBLBL",
+                bundledPreviewImageName: "icon_preview_blbl.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.reel",
+                title: "糖葫芦 Reel",
+                subtitle: "紫蓝星辉水晶糖衣三层视差图标",
+                alternateIconName: "AppIconReel",
+                bundledPreviewImageName: "icon_preview_reel.jpg"
             ),
             THLTVAppIconOption(
                 id: "icon.classic",

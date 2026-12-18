@@ -1,6 +1,6 @@
 # THLTVTopShelf
 
-专为 **tvOS 16.0+** 打造的极简双页面选择组件（**App 图标选择器** + **Top Shelf 图标选择器**），内置 **17 套糖葫芦系列高清原图**，点击即自动保存并生效，同时支持 **Swift Package Manager (SPM)** 与 **CocoaPods**。
+专为 **tvOS 16.0+** 打造的极简双页面选择组件（**App 图标选择器** + **Top Shelf 图标选择器**），内置 **19 套糖葫芦系列高清原图**，点击即自动保存并生效，同时支持 **Swift Package Manager (SPM)** 与 **CocoaPods**。
 
 ---
 
@@ -9,7 +9,7 @@
 1. **选择 App 图标页面**（`THLTVAppIconPickerViewController` / `THLTVAppIconPickerView`）
    - 3 列大屏卡片网格，点击任意图标卡片后自动调用 `UIApplication.shared.setAlternateIconName` 切换桌面图标并保存状态，无需额外点击“保存”。
 2. **选择 Top Shelf 图标页面**（`THLTVTopShelfViewController` / `THLTVTopShelfPickerView`）
-   - 第 1 张固定为 **「使用 App 原版 Top Shelf」**，其后展示全部 **17 套糖葫芦系列 Top Shelf 原图** 与宿主自定义条目；点击任意卡片即刻自动保存并通知系统刷新主屏幕 Top Shelf。
+   - 第 1 张固定为 **「使用 App 原版 Top Shelf」**，其后展示全部 **19 套糖葫芦系列 Top Shelf 原图** 与宿主自定义条目；点击任意卡片即刻自动保存并通知系统刷新主屏幕 Top Shelf。
 
 ---
 
@@ -18,13 +18,13 @@
 | 页面 / 能力 | 宿主 App 需要配合的配置 |
 | :--- | :--- |
 | **1. 选择 Top Shelf 图标（自动更新主屏顶部栏）** | tvOS 规定只有 App 自带的 **Top Shelf Extension（`.appex`）** 才能向主屏幕提供 Top Shelf。<br>宿主 App 只需：<br>① 主 App 和 Top Shelf Extension **同时引入 `THLTVTopShelf`**；<br>② Extension 的 `ContentProvider` **继承 `THLTVTopShelfContentProvider`**（3 行代码）；<br>③ 两边 `.entitlements` 加同一行 `keychain-access-groups`（**无需修改描述文件**）。 |
-| **2. 选择 App 图标（运行时更换桌面图标）** | tvOS 10.2+ 支持 `setAlternateIconName`，但系统要求备选图标必须是独立的 **`.imagestack`（非 `.brandassets`）** 并编译进**宿主 App 自己的 `Assets.xcassets`**，且开启 `Include All App Icon Assets = YES`（Demo 示例工程内含全部 17 套，框架内置 `THLTVAppIconBuiltInCatalog.builtInDemoOptions()`）。<br>**TestFlight / App Store Connect 避坑**：部分版本 Xcode `actool` 会将 tvOS `CFBundleAlternateIcons` 写成字典并触发 `ITMS-90471` 校验报错；建议在主 App Target 添加 Run Script 将构建产物 `Info.plist` 中的 `CFBundleIcons.CFBundleAlternateIcons` 规范化为字符串数组（见下方集成说明或 Demo `project.yml`）。 |
+| **2. 选择 App 图标（运行时更换桌面图标）** | tvOS 10.2+ 支持 `setAlternateIconName`，但系统要求备选图标必须是独立的 **`.imagestack`（非 `.brandassets`）** 并编译进**宿主 App 自己的 `Assets.xcassets`**，且开启 `Include All App Icon Assets = YES`（Demo 示例工程内含全部 19 套，框架内置 `THLTVAppIconBuiltInCatalog.builtInDemoOptions()`）。<br>**TestFlight / App Store Connect 避坑**：部分版本 Xcode `actool` 会将 tvOS `CFBundleAlternateIcons` 写成字典并触发 `ITMS-90471` 校验报错；建议在主 App Target 添加 Run Script 将构建产物 `Info.plist` 中的 `CFBundleIcons.CFBundleAlternateIcons` 规范化为字符串数组（见下方集成说明或 Demo `project.yml`）。 |
 
 ---
 
 ## 核心特性
 
-- **内置 17 套糖葫芦全系列 Top Shelf 原图**：收录流光玻璃、翡翠玻璃及糖葫芦影音、音乐、浏览器、投屏等 17 套高清横幅图，开箱即用。
+- **内置 19 套糖葫芦全系列 Top Shelf 原图**：收录流光玻璃、翡翠玻璃及糖葫芦影音、音乐、浏览器、投屏等 19 套高清横幅图，开箱即用。
 - **支持「使用 App 原版 Top Shelf」**：点击即可一键切回宿主 App `AppIcon.brandassets` 中的原生 Top Shelf，或回调重写的 `loadOriginalTopShelfContent`。
 - **免改描述文件的 Keychain 跨进程同步**：利用 Apple 描述文件自带 `<TeamID>.*` 通配符同步配置，老项目接入 **无需重新生成或修改 `.mobileprovision` 描述文件**。
 - **UIKit + SwiftUI 双接入 & 外部主题色传入**：全部颜色集中在唯一文件 `THLTVTopShelfTheme.swift` 内，宿主 App 可直接传入品牌色保持风格一致。
@@ -40,7 +40,7 @@
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "2.0.6")
+    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "2.0.7")
 ]
 ```
 
@@ -53,15 +53,15 @@ platform :tvos, '16.0'
 
 target 'YourTVApp' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.6'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.7'
 end
 
 target 'YourTVAppTopShelf' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.6'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.7'
 end
 
-# 可选：添加 post_install 钩子，每次 pod install 自动导入 16 套桌面图标并完成 Xcode 配置
+# 可选：添加 post_install 钩子，每次 pod install 自动导入 18 套桌面图标并完成 Xcode 配置
 post_install do |installer|
   system("bash Pods/THLTVTopShelf/Scripts/install_app_icons.sh")
 end
@@ -172,9 +172,9 @@ struct SettingsView: View {
 
 ---
 
-### 一键自动导入全部 16 套桌面图标与 Xcode 配置（可选）
+### 一键自动导入全部 18 套桌面图标与 Xcode 配置（可选）
 
-如果宿主 App 希望在引入 `THLTVTopShelf` 后**自动导入全部 16 套 `.imagestack` 桌面图标并配置好 Xcode 工程**（开启 `Include All App Icon Assets = YES` 并注入防 `ITMS-90471` 规范化脚本）：
+如果宿主 App 希望在引入 `THLTVTopShelf` 后**自动导入全部 18 套 `.imagestack` 桌面图标并配置好 Xcode 工程**（开启 `Include All App Icon Assets = YES` 并注入防 `ITMS-90471` 规范化脚本）：
 
 - **CocoaPods**：在 `Podfile` 的 `post_install` 中加入 `system("bash Pods/THLTVTopShelf/Scripts/install_app_icons.sh")`，执行 `pod install` 时自动同步。
 - **SwiftPM / 手动执行**：在宿主工程根目录运行一次自动脚本即可：
@@ -210,7 +210,7 @@ fi
 
 ## Demo 示例工程
 
-仓库内 `Example/THLTVTopShelfDemo` 提供了完整的 tvOS Demo（Bundle ID：`com.never88gone.thltopshelf`），内置 **17 套真实可切换的 `.imagestack` 桌面图标** + **17 套糖葫芦全屏 Top Shelf 横幅**：
+仓库内 `Example/THLTVTopShelfDemo` 提供了完整的 tvOS Demo（Bundle ID：`com.never88gone.thltopshelf`），内置 **19 套真实可切换的 `.imagestack` 桌面图标** + **19 套糖葫芦全屏 Top Shelf 横幅**：
 
 ```bash
 cd Example/THLTVTopShelfDemo
