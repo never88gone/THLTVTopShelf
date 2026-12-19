@@ -5,8 +5,8 @@ import UIKit
 public final class THLTVTopShelfLayoutMetrics {
     /// Page horizontal and vertical safe margins for tvOS overscan compliance.
     public static let pageHorizontalInset: CGFloat = 80.0
-    public static let pageTopInset: CGFloat = 52.0
-    public static let pageBottomInset: CGFloat = 72.0
+    public static let pageTopInset: CGFloat = 44.0
+    public static let pageBottomInset: CGFloat = 64.0
 
     /// Required top, left, bottom, right safe insets for every focusable card list or grid.
     /// Guarantees focus zoom and drop shadow never clip against parent bounds.
@@ -17,12 +17,30 @@ public final class THLTVTopShelfLayoutMetrics {
         right: 80.0
     )
 
+    /// Compact safe insets for nested card grids such as the uploaded media grid.
+    public static let nestedGridEdgeInsets = UIEdgeInsets(
+        top: 32.0,
+        left: 40.0,
+        bottom: 40.0,
+        right: 40.0
+    )
+
+    /// Safe padding for horizontal top tab and sub-control bars.
+    public static let topBarRowInsets = UIEdgeInsets(
+        top: 12.0,
+        left: 80.0,
+        bottom: 12.0,
+        right: 80.0
+    )
+
     /// Spacing between cards inside grid and carousel collections.
     public static let cardInterItemSpacing: CGFloat = 40.0
     public static let cardLineSpacing: CGFloat = 44.0
+    public static let topBarChipSpacing: CGFloat = 20.0
 
     /// Card sizes for the two focused pickers.
     public static let topShelfGridCardSize = CGSize(width: 556.0, height: 258.0)
+    public static let uploadedGridCardSize = CGSize(width: 472.0, height: 244.0)
     public static let appIconGridCardSize = CGSize(width: 416.0, height: 336.0)
 
     /// Retained legacy metrics for compatibility.

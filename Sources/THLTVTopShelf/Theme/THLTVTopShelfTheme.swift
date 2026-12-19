@@ -39,6 +39,13 @@ public final class THLTVTopShelfTheme: @unchecked Sendable {
     public let artworkSecondaryTextColor: UIColor
     public let artworkBadgeBackgroundColor: UIColor
     public let artworkGlowColor: UIColor
+    public let qrForegroundColor: UIColor
+    public let qrBackgroundColor: UIColor
+    public let videoBadgeBackgroundColor: UIColor
+    public let orderBadgeBackgroundColor: UIColor
+    public let warningTextColor: UIColor
+    public let destructiveBackgroundColor: UIColor
+    public let inputFieldBackgroundColor: UIColor
 
     public init(
         backgroundColor: UIColor = UIColor(red: 0.05, green: 0.06, blue: 0.09, alpha: 1.0),
@@ -75,7 +82,14 @@ public final class THLTVTopShelfTheme: @unchecked Sendable {
         artworkPrimaryTextColor: UIColor = UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1.0),
         artworkSecondaryTextColor: UIColor = UIColor(red: 0.92, green: 0.94, blue: 0.98, alpha: 0.85),
         artworkBadgeBackgroundColor: UIColor = UIColor(red: 0.00, green: 0.00, blue: 0.00, alpha: 0.36),
-        artworkGlowColor: UIColor = UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 0.18)
+        artworkGlowColor: UIColor = UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 0.18),
+        qrForegroundColor: UIColor = UIColor(red: 0.04, green: 0.06, blue: 0.10, alpha: 1.0),
+        qrBackgroundColor: UIColor = UIColor(red: 0.98, green: 0.99, blue: 1.00, alpha: 1.0),
+        videoBadgeBackgroundColor: UIColor = UIColor(red: 0.54, green: 0.24, blue: 0.90, alpha: 0.92),
+        orderBadgeBackgroundColor: UIColor = UIColor(red: 0.24, green: 0.58, blue: 1.00, alpha: 0.96),
+        warningTextColor: UIColor = UIColor(red: 1.00, green: 0.78, blue: 0.28, alpha: 1.0),
+        destructiveBackgroundColor: UIColor = UIColor(red: 0.76, green: 0.20, blue: 0.24, alpha: 0.92),
+        inputFieldBackgroundColor: UIColor = UIColor(red: 0.11, green: 0.13, blue: 0.19, alpha: 1.0)
     ) {
         self.backgroundColor = backgroundColor
         self.secondaryBackgroundColor = secondaryBackgroundColor
@@ -112,6 +126,13 @@ public final class THLTVTopShelfTheme: @unchecked Sendable {
         self.artworkSecondaryTextColor = artworkSecondaryTextColor
         self.artworkBadgeBackgroundColor = artworkBadgeBackgroundColor
         self.artworkGlowColor = artworkGlowColor
+        self.qrForegroundColor = qrForegroundColor
+        self.qrBackgroundColor = qrBackgroundColor
+        self.videoBadgeBackgroundColor = videoBadgeBackgroundColor
+        self.orderBadgeBackgroundColor = orderBadgeBackgroundColor
+        self.warningTextColor = warningTextColor
+        self.destructiveBackgroundColor = destructiveBackgroundColor
+        self.inputFieldBackgroundColor = inputFieldBackgroundColor
     }
 
     /// Default dark tvOS cinema theme.

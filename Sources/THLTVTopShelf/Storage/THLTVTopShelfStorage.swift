@@ -8,6 +8,7 @@ public final class THLTVTopShelfStorage {
     public let keychainAccessGroup: String?
     public let storageKey: String
     public let imageCacheStore: THLTVTopShelfImageCacheStore
+    public let mediaStore: THLTVTopShelfMediaStore
 
     private let userDefaults: UserDefaults
     private let keychainStore: THLTVTopShelfKeychainStore?
@@ -26,6 +27,11 @@ public final class THLTVTopShelfStorage {
         self.storageKey = storageKey
         self.renderer = renderer
         self.imageCacheStore = THLTVTopShelfImageCacheStore(appGroupIdentifier: appGroupIdentifier)
+        self.mediaStore = THLTVTopShelfMediaStore(
+            appGroupIdentifier: appGroupIdentifier,
+            keychainAccessGroup: keychainAccessGroup,
+            storageKey: storageKey
+        )
 
         if let groupID = appGroupIdentifier,
            !groupID.isEmpty,
@@ -67,7 +73,11 @@ public final class THLTVTopShelfStorage {
         var retainedFiles = Set<String>()
         prepared.selectedItems = selection.selectedItems.map { item in
             var updatedItem = item
-            if updatedItem.imageURLString == nil || updatedItem.imageURLString?.isEmpty == true {
+            let isUploadedLocal = updatedItem.id.hasPrefix("uploaded.")
+                || (updatedItem.cachedImageFileName.flatMap { mediaStore.fileURL(for: $0) } != nil)
+            let hasRemoteImage = !(updatedItem.imageURLString?.isEmpty ?? true)
+
+            if !isUploadedLocal && !hasRemoteImage {
                 let fileName = imageCacheStore.makeFileName(
                     itemID: updatedItem.id,
                     style: selection.style,
@@ -116,15 +126,34 @@ public final class THLTVTopShelfStorage {
         for item: THLTVTopShelfItem,
         style: THLTVTopShelfStyle,
         imageShape: THLTVTopShelfImageShape,
-        theme: THLTVTopShelfTheme = .darkDefault
+        theme: THLTVTopShelfTheme = .darkDefault,
+        preferExtensionLoopback: Bool = false
     ) -> URL? {
         if let rawURL = item.imageURLString, !rawURL.isEmpty, let url = URL(string: rawURL) {
             return url
         }
 
-        // Prefer the in-bundle resource URL when using built-in artwork without an App Group container,
-        // or when the style uses the wide banner natively, because tvOS PineBoard always has read
-        // access to files inside the Top Shelf Extension's bundle (unlike private Extension Caches).
+        if let cachedName = item.cachedImageFileName {
+            if mediaStore.hasAppGroupContainer,
+               let sharedURL = mediaStore.fileURL(for: cachedName) {
+                return sharedURL
+            }
+            if preferExtensionLoopback,
+               let data = mediaStore.loadMediaData(forFileName: cachedName) {
+                let mime = cachedName.lowercased().hasSuffix(".png") ? "image/png" : "image/jpeg"
+                if let loopback = THLTVTopShelfExtensionMediaServer.shared.registerMedia(
+                    data: data,
+                    fileName: cachedName,
+                    contentType: mime
+                ) {
+                    return loopback
+                }
+            }
+            if !preferExtensionLoopback, let localURL = mediaStore.fileURL(for: cachedName) {
+                return localURL
+            }
+        }
+
         if let bundledName = item.bundledImageName, !bundledName.isEmpty {
             let hasAppGroup = !(appGroupIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
             if style == .carousel, bundledName.hasPrefix("ts_") {
@@ -164,6 +193,40 @@ public final class THLTVTopShelfStorage {
         }
 
         return imageCacheStore.fileURL(for: savedName)
+    }
+
+    /// Resolves the preview video URL for a video carousel item if present.
+    public func resolvedVideoURL(
+        for item: THLTVTopShelfItem,
+        preferExtensionLoopback: Bool = false
+    ) -> URL? {
+        if let rawVideo = item.videoURLString?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !rawVideo.isEmpty,
+           let url = URL(string: rawVideo) {
+            return url
+        }
+        if let cachedVideo = item.cachedVideoFileName {
+            if mediaStore.hasAppGroupContainer,
+               let fileURL = mediaStore.fileURL(for: cachedVideo) {
+                return fileURL
+            }
+            if preferExtensionLoopback,
+               let data = mediaStore.loadMediaData(forFileName: cachedVideo) {
+                let lower = cachedVideo.lowercased()
+                let mime = lower.hasSuffix(".mov") ? "video/quicktime" : "video/mp4"
+                if let loopback = THLTVTopShelfExtensionMediaServer.shared.registerMedia(
+                    data: data,
+                    fileName: cachedVideo,
+                    contentType: mime
+                ) {
+                    return loopback
+                }
+            }
+            if !preferExtensionLoopback, let localURL = mediaStore.fileURL(for: cachedVideo) {
+                return localURL
+            }
+        }
+        return nil
     }
 
     /// Notifies tvOS that Top Shelf content has changed and should be reloaded.

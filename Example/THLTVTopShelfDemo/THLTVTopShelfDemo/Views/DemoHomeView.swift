@@ -5,6 +5,7 @@ import THLTVTopShelf
 /// 1) App Icon picker (auto-applies & saves on tap)
 /// 2) Top Shelf picker (auto-saves & refreshes on tap)
 struct DemoHomeView: View {
+    private let appGroupIdentifier: String? = nil
     private let keychainAccessGroup = "876385K952.com.never88gone.thltopshelf.shared"
     private let urlScheme = "thltopshelf"
 
@@ -21,12 +22,12 @@ struct DemoHomeView: View {
 
     private var pickerConfiguration: THLTVTopShelfConfiguration {
         THLTVTopShelfConfiguration(
-            appGroupIdentifier: nil,
+            appGroupIdentifier: appGroupIdentifier,
             keychainAccessGroup: keychainAccessGroup,
             appDisplayName: "糖葫芦TopShelf",
             urlScheme: urlScheme,
-            pageTitle: "选择 Top Shelf 图标",
-            pageSubtitle: "点击任意卡片即可立即保存并应用到 Apple TV 主屏幕顶部栏",
+            pageTitle: "配置 Top Shelf 展示",
+            pageSubtitle: "顶部切换全屏轮播 / 横幅 / 卡片 / 上传图片视频，多选卡片即可组成轮播并自动生效",
             appIconPageTitle: "选择 App 图标",
             appIconPageSubtitle: "点击任意图标即可立即更换并保存桌面应用图标",
             defaultSectionTitle: "糖葫芦精选",
@@ -58,7 +59,7 @@ struct DemoHomeView: View {
         .background(selectedThemePreset.swiftUIBackground.ignoresSafeArea())
         .onAppear {
             activeSelection = THLTVTopShelfManager.currentSelection(
-                appGroupIdentifier: nil,
+                appGroupIdentifier: appGroupIdentifier,
                 keychainAccessGroup: keychainAccessGroup
             )
             let currentAlt = UIApplication.shared.alternateIconName
@@ -107,8 +108,8 @@ struct DemoHomeView: View {
 
             entryCardButton(
                 symbol: "sparkles.tv.fill",
-                title: "2. 选择 Top Shelf 图标",
-                subtitle: "支持 App 原版及 19 套糖葫芦横幅，点击即自动保存",
+                title: "2. 配置 Top Shelf 展示",
+                subtitle: "支持顶部标签切换样式、多图/视频轮播、扫码上传与入口配置",
                 statusText: "当前：\(currentTopShelfSummary)"
             ) {
                 isTopShelfPickerPresented = true
@@ -124,7 +125,12 @@ struct DemoHomeView: View {
         if sel.style == .appOriginal {
             return "App 原版 Top Shelf"
         }
-        return sel.selectedItems.first?.title ?? "默认推荐"
+        let first = sel.selectedItems.first?.title ?? "默认推荐"
+        let count = sel.selectedItems.count
+        if count > 1 {
+            return "\(sel.style.displayName) · \(first) 等 \(count) 项轮播"
+        }
+        return "\(sel.style.displayName) · \(first)"
     }
 
     private func entryCardButton(

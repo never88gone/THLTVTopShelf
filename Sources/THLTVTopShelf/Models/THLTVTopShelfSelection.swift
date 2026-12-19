@@ -8,6 +8,8 @@ public struct THLTVTopShelfSelection: Codable, Equatable, Sendable {
     public var selectedItemIDs: [String]
     public var selectedItems: [THLTVTopShelfItem]
     public var selectedPresetID: String?
+    public var carouselMode: THLTVTopShelfCarouselMode
+    public var entryConfig: THLTVTopShelfEntryConfig
     public var updatedAt: Date
 
     public init(
@@ -17,6 +19,8 @@ public struct THLTVTopShelfSelection: Codable, Equatable, Sendable {
         selectedItemIDs: [String] = [],
         selectedItems: [THLTVTopShelfItem] = [],
         selectedPresetID: String? = nil,
+        carouselMode: THLTVTopShelfCarouselMode = .pure,
+        entryConfig: THLTVTopShelfEntryConfig = THLTVTopShelfEntryConfig(),
         updatedAt: Date = Date()
     ) {
         self.style = style
@@ -25,6 +29,33 @@ public struct THLTVTopShelfSelection: Codable, Equatable, Sendable {
         self.selectedItemIDs = selectedItemIDs
         self.selectedItems = selectedItems
         self.selectedPresetID = selectedPresetID
+        self.carouselMode = carouselMode
+        self.entryConfig = entryConfig
         self.updatedAt = updatedAt
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case style
+        case imageShape
+        case sectionTitle
+        case selectedItemIDs
+        case selectedItems
+        case selectedPresetID
+        case carouselMode
+        case entryConfig
+        case updatedAt
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.style = try container.decodeIfPresent(THLTVTopShelfStyle.self, forKey: .style) ?? .sectioned
+        self.imageShape = try container.decodeIfPresent(THLTVTopShelfImageShape.self, forKey: .imageShape) ?? .hdtv
+        self.sectionTitle = try container.decodeIfPresent(String.self, forKey: .sectionTitle) ?? "精选推荐"
+        self.selectedItemIDs = try container.decodeIfPresent([String].self, forKey: .selectedItemIDs) ?? []
+        self.selectedItems = try container.decodeIfPresent([THLTVTopShelfItem].self, forKey: .selectedItems) ?? []
+        self.selectedPresetID = try container.decodeIfPresent(String.self, forKey: .selectedPresetID)
+        self.carouselMode = try container.decodeIfPresent(THLTVTopShelfCarouselMode.self, forKey: .carouselMode) ?? .pure
+        self.entryConfig = try container.decodeIfPresent(THLTVTopShelfEntryConfig.self, forKey: .entryConfig) ?? THLTVTopShelfEntryConfig()
+        self.updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date()
     }
 }

@@ -63,39 +63,50 @@ public final class THLTVTopShelfContentBuilder {
             return buildSectionedContent(
                 items: items,
                 imageShape: selection.imageShape,
-                sectionTitle: selection.sectionTitle
+                sectionTitle: selection.sectionTitle,
+                entryConfig: selection.entryConfig
             )
         case .inset:
-            return buildInsetContent(items: items)
+            return buildInsetContent(
+                items: items,
+                entryConfig: selection.entryConfig
+            )
         case .carousel:
-            return buildCarouselContent(items: items, contextTitle: selection.sectionTitle)
+            return buildCarouselContent(
+                items: items,
+                contextTitle: selection.sectionTitle,
+                carouselMode: selection.carouselMode,
+                entryConfig: selection.entryConfig
+            )
         }
     }
 
     private func buildSectionedContent(
         items: [THLTVTopShelfItem],
         imageShape: THLTVTopShelfImageShape,
-        sectionTitle: String
+        sectionTitle: String,
+        entryConfig: THLTVTopShelfEntryConfig
     ) -> TVTopShelfSectionedContent {
         let sectionedItems: [TVTopShelfSectionedItem] = items.map { item in
             let shelfItem = TVTopShelfSectionedItem(identifier: item.id)
-            shelfItem.title = item.title
+            shelfItem.title = resolvedTitle(for: item, entryConfig: entryConfig)
             shelfItem.imageShape = imageShape.tvTopShelfImageShape
 
             if let imageURL = storage.resolvedImageURL(
                 for: item,
                 style: .sectioned,
                 imageShape: imageShape,
-                theme: theme
+                theme: theme,
+                preferExtensionLoopback: true
             ) {
                 shelfItem.setImageURL(imageURL, for: .screenScale1x)
                 shelfItem.setImageURL(imageURL, for: .screenScale2x)
             }
 
-            if let displayURL = resolveActionURL(path: item.deepLinkPath, fallbackSegment: "item", itemID: item.id) {
+            if let displayURL = resolveDisplayURL(for: item, entryConfig: entryConfig) {
                 shelfItem.displayAction = TVTopShelfAction(url: displayURL)
             }
-            if let playURL = resolveActionURL(path: item.playActionPath, fallbackSegment: "play", itemID: item.id) {
+            if let playURL = resolvePlayURL(for: item, entryConfig: entryConfig) {
                 shelfItem.playAction = TVTopShelfAction(url: playURL)
             }
 
@@ -107,26 +118,32 @@ public final class THLTVTopShelfContentBuilder {
         return TVTopShelfSectionedContent(sections: [section])
     }
 
-    private func buildInsetContent(items: [THLTVTopShelfItem]) -> TVTopShelfInsetContent {
+    private func buildInsetContent(
+        items: [THLTVTopShelfItem],
+        entryConfig: THLTVTopShelfEntryConfig
+    ) -> TVTopShelfInsetContent {
         let insetItems: [TVTopShelfItem] = items.map { item in
             let shelfItem = TVTopShelfItem(identifier: item.id)
-            shelfItem.title = item.title
+            shelfItem.title = resolvedTitle(for: item, entryConfig: entryConfig)
 
             if let imageURL = storage.resolvedImageURL(
                 for: item,
                 style: .inset,
                 imageShape: .hdtv,
-                theme: theme
+                theme: theme,
+                preferExtensionLoopback: true
             ) {
                 shelfItem.setImageURL(imageURL, for: .screenScale1x)
                 shelfItem.setImageURL(imageURL, for: .screenScale2x)
             }
 
-            if let displayURL = resolveActionURL(path: item.deepLinkPath, fallbackSegment: "item", itemID: item.id) {
-                shelfItem.displayAction = TVTopShelfAction(url: displayURL)
-            }
-            if let playURL = resolveActionURL(path: item.playActionPath, fallbackSegment: "play", itemID: item.id) {
-                shelfItem.playAction = TVTopShelfAction(url: playURL)
+            if entryConfig.enabled || !item.isBuiltIn {
+                if let displayURL = resolveDisplayURL(for: item, entryConfig: entryConfig) {
+                    shelfItem.displayAction = TVTopShelfAction(url: displayURL)
+                }
+                if let playURL = resolvePlayURL(for: item, entryConfig: entryConfig) {
+                    shelfItem.playAction = TVTopShelfAction(url: playURL)
+                }
             }
 
             return shelfItem
@@ -137,8 +154,11 @@ public final class THLTVTopShelfContentBuilder {
 
     private func buildCarouselContent(
         items: [THLTVTopShelfItem],
-        contextTitle: String
+        contextTitle: String,
+        carouselMode: THLTVTopShelfCarouselMode,
+        entryConfig: THLTVTopShelfEntryConfig
     ) -> TVTopShelfCarouselContent {
+        let shouldShowEntries = carouselMode != .pure || entryConfig.enabled
         let carouselItems: [TVTopShelfCarouselItem] = items.map { item in
             let shelfItem = TVTopShelfCarouselItem(identifier: item.id)
 
@@ -146,22 +166,26 @@ public final class THLTVTopShelfContentBuilder {
                 for: item,
                 style: .carousel,
                 imageShape: .hdtv,
-                theme: theme
+                theme: theme,
+                preferExtensionLoopback: true
             ) {
                 shelfItem.setImageURL(imageURL, for: .screenScale1x)
                 shelfItem.setImageURL(imageURL, for: .screenScale2x)
             }
 
-            // Built-in pure artwork banners should mirror the clean system default Top Shelf
-            // without injecting extra "Play / More Info" action buttons or text overlays.
-            if !item.isBuiltIn {
-                shelfItem.title = item.title
-                shelfItem.summary = item.subtitle
-                shelfItem.contextTitle = item.badge ?? contextTitle
-                if let displayURL = resolveActionURL(path: item.deepLinkPath, fallbackSegment: "item", itemID: item.id) {
+            if item.mediaKind == .video,
+               let videoURL = storage.resolvedVideoURL(for: item, preferExtensionLoopback: true) {
+                shelfItem.previewVideoURL = videoURL
+            }
+
+            if shouldShowEntries {
+                shelfItem.title = resolvedTitle(for: item, entryConfig: entryConfig)
+                shelfItem.summary = resolvedSubtitle(for: item, entryConfig: entryConfig)
+                shelfItem.contextTitle = resolvedBadge(for: item, fallback: contextTitle, entryConfig: entryConfig)
+                if let displayURL = resolveDisplayURL(for: item, entryConfig: entryConfig) {
                     shelfItem.displayAction = TVTopShelfAction(url: displayURL)
                 }
-                if let playURL = resolveActionURL(path: item.playActionPath, fallbackSegment: "play", itemID: item.id) {
+                if let playURL = resolvePlayURL(for: item, entryConfig: entryConfig) {
                     shelfItem.playAction = TVTopShelfAction(url: playURL)
                 }
             }
@@ -169,28 +193,58 @@ public final class THLTVTopShelfContentBuilder {
             return shelfItem
         }
 
-        return TVTopShelfCarouselContent(style: .actions, items: carouselItems)
+        let tvStyle: TVTopShelfCarouselContent.Style = (carouselMode == .details) ? .details : .actions
+        return TVTopShelfCarouselContent(style: tvStyle, items: carouselItems)
     }
 
-    private func resolveActionURL(
-        path: String?,
-        fallbackSegment: String,
-        itemID: String
-    ) -> URL? {
-        if let raw = path?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty {
-            if let directURL = URL(string: raw), directURL.scheme != nil {
-                return directURL
-            }
-            if let scheme = urlScheme?.trimmingCharacters(in: .whitespacesAndNewlines), !scheme.isEmpty {
-                let trimmedPath = raw.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-                return URL(string: "\(scheme)://\(trimmedPath)")
-            }
+    private func resolvedTitle(for item: THLTVTopShelfItem, entryConfig: THLTVTopShelfEntryConfig) -> String {
+        let custom = entryConfig.customTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        if entryConfig.enabled && !custom.isEmpty {
+            return custom
         }
+        return item.title
+    }
 
-        guard let scheme = urlScheme?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !scheme.isEmpty else {
+    private func resolvedSubtitle(for item: THLTVTopShelfItem, entryConfig: THLTVTopShelfEntryConfig) -> String {
+        let custom = entryConfig.customSubtitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        if entryConfig.enabled && !custom.isEmpty {
+            return custom
+        }
+        return item.subtitle
+    }
+
+    private func resolvedBadge(
+        for item: THLTVTopShelfItem,
+        fallback: String,
+        entryConfig: THLTVTopShelfEntryConfig
+    ) -> String {
+        let custom = entryConfig.customBadge.trimmingCharacters(in: .whitespacesAndNewlines)
+        if entryConfig.enabled && !custom.isEmpty {
+            return custom
+        }
+        return item.badge ?? fallback
+    }
+
+    private func resolveDisplayURL(for item: THLTVTopShelfItem, entryConfig: THLTVTopShelfEntryConfig) -> URL? {
+        let customPath = entryConfig.deepLinkPath.trimmingCharacters(in: .whitespacesAndNewlines)
+        let pathToUse = (entryConfig.enabled && !customPath.isEmpty) ? customPath : item.deepLinkPath
+        return resolveActionURL(path: pathToUse, fallbackSegment: "item", itemID: item.id)
+    }
+
+    private func resolvePlayURL(for item: THLTVTopShelfItem, entryConfig: THLTVTopShelfEntryConfig) -> URL? {
+        let customPath = entryConfig.playActionPath.trimmingCharacters(in: .whitespacesAndNewlines)
+        let pathToUse = (entryConfig.enabled && !customPath.isEmpty) ? customPath : item.playActionPath
+        return resolveActionURL(path: pathToUse, fallbackSegment: "play", itemID: item.id)
+    }
+
+    private func resolveActionURL(path: String?, fallbackSegment: String, itemID: String) -> URL? {
+        if let path, let url = URL(string: path), url.scheme != nil {
+            return url
+        }
+        guard let urlScheme, !urlScheme.isEmpty else {
             return nil
         }
-        return URL(string: "\(scheme)://topshelf/\(fallbackSegment)/\(itemID)")
+        let trimmed = (path ?? "\(fallbackSegment)/\(itemID)").trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        return URL(string: "\(urlScheme)://\(trimmed)")
     }
 }

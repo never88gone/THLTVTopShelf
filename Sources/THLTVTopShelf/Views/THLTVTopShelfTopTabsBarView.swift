@@ -1,0 +1,234 @@
+import UIKit
+
+/// Top navigation bar featuring style/mode tabs and context-sensitive configuration chips.
+public final class THLTVTopShelfTopTabsBarView: UIView {
+    public var onTabSelected: ((THLTVTopShelfTab) -> Void)?
+    public var onCarouselModeSelected: ((THLTVTopShelfCarouselMode) -> Void)?
+    public var onImageShapeSelected: ((THLTVTopShelfImageShape) -> Void)?
+    public var onToggleEntryAction: (() -> Void)?
+    public var onOpenEntryConfig: (() -> Void)?
+    public var onResetSelection: (() -> Void)?
+    public var onAddRemoteImageURL: (() -> Void)?
+    public var onAddRemoteVideoURL: (() -> Void)?
+    public var onImportSampleVideo: (() -> Void)?
+    public var onRestoreCustom: (() -> Void)?
+
+    private let mainTabRow = UIStackView()
+    private let subControlRow = UIStackView()
+    private let infoLabel = UILabel()
+    private let theme: THLTVTopShelfTheme
+
+    private var mainTabButtons: [THLTVTopShelfTab: THLTVTopShelfOptionChipButton] = [:]
+
+    public init(theme: THLTVTopShelfTheme) {
+        self.theme = theme
+        super.init(frame: .zero)
+        setupViews()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    public func updateState(
+        activeTab: THLTVTopShelfTab,
+        carouselMode: THLTVTopShelfCarouselMode,
+        imageShape: THLTVTopShelfImageShape,
+        entryEnabled: Bool,
+        selectedCount: Int
+    ) {
+        for (tab, button) in mainTabButtons {
+            button.setChipSelected(tab == activeTab)
+        }
+        rebuildSubControls(
+            activeTab: activeTab,
+            carouselMode: carouselMode,
+            imageShape: imageShape,
+            entryEnabled: entryEnabled,
+            selectedCount: selectedCount
+        )
+    }
+
+    private func setupViews() {
+        translatesAutoresizingMaskIntoConstraints = false
+        clipsToBounds = false
+        backgroundColor = theme.transparentColor
+
+        mainTabRow.translatesAutoresizingMaskIntoConstraints = false
+        mainTabRow.axis = .horizontal
+        mainTabRow.alignment = .center
+        mainTabRow.spacing = THLTVTopShelfLayoutMetrics.topBarChipSpacing
+        mainTabRow.clipsToBounds = false
+
+        for tab in THLTVTopShelfTab.allCases {
+            let button = THLTVTopShelfOptionChipButton(
+                title: tab.title,
+                symbolName: tab.symbolName,
+                theme: theme
+            )
+            button.onSelect = { [weak self] in
+                self?.onTabSelected?(tab)
+            }
+            mainTabButtons[tab] = button
+            mainTabRow.addArrangedSubview(button)
+        }
+
+        subControlRow.translatesAutoresizingMaskIntoConstraints = false
+        subControlRow.axis = .horizontal
+        subControlRow.alignment = .center
+        subControlRow.spacing = 16
+        subControlRow.clipsToBounds = false
+
+        infoLabel.translatesAutoresizingMaskIntoConstraints = false
+        infoLabel.font = UIFont.systemFont(ofSize: 20, weight: .medium)
+        infoLabel.textColor = theme.secondaryTextColor
+        infoLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+
+        addSubview(mainTabRow)
+        addSubview(subControlRow)
+        addSubview(infoLabel)
+
+        let insets = THLTVTopShelfLayoutMetrics.topBarRowInsets
+        NSLayoutConstraint.activate([
+            mainTabRow.topAnchor.constraint(equalTo: topAnchor, constant: 6),
+            mainTabRow.leadingAnchor.constraint(equalTo: leadingAnchor, constant: insets.left),
+            mainTabRow.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -insets.right),
+
+            subControlRow.topAnchor.constraint(equalTo: mainTabRow.bottomAnchor, constant: 18),
+            subControlRow.leadingAnchor.constraint(equalTo: leadingAnchor, constant: insets.left),
+            subControlRow.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8),
+
+            infoLabel.centerYAnchor.constraint(equalTo: subControlRow.centerYAnchor),
+            infoLabel.leadingAnchor.constraint(greaterThanOrEqualTo: subControlRow.trailingAnchor, constant: 24),
+            infoLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -insets.right)
+        ])
+    }
+
+    private func rebuildSubControls(
+        activeTab: THLTVTopShelfTab,
+        carouselMode: THLTVTopShelfCarouselMode,
+        imageShape: THLTVTopShelfImageShape,
+        entryEnabled: Bool,
+        selectedCount: Int
+    ) {
+        for view in subControlRow.arrangedSubviews {
+            subControlRow.removeArrangedSubview(view)
+            view.removeFromSuperview()
+        }
+
+        switch activeTab {
+        case .carousel:
+            for mode in THLTVTopShelfCarouselMode.allCases {
+                let chip = THLTVTopShelfOptionChipButton(title: mode.displayName, theme: theme)
+                chip.setChipSelected(carouselMode == mode)
+                chip.onSelect = { [weak self] in
+                    self?.onCarouselModeSelected?(mode)
+                }
+                subControlRow.addArrangedSubview(chip)
+            }
+            addEntryConfigButton(entryEnabled: entryEnabled)
+            addResetButton(selectedCount: selectedCount)
+            infoLabel.text = "点击多张图片或视频组成轮播（已选 \(selectedCount) 项）"
+
+        case .inset:
+            let entryChip = THLTVTopShelfOptionChipButton(
+                title: entryEnabled ? "入口按钮：开启" : "入口按钮：按条目默认",
+                symbolName: "link",
+                theme: theme
+            )
+            entryChip.setChipSelected(entryEnabled)
+            entryChip.onSelect = { [weak self] in
+                self?.onToggleEntryAction?()
+            }
+            subControlRow.addArrangedSubview(entryChip)
+            addEntryConfigButton(entryEnabled: entryEnabled)
+            addResetButton(selectedCount: selectedCount)
+            infoLabel.text = "横幅展示：点击卡片加入展示列表（已选 \(selectedCount) 项）"
+
+        case .sectioned:
+            for shape in THLTVTopShelfImageShape.allCases {
+                let chip = THLTVTopShelfOptionChipButton(title: shape.displayName, theme: theme)
+                chip.setChipSelected(imageShape == shape)
+                chip.onSelect = { [weak self] in
+                    self?.onImageShapeSelected?(shape)
+                }
+                subControlRow.addArrangedSubview(chip)
+            }
+            addEntryConfigButton(entryEnabled: entryEnabled)
+            addResetButton(selectedCount: selectedCount)
+            infoLabel.text = "多卡片分组入口（已选 \(selectedCount) 张）"
+
+        case .upload:
+            let imgBtn = THLTVTopShelfOptionChipButton(
+                title: "添加图片链接",
+                symbolName: "photo.badge.plus",
+                theme: theme,
+                isProminent: true
+            )
+            imgBtn.onSelect = { [weak self] in
+                self?.onAddRemoteImageURL?()
+            }
+            let vidBtn = THLTVTopShelfOptionChipButton(
+                title: "添加视频链接",
+                symbolName: "video.badge.plus",
+                theme: theme,
+                isProminent: true
+            )
+            vidBtn.onSelect = { [weak self] in
+                self?.onAddRemoteVideoURL?()
+            }
+            let sampleBtn = THLTVTopShelfOptionChipButton(
+                title: "导入示例视频轮播",
+                symbolName: "sparkles",
+                theme: theme
+            )
+            sampleBtn.onSelect = { [weak self] in
+                self?.onImportSampleVideo?()
+            }
+            subControlRow.addArrangedSubview(imgBtn)
+            subControlRow.addArrangedSubview(vidBtn)
+            subControlRow.addArrangedSubview(sampleBtn)
+            infoLabel.text = "支持手机扫码上传本地图片 / MP4视频，或直接添加链接"
+
+        case .appOriginal:
+            let restoreBtn = THLTVTopShelfOptionChipButton(
+                title: "切换回自定义 Top Shelf",
+                symbolName: "arrow.uturn.backward.circle.fill",
+                theme: theme,
+                isProminent: true
+            )
+            restoreBtn.onSelect = { [weak self] in
+                self?.onRestoreCustom?()
+            }
+            subControlRow.addArrangedSubview(restoreBtn)
+            infoLabel.text = "当前已生效「App 原版 Top Shelf」"
+        }
+    }
+
+    private func addEntryConfigButton(entryEnabled: Bool) {
+        let configChip = THLTVTopShelfOptionChipButton(
+            title: entryEnabled ? "配置卡片入口（已自定义）" : "配置卡片入口",
+            symbolName: "slider.horizontal.3",
+            theme: theme,
+            isProminent: true
+        )
+        configChip.onSelect = { [weak self] in
+            self?.onOpenEntryConfig?()
+        }
+        subControlRow.addArrangedSubview(configChip)
+    }
+
+    private func addResetButton(selectedCount: Int) {
+        guard selectedCount > 1 else { return }
+        let resetChip = THLTVTopShelfOptionChipButton(
+            title: "仅留首张",
+            symbolName: "arrow.counterclockwise",
+            theme: theme
+        )
+        resetChip.onSelect = { [weak self] in
+            self?.onResetSelection?()
+        }
+        subControlRow.addArrangedSubview(resetChip)
+    }
+}

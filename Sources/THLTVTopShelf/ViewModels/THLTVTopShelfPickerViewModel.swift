@@ -1,19 +1,38 @@
 import Foundation
 
-/// ViewModel for the simplified Top Shelf picker where clicking any card immediately saves and applies.
+/// ViewModel managing top-tab Top Shelf styles, multi-item carousel ordering,
+/// card entry customization, and local/remote uploaded images and videos.
 public final class THLTVTopShelfPickerViewModel {
     public let configuration: THLTVTopShelfConfiguration
     public let storage: THLTVTopShelfStorage
     public let catalog: THLTVTopShelfBuiltInCatalog
 
     public private(set) var availableItems: [THLTVTopShelfItem] = []
+    public private(set) var uploadedItems: [THLTVTopShelfItem] = []
+    public private(set) var activeTab: THLTVTopShelfTab
     public private(set) var selectedStyle: THLTVTopShelfStyle
     public private(set) var selectedImageShape: THLTVTopShelfImageShape
-    public private(set) var selectedItemID: String?
+    public private(set) var carouselMode: THLTVTopShelfCarouselMode
+    public private(set) var entryConfig: THLTVTopShelfEntryConfig
+    public private(set) var sectionTitle: String
+    public private(set) var selectedOrderItems: [THLTVTopShelfItem] = []
     public private(set) var isUsingAppOriginal: Bool = false
 
     public var onStateChanged: (() -> Void)?
     public var onStatusMessage: ((String) -> Void)?
+
+    public var selectedItemID: String? {
+        guard !isUsingAppOriginal else { return nil }
+        return selectedOrderItems.first?.id
+    }
+
+    public var selectedItems: [THLTVTopShelfItem] {
+        isUsingAppOriginal ? [] : selectedOrderItems
+    }
+
+    public var mediaStore: THLTVTopShelfMediaStore {
+        storage.mediaStore
+    }
 
     public init(
         configuration: THLTVTopShelfConfiguration,
@@ -21,31 +40,187 @@ public final class THLTVTopShelfPickerViewModel {
     ) {
         self.configuration = configuration
         self.catalog = catalog
-        self.selectedStyle = (configuration.defaultStyle == .appOriginal) ? .carousel : configuration.defaultStyle
+        let initialStyle = (configuration.defaultStyle == .appOriginal) ? .carousel : configuration.defaultStyle
+        self.selectedStyle = initialStyle
+        self.activeTab = THLTVTopShelfTab.fromStyle(initialStyle)
         self.selectedImageShape = configuration.defaultImageShape
+        self.carouselMode = .pure
+        self.entryConfig = THLTVTopShelfEntryConfig()
+        self.sectionTitle = configuration.defaultSectionTitle
         self.storage = THLTVTopShelfStorage(
             appGroupIdentifier: configuration.appGroupIdentifier,
             keychainAccessGroup: configuration.keychainAccessGroup,
             storageKey: configuration.storageKey
         )
 
-        loadCatalogItems()
+        reloadCatalogItems()
         loadInitialSelection()
+    }
+
+    /// Switches the top tab and immediately persists style updates for style tabs.
+    @discardableResult
+    public func switchTab(_ tab: THLTVTopShelfTab) -> THLTVTopShelfSelection? {
+        activeTab = tab
+        switch tab {
+        case .carousel:
+            selectedStyle = .carousel
+            isUsingAppOriginal = false
+            ensureAtLeastOneSelectedItem()
+            return saveCurrentSelection(message: "已切换至「全屏轮播」（\(carouselMode.displayName)）")
+        case .inset:
+            selectedStyle = .inset
+            isUsingAppOriginal = false
+            ensureAtLeastOneSelectedItem()
+            return saveCurrentSelection(message: "已切换至「横幅展示」样式")
+        case .sectioned:
+            selectedStyle = .sectioned
+            isUsingAppOriginal = false
+            ensureAtLeastOneSelectedItem()
+            return saveCurrentSelection(message: "已切换至「卡片入口」(\(selectedImageShape.displayName))")
+        case .upload:
+            onStateChanged?()
+            return nil
+        case .appOriginal:
+            return selectAppOriginalAndSave()
+        }
+    }
+
+    /// Updates the carousel display mode (pure / actions / details) and saves.
+    @discardableResult
+    public func updateCarouselMode(_ mode: THLTVTopShelfCarouselMode) -> THLTVTopShelfSelection {
+        carouselMode = mode
+        if mode != .pure && !entryConfig.enabled {
+            entryConfig.enabled = true
+        }
+        selectedStyle = .carousel
+        activeTab = .carousel
+        isUsingAppOriginal = false
+        ensureAtLeastOneSelectedItem()
+        return saveCurrentSelection(message: "轮播样式已更新为「\(mode.displayName)」")
+    }
+
+    /// Updates the sectioned card aspect ratio (`hdtv`, `poster`, `square`) and saves.
+    @discardableResult
+    public func updateImageShape(_ shape: THLTVTopShelfImageShape) -> THLTVTopShelfSelection {
+        selectedImageShape = shape
+        selectedStyle = .sectioned
+        activeTab = .sectioned
+        isUsingAppOriginal = false
+        ensureAtLeastOneSelectedItem()
+        return saveCurrentSelection(message: "卡片尺寸已切换为「\(shape.displayName)」")
+    }
+
+    /// Toggles custom card entry actions on or off and saves.
+    @discardableResult
+    public func toggleEntryEnabled() -> THLTVTopShelfSelection {
+        entryConfig.enabled.toggle()
+        isUsingAppOriginal = false
+        ensureAtLeastOneSelectedItem()
+        let text = entryConfig.enabled ? "已开启卡片入口标题与动作" : "已恢复按条目默认入口设置"
+        return saveCurrentSelection(message: text)
+    }
+
+    /// Applies updated card entry configuration, section title, and carousel mode.
+    @discardableResult
+    public func updateEntryConfig(
+        _ config: THLTVTopShelfEntryConfig,
+        sectionTitle: String,
+        carouselMode: THLTVTopShelfCarouselMode
+    ) -> THLTVTopShelfSelection {
+        self.entryConfig = config
+        self.sectionTitle = sectionTitle
+        self.carouselMode = carouselMode
+        self.isUsingAppOriginal = false
+        ensureAtLeastOneSelectedItem()
+        return saveCurrentSelection(message: "已保存卡片入口配置并刷新 Top Shelf")
+    }
+
+    /// Toggles an item inside the active multi-item selection list (supports multi-item carousel).
+    @discardableResult
+    public func toggleItemInCarouselOrSelection(_ item: THLTVTopShelfItem) -> THLTVTopShelfSelection {
+        if activeTab == .appOriginal {
+            activeTab = THLTVTopShelfTab.fromStyle(selectedStyle)
+        }
+        isUsingAppOriginal = false
+
+        if let existingIndex = selectedOrderItems.firstIndex(where: { $0.id == item.id }) {
+            if selectedOrderItems.count > 1 {
+                selectedOrderItems.remove(at: existingIndex)
+                return saveCurrentSelection(message: "已从当前序列移除「\(item.title)」（剩余 \(selectedOrderItems.count) 项）")
+            } else {
+                return saveCurrentSelection(message: "已保持「\(item.title)」；点击其他卡片可累加组成轮播")
+            }
+        }
+
+        if selectedOrderItems.count >= configuration.maxSelectedItems {
+            onStatusMessage?("最多支持同时选择 \(configuration.maxSelectedItems) 项组成轮播")
+            onStateChanged?()
+            return buildSelectionSnapshot()
+        }
+
+        selectedOrderItems.append(item)
+        let msg = selectedOrderItems.count > 1
+            ? "已加入轮播第 \(selectedOrderItems.count) 位：「\(item.title)」"
+            : "已保存「\(item.title)」为当前 Top Shelf"
+        return saveCurrentSelection(message: msg)
+    }
+
+    /// Replaces current selection with a single item (e.g. "Set as Top Shelf" from uploaded gallery).
+    @discardableResult
+    public func selectSingleItemAndSave(
+        _ item: THLTVTopShelfItem,
+        preferStyle: THLTVTopShelfStyle? = nil
+    ) -> THLTVTopShelfSelection {
+        isUsingAppOriginal = false
+        if let preferStyle, preferStyle != .appOriginal {
+            selectedStyle = preferStyle
+        } else if selectedStyle == .appOriginal {
+            selectedStyle = .carousel
+        }
+        activeTab = THLTVTopShelfTab.fromStyle(selectedStyle)
+        selectedOrderItems = [item]
+        return saveCurrentSelection(message: "已将「\(item.title)」设为当前 Top Shelf")
+    }
+
+    /// Adds an uploaded item into the multi-item carousel and saves.
+    @discardableResult
+    public func addToCarouselAndSave(_ item: THLTVTopShelfItem) -> THLTVTopShelfSelection {
+        isUsingAppOriginal = false
+        selectedStyle = .carousel
+        activeTab = .carousel
+        if !selectedOrderItems.contains(where: { $0.id == item.id }) {
+            if selectedOrderItems.count >= configuration.maxSelectedItems {
+                selectedOrderItems.removeLast()
+            }
+            selectedOrderItems.append(item)
+        }
+        return saveCurrentSelection(message: "已将「\(item.title)」加入全屏轮播（共 \(selectedOrderItems.count) 项）")
+    }
+
+    /// Trims multi-item selection back to the first selected item.
+    @discardableResult
+    public func keepOnlyFirstSelected() -> THLTVTopShelfSelection {
+        if let first = selectedOrderItems.first {
+            selectedOrderItems = [first]
+        }
+        return saveCurrentSelection(message: "已精简为单张展示（如需多图轮播可继续点击卡片）")
     }
 
     /// Immediately selects and saves the host app's original Top Shelf mode.
     @discardableResult
     public func selectAppOriginalAndSave() -> THLTVTopShelfSelection {
         isUsingAppOriginal = true
-        selectedItemID = nil
+        activeTab = .appOriginal
 
         let draft = THLTVTopShelfSelection(
             style: .appOriginal,
             imageShape: selectedImageShape,
-            sectionTitle: configuration.defaultSectionTitle,
+            sectionTitle: sectionTitle,
             selectedItemIDs: [],
             selectedItems: [],
             selectedPresetID: "preset.app_original",
+            carouselMode: carouselMode,
+            entryConfig: entryConfig,
             updatedAt: Date()
         )
         let saved = storage.saveSelection(draft, theme: configuration.theme, notifySystem: true)
@@ -55,49 +230,115 @@ public final class THLTVTopShelfPickerViewModel {
         return saved
     }
 
-    /// Immediately selects a Top Shelf card, saves it, and refreshes tvOS Top Shelf.
+    /// Compatibility API preserving single-item selection behavior for callers and tests.
     @discardableResult
     public func selectItemAndSave(_ item: THLTVTopShelfItem) -> THLTVTopShelfSelection {
-        isUsingAppOriginal = false
-        selectedItemID = item.id
-
         let targetStyle = (configuration.defaultStyle == .appOriginal) ? .carousel : configuration.defaultStyle
-        selectedStyle = targetStyle
-
-        let draft = THLTVTopShelfSelection(
-            style: targetStyle,
-            imageShape: selectedImageShape,
-            sectionTitle: configuration.defaultSectionTitle,
-            selectedItemIDs: [item.id],
-            selectedItems: [item],
-            selectedPresetID: nil,
-            updatedAt: Date()
-        )
-        let saved = storage.saveSelection(draft, theme: configuration.theme, notifySystem: true)
-        configuration.onSelectionSaved?(saved)
-        onStateChanged?()
-        onStatusMessage?("已保存「\(item.title)」为当前 Top Shelf")
-        return saved
-    }
-
-    // MARK: - Compatibility helpers for existing tests and callers
-
-    public var selectedItems: [THLTVTopShelfItem] {
-        guard !isUsingAppOriginal, let id = selectedItemID,
-              let item = availableItems.first(where: { $0.id == id }) else {
-            return []
-        }
-        return [item]
+        return selectSingleItemAndSave(item, preferStyle: targetStyle)
     }
 
     public func isItemSelected(_ itemID: String) -> Bool {
-        !isUsingAppOriginal && selectedItemID == itemID
+        !isUsingAppOriginal && selectedOrderItems.contains(where: { $0.id == itemID })
     }
 
-    private func loadCatalogItems() {
+    public func selectionOrder(for itemID: String) -> Int? {
+        guard !isUsingAppOriginal,
+              let idx = selectedOrderItems.firstIndex(where: { $0.id == itemID }) else {
+            return nil
+        }
+        return idx + 1
+    }
+
+    public func selectionOrderMap() -> [String: Int] {
+        guard !isUsingAppOriginal else { return [:] }
+        var map: [String: Int] = [:]
+        for (index, item) in selectedOrderItems.enumerated() {
+            map[item.id] = index + 1
+        }
+        return map
+    }
+
+    public func localPreviewImageURL(for item: THLTVTopShelfItem) -> URL? {
+        guard let cached = item.cachedImageFileName else { return nil }
+        return mediaStore.fileURL(for: cached)
+    }
+
+    // MARK: - Uploaded Media Management
+
+    @discardableResult
+    public func handleUploadedImage(data: Data, fileName: String?, title: String) -> THLTVTopShelfItem? {
+        guard let item = mediaStore.saveUploadedImage(
+            data: data,
+            title: title,
+            originalFileName: fileName
+        ) else {
+            return nil
+        }
+        reloadCatalogItems()
+        onStateChanged?()
+        onStatusMessage?("已收到上传图片「\(item.title)」")
+        return item
+    }
+
+    @discardableResult
+    public func handleUploadedVideo(tempFileURL: URL, fileName: String?, title: String) -> THLTVTopShelfItem? {
+        guard let item = mediaStore.saveUploadedVideo(
+            from: tempFileURL,
+            title: title,
+            originalFileName: fileName,
+            theme: configuration.theme
+        ) else {
+            return nil
+        }
+        reloadCatalogItems()
+        onStateChanged?()
+        onStatusMessage?("已收到上传视频「\(item.title)」")
+        return item
+    }
+
+    @discardableResult
+    public func addRemoteMedia(
+        kind: THLTVTopShelfMediaKind,
+        mediaURL: String,
+        posterURL: String?,
+        title: String
+    ) -> THLTVTopShelfItem? {
+        guard let item = mediaStore.addRemoteMedia(
+            kind: kind,
+            mediaURLString: mediaURL,
+            posterURLString: posterURL,
+            title: title
+        ) else {
+            onStatusMessage?("请输入有效的 HTTP/HTTPS 图片或视频链接")
+            return nil
+        }
+        reloadCatalogItems()
+        onStateChanged?()
+        onStatusMessage?("已添加「\(item.title)」到媒体库")
+        return item
+    }
+
+    public func deleteUploadedItem(id: String) {
+        mediaStore.deleteUploadedItem(id: id)
+        selectedOrderItems.removeAll { $0.id == id }
+        reloadCatalogItems()
+        if !isUsingAppOriginal {
+            ensureAtLeastOneSelectedItem()
+            _ = saveCurrentSelection(message: "已删除上传媒体")
+        } else {
+            onStateChanged?()
+            onStatusMessage?("已删除上传媒体")
+        }
+    }
+
+    public func reloadCatalogItems() {
         var seenIDs = Set<String>()
         var combined: [THLTVTopShelfItem] = []
 
+        uploadedItems = mediaStore.loadUploadedItems()
+        for item in uploadedItems where seenIDs.insert(item.id).inserted {
+            combined.append(item)
+        }
         for item in configuration.customItems where seenIDs.insert(item.id).inserted {
             combined.append(item)
         }
@@ -107,7 +348,7 @@ public final class THLTVTopShelfPickerViewModel {
             }
         }
         if configuration.includeBuiltInPresets {
-            let hasAppGroup = !(configuration.appGroupIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+            let hasAppGroup = mediaStore.hasAppGroupContainer
             let builtIn = catalog.allBuiltInItems(
                 appDisplayName: configuration.appDisplayName,
                 urlScheme: configuration.urlScheme
@@ -122,21 +363,62 @@ public final class THLTVTopShelfPickerViewModel {
         availableItems = combined
     }
 
+    private func ensureAtLeastOneSelectedItem() {
+        if selectedOrderItems.isEmpty, let first = availableItems.first {
+            selectedOrderItems = [first]
+        }
+    }
+
+    private func buildSelectionSnapshot() -> THLTVTopShelfSelection {
+        THLTVTopShelfSelection(
+            style: isUsingAppOriginal ? .appOriginal : selectedStyle,
+            imageShape: selectedImageShape,
+            sectionTitle: sectionTitle,
+            selectedItemIDs: isUsingAppOriginal ? [] : selectedOrderItems.map(\.id),
+            selectedItems: isUsingAppOriginal ? [] : selectedOrderItems,
+            selectedPresetID: isUsingAppOriginal ? "preset.app_original" : nil,
+            carouselMode: carouselMode,
+            entryConfig: entryConfig,
+            updatedAt: Date()
+        )
+    }
+
+    private func saveCurrentSelection(message: String) -> THLTVTopShelfSelection {
+        let draft = buildSelectionSnapshot()
+        let saved = storage.saveSelection(draft, theme: configuration.theme, notifySystem: true)
+        configuration.onSelectionSaved?(saved)
+        onStateChanged?()
+        onStatusMessage?(message)
+        return saved
+    }
+
     private func loadInitialSelection() {
         if let saved = storage.loadSelection() {
+            selectedImageShape = saved.imageShape
+            carouselMode = saved.carouselMode
+            entryConfig = saved.entryConfig
+            if !saved.sectionTitle.isEmpty {
+                sectionTitle = saved.sectionTitle
+            }
             if saved.style == .appOriginal {
                 isUsingAppOriginal = true
-                selectedItemID = nil
+                activeTab = .appOriginal
+                selectedOrderItems = []
             } else {
                 isUsingAppOriginal = false
                 selectedStyle = saved.style
-                selectedImageShape = saved.imageShape
-                selectedItemID = saved.selectedItems.first?.id ?? availableItems.first?.id
+                activeTab = THLTVTopShelfTab.fromStyle(saved.style)
+                let resolved = saved.selectedItems.compactMap { savedItem in
+                    availableItems.first(where: { $0.id == savedItem.id }) ?? savedItem
+                }
+                selectedOrderItems = resolved.isEmpty ? Array(availableItems.prefix(1)) : resolved
             }
             return
         }
 
         isUsingAppOriginal = false
-        selectedItemID = availableItems.first?.id
+        if let first = availableItems.first {
+            selectedOrderItems = [first]
+        }
     }
 }

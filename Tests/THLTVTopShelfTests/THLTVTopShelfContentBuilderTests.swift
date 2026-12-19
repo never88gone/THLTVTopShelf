@@ -48,10 +48,15 @@ final class THLTVTopShelfContentBuilderTests: XCTestCase {
                 imageShape: .hdtv,
                 sectionTitle: "轮播",
                 selectedItemIDs: items.map(\.id),
-                selectedItems: items
+                selectedItems: items,
+                carouselMode: .pure
             )
         )
         XCTAssertTrue(carousel is TVTopShelfCarouselContent)
+        if let carouselContent = carousel as? TVTopShelfCarouselContent {
+            XCTAssertEqual(carouselContent.items.count, 3)
+            XCTAssertNil(carouselContent.items.first?.displayAction)
+        }
 
         let appOriginal = builder.buildContent(
             from: THLTVTopShelfSelection(
@@ -63,5 +68,75 @@ final class THLTVTopShelfContentBuilderTests: XCTestCase {
             )
         )
         XCTAssertNil(appOriginal)
+    }
+
+    func testCarouselEntryConfigAndVideoPreviewURL() {
+        let storageKey = "com.thl.tvtopshelf.builder.video.\(UUID().uuidString)"
+        let builder = THLTVTopShelfContentBuilder(
+            appGroupIdentifier: nil,
+            storageKey: storageKey,
+            appDisplayName: "MyTV",
+            urlScheme: "mytv",
+            theme: .darkDefault
+        )
+        let videoItem = THLTVTopShelfItem(
+            id: "uploaded.rvid.1",
+            title: "测试视频",
+            subtitle: "片花副标题",
+            mediaKind: .video,
+            imageURLString: "https://example.com/poster.jpg",
+            videoURLString: "https://example.com/preview.mp4",
+            isBuiltIn: false
+        )
+        let entry = THLTVTopShelfEntryConfig(
+            enabled: true,
+            customTitle: "自定义卡片标题",
+            customSubtitle: "自定义简介",
+            customBadge: "独家",
+            deepLinkPath: "movie/99",
+            playActionPath: "play/99"
+        )
+        let selection = THLTVTopShelfSelection(
+            style: .carousel,
+            imageShape: .hdtv,
+            sectionTitle: "视界",
+            selectedItemIDs: [videoItem.id],
+            selectedItems: [videoItem],
+            carouselMode: .details,
+            entryConfig: entry
+        )
+
+        let content = builder.buildContent(from: selection) as? TVTopShelfCarouselContent
+        XCTAssertNotNil(content)
+        XCTAssertEqual(content?.style, .details)
+        let first = content?.items.first
+        XCTAssertEqual(first?.title, "自定义卡片标题")
+        XCTAssertEqual(first?.summary, "自定义简介")
+        XCTAssertEqual(first?.contextTitle, "独家")
+        XCTAssertEqual(first?.previewVideoURL?.absoluteString, "https://example.com/preview.mp4")
+        XCTAssertEqual(first?.displayAction?.url.absoluteString, "mytv://movie/99")
+        XCTAssertEqual(first?.playAction?.url.absoluteString, "mytv://play/99")
+    }
+
+    func testExtensionMediaServerSupports200AndByteRange206() async throws {
+        let payload = Data("0123456789ABCDEF".utf8)
+        guard let url = THLTVTopShelfExtensionMediaServer.shared.registerMedia(
+            data: payload,
+            fileName: "unit_test_clip.mp4",
+            contentType: "video/mp4"
+        ) else {
+            XCTFail("Expected valid loopback media URL")
+            return
+        }
+
+        let (fullData, fullResp) = try await URLSession.shared.data(from: url)
+        XCTAssertEqual((fullResp as? HTTPURLResponse)?.statusCode, 200)
+        XCTAssertEqual(fullData, payload)
+
+        var rangeReq = URLRequest(url: url)
+        rangeReq.setValue("bytes=4-9", forHTTPHeaderField: "Range")
+        let (rangeData, rangeResp) = try await URLSession.shared.data(for: rangeReq)
+        XCTAssertEqual((rangeResp as? HTTPURLResponse)?.statusCode, 206)
+        XCTAssertEqual(String(data: rangeData, encoding: .utf8), "456789")
     }
 }

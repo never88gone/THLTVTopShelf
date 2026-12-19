@@ -126,14 +126,14 @@ public final class THLTVTopShelfHeaderBarView: UIView {
             statusPillLabel.leadingAnchor.constraint(equalTo: statusPillView.leadingAnchor, constant: 22),
             statusPillLabel.trailingAnchor.constraint(equalTo: statusPillView.trailingAnchor, constant: -22),
 
-            toastBannerView.topAnchor.constraint(equalTo: titleStack.bottomAnchor, constant: 10),
-            toastBannerView.leadingAnchor.constraint(
-                equalTo: leadingAnchor,
-                constant: THLTVTopShelfLayoutMetrics.pageHorizontalInset
-            ),
+            toastBannerView.topAnchor.constraint(equalTo: statusPillView.bottomAnchor, constant: 10),
             toastBannerView.trailingAnchor.constraint(
-                lessThanOrEqualTo: trailingAnchor,
+                equalTo: trailingAnchor,
                 constant: -THLTVTopShelfLayoutMetrics.pageHorizontalInset
+            ),
+            toastBannerView.leadingAnchor.constraint(
+                greaterThanOrEqualTo: leadingAnchor,
+                constant: THLTVTopShelfLayoutMetrics.pageHorizontalInset
             ),
 
             toastLabel.topAnchor.constraint(equalTo: toastBannerView.topAnchor, constant: 8),

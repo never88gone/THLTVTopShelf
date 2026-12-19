@@ -1,13 +1,16 @@
 import UIKit
 
-/// Dedicated tvOS grid picker for choosing the Top Shelf artwork.
-/// Selecting any card immediately saves and updates Apple TV Top Shelf automatically.
+/// Main tvOS Top Shelf configurator with top style tabs, multi-item carousel selection,
+/// local/remote image & video upload, and customizable card entry actions.
 public final class THLTVTopShelfViewController: UIViewController {
     private let viewModel: THLTVTopShelfPickerViewModel
     private let theme: THLTVTopShelfTheme
     private let headerBar: THLTVTopShelfHeaderBarView
+    private let topTabsBar: THLTVTopShelfTopTabsBarView
     private let collectionView: UICollectionView
+    private let uploadPanelView: THLTVTopShelfUploadPanelView
     private let flowLayout = UICollectionViewFlowLayout()
+    private var uploadServer: THLTVTopShelfUploadServer?
 
     public init(configuration: THLTVTopShelfConfiguration = THLTVTopShelfConfiguration()) {
         self.viewModel = THLTVTopShelfPickerViewModel(configuration: configuration)
@@ -17,6 +20,8 @@ public final class THLTVTopShelfViewController: UIViewController {
             subtitle: configuration.pageSubtitle,
             theme: configuration.theme
         )
+        self.topTabsBar = THLTVTopShelfTopTabsBarView(theme: configuration.theme)
+        self.uploadPanelView = THLTVTopShelfUploadPanelView(theme: configuration.theme)
 
         self.flowLayout.scrollDirection = .vertical
         self.flowLayout.itemSize = THLTVTopShelfLayoutMetrics.topShelfGridCardSize
@@ -33,11 +38,20 @@ public final class THLTVTopShelfViewController: UIViewController {
         fatalError("init(coder:) has not been implemented")
     }
 
+    deinit {
+        uploadServer?.stop()
+    }
+
     public override func viewDidLoad() {
         super.viewDidLoad()
         setupViews()
-        bindViewModel()
+        bindInteractions()
         refreshUI()
+    }
+
+    public override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        uploadServer?.stop()
     }
 
     private func setupViews() {
@@ -54,40 +68,261 @@ public final class THLTVTopShelfViewController: UIViewController {
         collectionView.dataSource = self
         collectionView.delegate = self
 
+        uploadPanelView.isHidden = true
+
         view.addSubview(headerBar)
+        view.addSubview(topTabsBar)
         view.addSubview(collectionView)
+        view.addSubview(uploadPanelView)
+        view.bringSubviewToFront(headerBar)
 
         NSLayoutConstraint.activate([
             headerBar.topAnchor.constraint(equalTo: view.topAnchor),
             headerBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             headerBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 
-            collectionView.topAnchor.constraint(equalTo: headerBar.bottomAnchor, constant: 6),
+            topTabsBar.topAnchor.constraint(equalTo: headerBar.bottomAnchor, constant: 4),
+            topTabsBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            topTabsBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+
+            collectionView.topAnchor.constraint(equalTo: topTabsBar.bottomAnchor, constant: 4),
             collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
+            uploadPanelView.topAnchor.constraint(equalTo: topTabsBar.bottomAnchor, constant: 4),
+            uploadPanelView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            uploadPanelView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            uploadPanelView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
     }
 
-    private func bindViewModel() {
+    private func bindInteractions() {
         viewModel.onStateChanged = { [weak self] in
             self?.refreshUI()
         }
         viewModel.onStatusMessage = { [weak self] message in
             self?.headerBar.showStatusMessage(message)
         }
+
+        topTabsBar.onTabSelected = { [weak self] tab in
+            guard let self else { return }
+            self.viewModel.switchTab(tab)
+            if tab == .upload {
+                self.startUploadServerIfNeeded()
+            }
+        }
+        topTabsBar.onCarouselModeSelected = { [weak self] mode in
+            self?.viewModel.updateCarouselMode(mode)
+        }
+        topTabsBar.onImageShapeSelected = { [weak self] shape in
+            self?.viewModel.updateImageShape(shape)
+        }
+        topTabsBar.onToggleEntryAction = { [weak self] in
+            self?.viewModel.toggleEntryEnabled()
+        }
+        topTabsBar.onOpenEntryConfig = { [weak self] in
+            self?.presentEntryConfigModal()
+        }
+        topTabsBar.onResetSelection = { [weak self] in
+            self?.viewModel.keepOnlyFirstSelected()
+        }
+        topTabsBar.onAddRemoteImageURL = { [weak self] in
+            self?.presentRemoteURLAlert(kind: .image)
+        }
+        topTabsBar.onAddRemoteVideoURL = { [weak self] in
+            self?.presentRemoteURLAlert(kind: .video)
+        }
+        topTabsBar.onImportSampleVideo = { [weak self] in
+            self?.importSampleVideoCarousel()
+        }
+        topTabsBar.onRestoreCustom = { [weak self] in
+            self?.viewModel.switchTab(.carousel)
+        }
+
+        uploadPanelView.onRestartServerTapped = { [weak self] in
+            self?.restartUploadServer()
+        }
+        uploadPanelView.onItemActivated = { [weak self] item in
+            self?.presentUploadedItemActions(item)
+        }
     }
 
     private func refreshUI() {
+        updateHeaderStatusText()
+        topTabsBar.updateState(
+            activeTab: viewModel.activeTab,
+            carouselMode: viewModel.carouselMode,
+            imageShape: viewModel.selectedImageShape,
+            entryEnabled: viewModel.entryConfig.enabled,
+            selectedCount: viewModel.selectedOrderItems.count
+        )
+
+        let showingUpload = (viewModel.activeTab == .upload)
+        uploadPanelView.isHidden = !showingUpload
+        collectionView.isHidden = showingUpload
+
+        if showingUpload {
+            startUploadServerIfNeeded()
+            uploadPanelView.updateContent(
+                serverURL: uploadServer?.serverURLString,
+                hasAppGroupContainer: viewModel.mediaStore.hasAppGroupContainer,
+                items: viewModel.uploadedItems,
+                selectedOrderMap: viewModel.selectionOrderMap(),
+                localImageResolver: { [weak self] item in
+                    self?.viewModel.localPreviewImageURL(for: item)
+                }
+            )
+        } else {
+            let targetSize: CGSize
+            if viewModel.activeTab == .sectioned {
+                targetSize = THLTVTopShelfLayoutMetrics.itemCardSize(for: viewModel.selectedImageShape)
+            } else {
+                targetSize = THLTVTopShelfLayoutMetrics.topShelfGridCardSize
+            }
+            if flowLayout.itemSize != targetSize {
+                flowLayout.itemSize = targetSize
+                flowLayout.invalidateLayout()
+            }
+            collectionView.reloadData()
+        }
+    }
+
+    private func updateHeaderStatusText() {
         if viewModel.isUsingAppOriginal {
             headerBar.updateActiveStatusText("App 原版 Top Shelf")
-        } else if let selectedID = viewModel.selectedItemID,
-                  let item = viewModel.availableItems.first(where: { $0.id == selectedID }) {
-            headerBar.updateActiveStatusText(item.title)
-        } else {
-            headerBar.updateActiveStatusText("默认推荐")
+            return
         }
-        collectionView.reloadData()
+        let count = viewModel.selectedOrderItems.count
+        let firstTitle = viewModel.selectedOrderItems.first?.title ?? "默认推荐"
+        if count > 1 {
+            headerBar.updateActiveStatusText("\(viewModel.selectedStyle.displayName) · \(firstTitle) 等 \(count) 项")
+        } else {
+            headerBar.updateActiveStatusText("\(viewModel.selectedStyle.displayName) · \(firstTitle)")
+        }
+    }
+
+    private func startUploadServerIfNeeded() {
+        if uploadServer == nil {
+            let appName = viewModel.configuration.appDisplayName ?? "THLTVTopShelf"
+            let server = THLTVTopShelfUploadServer(
+                appName: appName,
+                supportsLocalFiles: viewModel.mediaStore.hasAppGroupContainer
+            )
+            server.onImageUploaded = { [weak self] data, fileName, title in
+                self?.viewModel.handleUploadedImage(data: data, fileName: fileName, title: title)
+            }
+            server.onVideoUploaded = { [weak self] tempURL, fileName, title in
+                self?.viewModel.handleUploadedVideo(tempFileURL: tempURL, fileName: fileName, title: title)
+            }
+            server.onRemoteURLSubmitted = { [weak self] kind, mediaURL, posterURL, title in
+                self?.viewModel.addRemoteMedia(kind: kind, mediaURL: mediaURL, posterURL: posterURL, title: title)
+            }
+            uploadServer = server
+        }
+        if uploadServer?.port == 0 {
+            _ = uploadServer?.start()
+        }
+    }
+
+    private func restartUploadServer() {
+        uploadServer?.stop()
+        uploadServer = nil
+        startUploadServerIfNeeded()
+        refreshUI()
+        if let url = uploadServer?.serverURLString {
+            headerBar.showStatusMessage("上传服务已就绪：\(url)")
+        } else {
+            headerBar.showStatusMessage("未检测到可用局域网地址，可使用链接添加")
+        }
+    }
+
+    private func presentEntryConfigModal() {
+        let editor = THLTVTopShelfEntryConfigViewController(
+            entryConfig: viewModel.entryConfig,
+            sectionTitle: viewModel.sectionTitle,
+            carouselMode: viewModel.carouselMode,
+            theme: theme
+        )
+        editor.onSave = { [weak self] newEntry, newSectionTitle, newMode in
+            self?.viewModel.updateEntryConfig(
+                newEntry,
+                sectionTitle: newSectionTitle,
+                carouselMode: newMode
+            )
+        }
+        present(editor, animated: true)
+    }
+
+    private func presentRemoteURLAlert(kind: THLTVTopShelfMediaKind) {
+        let isVideo = (kind == .video)
+        let alert = UIAlertController(
+            title: isVideo ? "添加网络视频轮播" : "添加网络图片横幅",
+            message: isVideo ? "输入 MP4 / HLS 视频链接（可选封面图）" : "输入 HTTP / HTTPS 图片链接",
+            preferredStyle: .alert
+        )
+        alert.addTextField { field in
+            field.placeholder = "标题（可选，如：精选片花）"
+        }
+        alert.addTextField { field in
+            field.placeholder = isVideo ? "https://.../preview.mp4" : "https://.../banner.jpg"
+        }
+        if isVideo {
+            alert.addTextField { field in
+                field.placeholder = "视频封面图 URL（可选）"
+            }
+        }
+        alert.addAction(UIAlertAction(title: "添加并加入媒体库", style: .default) { [weak self] _ in
+            let title = alert.textFields?[0].text ?? ""
+            let url = alert.textFields?[1].text ?? ""
+            let poster = isVideo ? alert.textFields?[2].text : nil
+            if let added = self?.viewModel.addRemoteMedia(
+                kind: kind,
+                mediaURL: url,
+                posterURL: poster,
+                title: title
+            ) {
+                if isVideo {
+                    self?.viewModel.addToCarouselAndSave(added)
+                } else {
+                    self?.viewModel.selectSingleItemAndSave(added)
+                }
+            }
+        })
+        alert.addAction(UIAlertAction(title: "取消", style: .cancel))
+        present(alert, animated: true)
+    }
+
+    private func importSampleVideoCarousel() {
+        let sampleVideoURL = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+        let samplePosterURL = "https://raw.githubusercontent.com/never88gone/THLTVTopShelf/main/Sources/THLTVTopShelf/Resources/TopShelfImages/ts_full_thlglass.jpg"
+        if let added = viewModel.addRemoteMedia(
+            kind: .video,
+            mediaURL: sampleVideoURL,
+            posterURL: samplePosterURL,
+            title: "示例全屏视频轮播"
+        ) {
+            viewModel.addToCarouselAndSave(added)
+        }
+    }
+
+    private func presentUploadedItemActions(_ item: THLTVTopShelfItem) {
+        let alert = UIAlertController(
+            title: item.title,
+            message: item.mediaKind == .video ? "视频轮播媒体" : "自定义图片媒体",
+            preferredStyle: .actionSheet
+        )
+        alert.addAction(UIAlertAction(title: "设为当前 Top Shelf 封面", style: .default) { [weak self] _ in
+            self?.viewModel.selectSingleItemAndSave(item)
+        })
+        alert.addAction(UIAlertAction(title: "加入全屏多图/视频轮播", style: .default) { [weak self] _ in
+            self?.viewModel.addToCarouselAndSave(item)
+        })
+        alert.addAction(UIAlertAction(title: "删除该媒体", style: .destructive) { [weak self] _ in
+            self?.viewModel.deleteUploadedItem(id: item.id)
+        })
+        alert.addAction(UIAlertAction(title: "取消", style: .cancel))
+        present(alert, animated: true)
     }
 }
 
@@ -96,8 +331,10 @@ extension THLTVTopShelfViewController: UICollectionViewDataSource, UICollectionV
         _ collectionView: UICollectionView,
         numberOfItemsInSection section: Int
     ) -> Int {
-        // Index 0 is always "Use App Original Top Shelf", followed by all available artworks.
-        1 + viewModel.availableItems.count
+        if viewModel.activeTab == .appOriginal {
+            return 1
+        }
+        return viewModel.availableItems.count
     }
 
     public func collectionView(
@@ -111,7 +348,7 @@ extension THLTVTopShelfViewController: UICollectionViewDataSource, UICollectionV
             return UICollectionViewCell()
         }
 
-        if indexPath.item == 0 {
+        if viewModel.activeTab == .appOriginal {
             cell.configureAppOriginal(
                 appDisplayName: viewModel.configuration.appDisplayName,
                 previewImageName: viewModel.configuration.originalTopShelfPreviewImageName,
@@ -121,10 +358,13 @@ extension THLTVTopShelfViewController: UICollectionViewDataSource, UICollectionV
             return cell
         }
 
-        let item = viewModel.availableItems[indexPath.item - 1]
+        let item = viewModel.availableItems[indexPath.item]
+        let order = viewModel.selectionOrder(for: item.id)
         cell.configure(
             item: item,
-            isSelected: viewModel.isItemSelected(item.id),
+            isSelected: order != nil,
+            selectionOrder: order,
+            localImageURL: viewModel.localPreviewImageURL(for: item),
             theme: theme
         )
         return cell
@@ -134,11 +374,11 @@ extension THLTVTopShelfViewController: UICollectionViewDataSource, UICollectionV
         _ collectionView: UICollectionView,
         didSelectItemAt indexPath: IndexPath
     ) {
-        if indexPath.item == 0 {
+        if viewModel.activeTab == .appOriginal {
             viewModel.selectAppOriginalAndSave()
-        } else {
-            let item = viewModel.availableItems[indexPath.item - 1]
-            viewModel.selectItemAndSave(item)
+            return
         }
+        let item = viewModel.availableItems[indexPath.item]
+        viewModel.toggleItemInCarouselOrSelection(item)
     }
 }

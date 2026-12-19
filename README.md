@@ -8,8 +8,11 @@
 
 1. **选择 App 图标页面**（`THLTVAppIconPickerViewController` / `THLTVAppIconPickerView`）
    - 3 列大屏卡片网格，点击任意图标卡片后自动调用 `UIApplication.shared.setAlternateIconName` 切换桌面图标并保存状态，无需额外点击“保存”。
-2. **选择 Top Shelf 图标页面**（`THLTVTopShelfViewController` / `THLTVTopShelfPickerView`）
-   - 第 1 张固定为 **「使用 App 原版 Top Shelf」**，其后展示全部 **19 套糖葫芦系列 Top Shelf 原图** 与宿主自定义条目；点击任意卡片即刻自动保存并通知系统刷新主屏幕 Top Shelf。
+2. **配置 Top Shelf 展示页面**（`THLTVTopShelfViewController` / `THLTVTopShelfPickerView`）
+   - **顶部多标签切换样式**：顶部提供 `全屏轮播`、`横幅展示`、`卡片入口`（`16:9 宽屏` / `2:3 海报` / `1:1 方形`）、`上传图片/视频`、`App 原版` 五大标签。
+   - **多选组成轮播图**：在 `全屏轮播` 下支持连续点选多个现有或已上传的图片/视频，自动按序号 `1、2、3...` 组成多图/视频轮播。
+   - **扫码上传图片与视频**：支持局域网手机/电脑扫码上传本地图片与视频（或添加网络图片/MP4/HLS 视频直链），并通过 App Group 或 Keychain 跨进程同步至 Top Shelf 扩展播放。
+   - **配置卡片入口与样式**：支持切换 `纯净全屏`、`动作入口`、`详情简介` 模式，并可自定义分组标题、卡片标题、简介、角标、跳转链接与播放路径。
 
 ---
 
@@ -25,7 +28,9 @@
 ## 核心特性
 
 - **内置 19 套糖葫芦全系列 Top Shelf 原图**：收录流光玻璃、翡翠玻璃及糖葫芦影音、音乐、浏览器、投屏等 19 套高清横幅图，开箱即用。
-- **支持「使用 App 原版 Top Shelf」**：点击即可一键切回宿主 App `AppIcon.brandassets` 中的原生 Top Shelf，或回调重写的 `loadOriginalTopShelfContent`。
+- **顶部标签驱动的多样式与多图/视频轮播**：顶部标签支持一键切换全屏轮播（纯净/动作入口/详情简介）、横幅展示、卡片入口（16:9 / 2:3 / 1:1）、上传图片/视频、App 原版，支持多选组成轮播并支持远程/本地视频预览轮播。
+- **局域网扫码上传图片与视频**：内置 `NWListener` 上传服务与二维码生成器，手机扫码即可上传图片或 MP4/MOV 视频到 Apple TV，支持 App Group 共享或 Keychain 跨进程桥接。
+- **支持「使用 App 原版 Top Shelf」**：一键切回宿主 App `AppIcon.brandassets` 中的原生 Top Shelf，或回调重写的 `loadOriginalTopShelfContent`。
 - **免改描述文件的 Keychain 跨进程同步**：利用 Apple 描述文件自带 `<TeamID>.*` 通配符同步配置，老项目接入 **无需重新生成或修改 `.mobileprovision` 描述文件**。
 - **UIKit + SwiftUI 双接入 & 外部主题色传入**：全部颜色集中在唯一文件 `THLTVTopShelfTheme.swift` 内，宿主 App 可直接传入品牌色保持风格一致。
 - **tvOS 焦点防裁切布局**：所有网格四周统一留足焦点安全间距（`top: 40, left: 80, bottom: 48, right: 80`）且 `clipsToBounds = false`，卡片聚焦放大与投影绝不被裁断。
@@ -40,7 +45,7 @@
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "2.0.7")
+    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "2.1.0")
 ]
 ```
 
@@ -53,12 +58,12 @@ platform :tvos, '16.0'
 
 target 'YourTVApp' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.7'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.1.0'
 end
 
 target 'YourTVAppTopShelf' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.0.7'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.1.0'
 end
 
 # 可选：添加 post_install 钩子，每次 pod install 自动导入 18 套桌面图标并完成 Xcode 配置

@@ -1,7 +1,7 @@
 import UIKit
 
-/// Focusable Top Shelf grid card cell showing uncropped banner artwork, category pill,
-/// title/subtitle, and active checkmark when selected.
+/// Focusable Top Shelf grid card cell showing uncropped artwork, category/media pill,
+/// multi-selection order badge, title/subtitle, and active focus elevation.
 public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
     public static let reuseIdentifier = "THLTVTopShelfItemCardCell"
 
@@ -10,6 +10,10 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
     private let artworkImageView = UIImageView()
     private let categoryBadgeView = UIView()
     private let categoryLabel = UILabel()
+    private let mediaBadgeView = UIView()
+    private let mediaBadgeLabel = UILabel()
+    private let orderBadgeView = UIView()
+    private let orderBadgeLabel = UILabel()
     private let checkmarkView = UIImageView()
     private let titleLabel = UILabel()
     private let subtitleLabel = UILabel()
@@ -35,12 +39,16 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         activeImageTask = nil
         currentItemID = nil
         artworkImageView.image = nil
+        orderBadgeView.isHidden = true
+        mediaBadgeView.isHidden = true
     }
 
-    /// Configures a regular selectable Top Shelf item card.
+    /// Configures a regular selectable Top Shelf item card (supports multi-selection order badge and local/remote media).
     public func configure(
         item: THLTVTopShelfItem,
         isSelected: Bool,
+        selectionOrder: Int? = nil,
+        localImageURL: URL? = nil,
         theme: THLTVTopShelfTheme
     ) {
         self.theme = theme
@@ -57,12 +65,29 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         categoryLabel.text = tagText
         categoryBadgeView.isHidden = tagText.isEmpty
 
-        let checkCfg = UIImage.SymbolConfiguration(pointSize: 30, weight: .bold)
-        checkmarkView.image = UIImage(systemName: "checkmark.circle.fill", withConfiguration: checkCfg)
-        checkmarkView.isHidden = !isSelected
+        if item.mediaKind == .video {
+            mediaBadgeLabel.text = "视频轮播"
+            mediaBadgeView.isHidden = false
+        } else {
+            mediaBadgeView.isHidden = true
+        }
 
-        if let bundledName = item.bundledImageName,
-           let rawBundled = THLTVTopShelfResourceBundle.shared.image(named: bundledName) {
+        if let selectionOrder, selectionOrder > 0 {
+            orderBadgeLabel.text = "\(selectionOrder)"
+            orderBadgeView.isHidden = false
+            checkmarkView.isHidden = true
+        } else {
+            orderBadgeView.isHidden = true
+            let checkCfg = UIImage.SymbolConfiguration(pointSize: 30, weight: .bold)
+            checkmarkView.image = UIImage(systemName: "checkmark.circle.fill", withConfiguration: checkCfg)
+            checkmarkView.isHidden = !isSelected
+        }
+
+        if let localImageURL, let localImg = UIImage(contentsOfFile: localImageURL.path) {
+            artworkImageView.contentMode = .scaleAspectFill
+            artworkImageView.image = localImg
+        } else if let bundledName = item.bundledImageName,
+                  let rawBundled = THLTVTopShelfResourceBundle.shared.image(named: bundledName) {
             artworkImageView.contentMode = .scaleAspectFit
             artworkImageView.image = rawBundled
         } else {
@@ -88,7 +113,7 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         applyVisualState(focused: isFocused)
     }
 
-    /// Configures the special first card representing the host app's original built-in Top Shelf.
+    /// Configures the special card representing the host app's original built-in Top Shelf.
     public func configureAppOriginal(
         appDisplayName: String?,
         previewImageName: String?,
@@ -107,6 +132,8 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         subtitleLabel.text = "\(prefix)保留并展示应用自带的原生 Top Shelf"
         categoryLabel.text = "原版"
         categoryBadgeView.isHidden = false
+        mediaBadgeView.isHidden = true
+        orderBadgeView.isHidden = true
 
         let checkCfg = UIImage.SymbolConfiguration(pointSize: 30, weight: .bold)
         checkmarkView.image = UIImage(systemName: "checkmark.circle.fill", withConfiguration: checkCfg)
@@ -173,6 +200,23 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         categoryLabel.translatesAutoresizingMaskIntoConstraints = false
         categoryLabel.font = UIFont.systemFont(ofSize: 16, weight: .bold)
 
+        mediaBadgeView.translatesAutoresizingMaskIntoConstraints = false
+        mediaBadgeView.layer.cornerRadius = 10
+        mediaBadgeView.layer.cornerCurve = .continuous
+        mediaBadgeView.isHidden = true
+
+        mediaBadgeLabel.translatesAutoresizingMaskIntoConstraints = false
+        mediaBadgeLabel.font = UIFont.systemFont(ofSize: 16, weight: .bold)
+
+        orderBadgeView.translatesAutoresizingMaskIntoConstraints = false
+        orderBadgeView.layer.cornerRadius = 18
+        orderBadgeView.layer.cornerCurve = .continuous
+        orderBadgeView.isHidden = true
+
+        orderBadgeLabel.translatesAutoresizingMaskIntoConstraints = false
+        orderBadgeLabel.font = UIFont.systemFont(ofSize: 20, weight: .heavy)
+        orderBadgeLabel.textAlignment = .center
+
         checkmarkView.translatesAutoresizingMaskIntoConstraints = false
         checkmarkView.contentMode = .scaleAspectFit
         checkmarkView.layer.cornerRadius = 18
@@ -195,6 +239,10 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         artworkContainer.addSubview(artworkImageView)
         cardContainer.addSubview(categoryBadgeView)
         categoryBadgeView.addSubview(categoryLabel)
+        cardContainer.addSubview(mediaBadgeView)
+        mediaBadgeView.addSubview(mediaBadgeLabel)
+        cardContainer.addSubview(orderBadgeView)
+        orderBadgeView.addSubview(orderBadgeLabel)
         cardContainer.addSubview(checkmarkView)
         cardContainer.addSubview(titleLabel)
         cardContainer.addSubview(subtitleLabel)
@@ -223,6 +271,23 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
             categoryLabel.leadingAnchor.constraint(equalTo: categoryBadgeView.leadingAnchor, constant: 11),
             categoryLabel.trailingAnchor.constraint(equalTo: categoryBadgeView.trailingAnchor, constant: -11),
 
+            mediaBadgeView.topAnchor.constraint(equalTo: artworkContainer.topAnchor, constant: 10),
+            mediaBadgeView.leadingAnchor.constraint(equalTo: categoryBadgeView.trailingAnchor, constant: 8),
+
+            mediaBadgeLabel.topAnchor.constraint(equalTo: mediaBadgeView.topAnchor, constant: 5),
+            mediaBadgeLabel.bottomAnchor.constraint(equalTo: mediaBadgeView.bottomAnchor, constant: -5),
+            mediaBadgeLabel.leadingAnchor.constraint(equalTo: mediaBadgeView.leadingAnchor, constant: 11),
+            mediaBadgeLabel.trailingAnchor.constraint(equalTo: mediaBadgeView.trailingAnchor, constant: -11),
+
+            orderBadgeView.topAnchor.constraint(equalTo: cardContainer.topAnchor, constant: 20),
+            orderBadgeView.trailingAnchor.constraint(equalTo: cardContainer.trailingAnchor, constant: -20),
+            orderBadgeView.widthAnchor.constraint(greaterThanOrEqualToConstant: 36),
+            orderBadgeView.heightAnchor.constraint(equalToConstant: 36),
+
+            orderBadgeLabel.centerYAnchor.constraint(equalTo: orderBadgeView.centerYAnchor),
+            orderBadgeLabel.leadingAnchor.constraint(equalTo: orderBadgeView.leadingAnchor, constant: 10),
+            orderBadgeLabel.trailingAnchor.constraint(equalTo: orderBadgeView.trailingAnchor, constant: -10),
+
             checkmarkView.topAnchor.constraint(equalTo: cardContainer.topAnchor, constant: 20),
             checkmarkView.trailingAnchor.constraint(equalTo: cardContainer.trailingAnchor, constant: -20),
             checkmarkView.widthAnchor.constraint(equalToConstant: 36),
@@ -245,6 +310,10 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         artworkContainer.backgroundColor = theme.artworkBackdropColor
         categoryBadgeView.backgroundColor = theme.artworkBadgeBackgroundColor
         categoryLabel.textColor = theme.artworkPrimaryTextColor
+        mediaBadgeView.backgroundColor = theme.videoBadgeBackgroundColor
+        mediaBadgeLabel.textColor = theme.artworkPrimaryTextColor
+        orderBadgeView.backgroundColor = theme.orderBadgeBackgroundColor
+        orderBadgeLabel.textColor = theme.accentTextColor
         titleLabel.textColor = theme.primaryTextColor
         subtitleLabel.textColor = theme.secondaryTextColor
         checkmarkView.backgroundColor = theme.artworkPrimaryTextColor
