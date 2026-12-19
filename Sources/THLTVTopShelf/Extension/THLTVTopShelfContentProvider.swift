@@ -38,6 +38,15 @@ open class THLTVTopShelfContentProvider: TVTopShelfContentProvider {
     private static let logger = Logger(subsystem: "com.thl.tvtopshelf", category: "ContentProvider")
 
     open override func loadTopShelfContent(completionHandler: @escaping (TVTopShelfContent?) -> Void) {
+        if let accessGroup = keychainAccessGroup, !accessGroup.isEmpty {
+            let key = "\(storageKey).ext_hits"
+            THLTVTopShelfExtensionMediaServer.shared.onRequestHit = { summary in
+                let kc = THLTVTopShelfKeychainStore(accessGroup: accessGroup)
+                let old = kc.loadData(forKey: key).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+                let combined = (old.isEmpty ? summary : "\(old)\n\(summary)").suffix(1500)
+                kc.saveData(Data(String(combined).utf8), forKey: key)
+            }
+        }
         let builder = THLTVTopShelfContentBuilder(
             appGroupIdentifier: appGroupIdentifier,
             keychainAccessGroup: keychainAccessGroup,

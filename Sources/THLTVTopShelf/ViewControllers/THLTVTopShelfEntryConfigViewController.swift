@@ -86,6 +86,11 @@ public final class THLTVTopShelfEntryConfigViewController: UIViewController {
         toggleEntryButton.onSelect = { [weak self] in
             guard let self else { return }
             self.entryConfig.enabled.toggle()
+            if self.entryConfig.enabled && self.carouselMode == .pure {
+                self.carouselMode = .actions
+            } else if !self.entryConfig.enabled && self.carouselMode != .pure {
+                self.carouselMode = .pure
+            }
             self.syncChips()
         }
 
@@ -98,9 +103,7 @@ public final class THLTVTopShelfEntryConfigViewController: UIViewController {
             let btn = THLTVTopShelfOptionChipButton(title: mode.displayName, theme: theme)
             btn.onSelect = { [weak self] in
                 self?.carouselMode = mode
-                if mode != .pure {
-                    self?.entryConfig.enabled = true
-                }
+                self?.entryConfig.enabled = (mode != .pure)
                 self?.syncChips()
             }
             modeButtons[mode] = btn

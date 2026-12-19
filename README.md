@@ -45,7 +45,7 @@
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "2.1.3")
+    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "2.1.4")
 ]
 ```
 
@@ -58,12 +58,12 @@ platform :tvos, '16.0'
 
 target 'YourTVApp' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.1.3'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.1.4'
 end
 
 target 'YourTVAppTopShelf' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.1.3'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.1.4'
 end
 
 # 可选：添加 post_install 钩子，每次 pod install 自动导入 18 套桌面图标并完成 Xcode 配置

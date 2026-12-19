@@ -236,6 +236,12 @@ public final class THLTVTopShelfViewController: UIViewController {
                     } else {
                         lines.append("--- EXT_DIAG: none ---")
                     }
+                    if let h = kc.loadData(forKey: "\(self.viewModel.configuration.storageKey).ext_hits"),
+                       let hStr = String(data: h, encoding: .utf8) {
+                        lines.append("--- EXT_HITS ---\n\(hStr)")
+                    } else {
+                        lines.append("--- EXT_HITS: none ---")
+                    }
                 }
                 return lines.joined(separator: "\n")
             }

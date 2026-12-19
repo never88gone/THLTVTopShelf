@@ -15,6 +15,7 @@ public final class THLTVTopShelfExtensionMediaServer {
     public private(set) var lastStateDescription: String = "not_started"
     public private(set) var servedRequestCount: Int = 0
     public private(set) var lastServedSummary: String = "none"
+    public var onRequestHit: ((String) -> Void)?
 
     private init() {}
 
@@ -119,8 +120,11 @@ public final class THLTVTopShelfExtensionMediaServer {
         lock.lock()
         let entry = assets[fileName]
         servedRequestCount += 1
-        lastServedSummary = "\(method) \(cleanPath) found=\(entry != nil) range=\(extractRangeHeader(from: lines) ?? "none")"
+        let summary = "\(Date()): \(method) \(cleanPath) found=\(entry != nil) range=\(extractRangeHeader(from: lines) ?? "none")"
+        lastServedSummary = summary
+        let hitCallback = onRequestHit
         lock.unlock()
+        hitCallback?(summary)
 
         guard let entry else {
             sendSimple(status: "404 Not Found", connection: connection)

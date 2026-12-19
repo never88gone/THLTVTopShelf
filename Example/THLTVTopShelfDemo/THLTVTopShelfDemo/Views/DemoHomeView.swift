@@ -76,6 +76,18 @@ struct DemoHomeView: View {
         }
         .background(selectedThemePreset.swiftUIBackground.ignoresSafeArea())
         .onAppear {
+            if ProcessInfo.processInfo.arguments.contains("--carousel-mode=pure") {
+                let storage = THLTVTopShelfStorage(
+                    appGroupIdentifier: appGroupIdentifier,
+                    keychainAccessGroup: keychainAccessGroup
+                )
+                if var existing = storage.loadSelection() {
+                    existing.style = .carousel
+                    existing.carouselMode = .pure
+                    existing.entryConfig.enabled = false
+                    storage.saveSelection(existing, theme: selectedThemePreset.theme, notifySystem: true)
+                }
+            }
             activeSelection = THLTVTopShelfManager.currentSelection(
                 appGroupIdentifier: appGroupIdentifier,
                 keychainAccessGroup: keychainAccessGroup

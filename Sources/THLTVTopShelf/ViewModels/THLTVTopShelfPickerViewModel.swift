@@ -97,9 +97,7 @@ public final class THLTVTopShelfPickerViewModel {
     @discardableResult
     public func updateCarouselMode(_ mode: THLTVTopShelfCarouselMode) -> THLTVTopShelfSelection {
         carouselMode = mode
-        if mode != .pure && !entryConfig.enabled {
-            entryConfig.enabled = true
-        }
+        entryConfig.enabled = (mode != .pure)
         selectedStyle = .carousel
         activeTab = .carousel
         isUsingAppOriginal = false

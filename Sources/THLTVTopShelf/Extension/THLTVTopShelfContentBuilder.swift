@@ -158,7 +158,7 @@ public final class THLTVTopShelfContentBuilder {
         carouselMode: THLTVTopShelfCarouselMode,
         entryConfig: THLTVTopShelfEntryConfig
     ) -> TVTopShelfCarouselContent {
-        let shouldShowEntries = carouselMode != .pure || entryConfig.enabled
+        let shouldShowEntries = (carouselMode != .pure)
         let carouselItems: [TVTopShelfCarouselItem] = items.map { item in
             let shelfItem = TVTopShelfCarouselItem(identifier: item.id)
 
