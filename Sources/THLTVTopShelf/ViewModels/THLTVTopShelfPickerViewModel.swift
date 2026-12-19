@@ -182,7 +182,7 @@ public final class THLTVTopShelfPickerViewModel {
         isUsingAppOriginal = false
         if let preferStyle, preferStyle != .appOriginal {
             selectedStyle = preferStyle
-        } else if selectedStyle == .appOriginal {
+        } else if item.mediaKind == .video || selectedStyle == .appOriginal {
             selectedStyle = .carousel
         }
         activeTab = THLTVTopShelfTab.fromStyle(selectedStyle)

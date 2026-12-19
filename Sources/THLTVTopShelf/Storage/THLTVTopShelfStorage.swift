@@ -141,12 +141,8 @@ public final class THLTVTopShelfStorage {
             if preferExtensionLoopback,
                let data = mediaStore.loadMediaData(forFileName: cachedName) {
                 let mime = cachedName.lowercased().hasSuffix(".png") ? "image/png" : "image/jpeg"
-                if let loopback = THLTVTopShelfExtensionMediaServer.shared.registerMedia(
-                    data: data,
-                    fileName: cachedName,
-                    contentType: mime
-                ) {
-                    return loopback
+                if let dataURL = URL(string: "data:\(mime);base64,\(data.base64EncodedString())") {
+                    return dataURL
                 }
             }
             if !preferExtensionLoopback, let localURL = mediaStore.fileURL(for: cachedName) {
@@ -188,7 +184,15 @@ public final class THLTVTopShelfStorage {
             style: style,
             imageShape: imageShape,
             theme: theme
-        ), let savedName = imageCacheStore.savePNGData(pngData, fileName: fileName) else {
+        ) else {
+            return nil
+        }
+
+        if preferExtensionLoopback && !mediaStore.hasAppGroupContainer {
+            return URL(string: "data:image/png;base64,\(pngData.base64EncodedString())")
+        }
+
+        guard let savedName = imageCacheStore.savePNGData(pngData, fileName: fileName) else {
             return nil
         }
 

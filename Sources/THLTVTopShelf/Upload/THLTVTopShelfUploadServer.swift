@@ -7,6 +7,7 @@ public final class THLTVTopShelfUploadServer {
     public var onImageUploaded: ((_ data: Data, _ fileName: String?, _ title: String) -> THLTVTopShelfItem?)?
     public var onVideoUploaded: ((_ tempFileURL: URL, _ fileName: String?, _ title: String) -> THLTVTopShelfItem?)?
     public var onRemoteURLSubmitted: ((_ kind: THLTVTopShelfMediaKind, _ mediaURL: String, _ posterURL: String?, _ title: String) -> THLTVTopShelfItem?)?
+    public var onDebugRequested: (() -> String)?
 
     public private(set) var port: UInt16 = 0
     public var serverURLString: String? {
@@ -214,6 +215,12 @@ public final class THLTVTopShelfUploadServer {
         let method = requestParts.first ?? "GET"
         let path = requestParts.dropFirst().first ?? "/"
 
+        if method == "GET" && path == "/debug" {
+            let info = onDebugRequested?() ?? "no debug handler"
+            sendResponse(status: "200 OK", contentType: "text/plain; charset=utf-8", body: Data(info.utf8), connection: connection)
+            return
+        }
+
         if method == "GET" && path == "/" {
             let html = THLTVTopShelfUploadHTMLPage.render(appName: appName, supportsLocalFiles: supportsLocalFiles)
             sendResponse(status: "200 OK", contentType: "text/html; charset=utf-8", body: Data(html.utf8), connection: connection)
@@ -261,12 +268,27 @@ public final class THLTVTopShelfUploadServer {
                 return
             }
 
-            DispatchQueue.main.async { [weak self] in
-                defer { try? FileManager.default.removeItem(at: videoTempURL) }
-                let saved = self?.onVideoUploaded?(videoTempURL, parsed.fileName, title)
-                let ok = saved != nil
-                let msg = ok ? "视频上传成功，已生成封面并加入轮播媒体库！" : "视频保存失败"
-                self?.sendJSON(status: ok ? "200 OK" : "422 Unprocessable Entity", ok: ok, message: msg, connection: connection)
+            let saveBlock: (_ finalURL: URL, _ extraCleanup: URL?) -> Void = { [weak self] finalURL, extraCleanup in
+                DispatchQueue.main.async {
+                    defer {
+                        try? FileManager.default.removeItem(at: videoTempURL)
+                        if let extraCleanup {
+                            try? FileManager.default.removeItem(at: extraCleanup)
+                        }
+                    }
+                    let saved = self?.onVideoUploaded?(finalURL, parsed.fileName, title)
+                    let ok = saved != nil
+                    let msg = ok ? "视频上传成功，已生成封面并加入轮播媒体库！" : "视频保存失败（请尝试 8MB 内 MP4 视频或改用视频链接）"
+                    self?.sendJSON(status: ok ? "200 OK" : "422 Unprocessable Entity", ok: ok, message: msg, connection: connection)
+                }
+            }
+
+            if supportsLocalFiles {
+                saveBlock(videoTempURL, nil)
+            } else {
+                THLTVTopShelfVideoTranscoder.prepareCompactVideoIfNeeded(sourceURL: videoTempURL) { finalURL, cleanupURL in
+                    saveBlock(finalURL, cleanupURL)
+                }
             }
             return
         }

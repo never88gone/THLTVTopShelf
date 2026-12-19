@@ -95,11 +95,20 @@ public final class THLTVTopShelfMediaStore {
         return decoded
     }
 
-    /// Resolves a stored uploaded file name into a readable local file URL if present.
+    /// Resolves a stored uploaded file name into a readable local file URL, restoring from Keychain if needed.
     public func fileURL(for fileName: String) -> URL? {
         guard !fileName.isEmpty, let directory = mediaDirectoryURL() else { return nil }
         let candidate = directory.appendingPathComponent(fileName)
-        return fileManager.fileExists(atPath: candidate.path) ? candidate : nil
+        if fileManager.fileExists(atPath: candidate.path) {
+            return candidate
+        }
+        if let kcData = keychainStore?.loadData(forKey: mediaBlobKey(for: fileName)) {
+            try? kcData.write(to: candidate, options: .atomic)
+            if fileManager.fileExists(atPath: candidate.path) {
+                return candidate
+            }
+        }
+        return nil
     }
 
     /// Loads raw uploaded media bytes from local directory or Keychain binary store.
@@ -373,12 +382,12 @@ public final class THLTVTopShelfMediaStore {
 
         let scale = min(1.0, min(maxWidth / size.width, maxHeight / size.height))
         let targetSize = CGSize(width: round(size.width * scale), height: round(size.height * scale))
-        let format = UIGraphicsImageRendererFormat.default()
+        let format = UIGraphicsImageRendererFormat()
         format.scale = 1.0
         let rendered = UIGraphicsImageRenderer(size: targetSize, format: format).image { _ in
             image.draw(in: CGRect(origin: .zero, size: targetSize))
         }
-        return rendered.jpegData(compressionQuality: 0.85)
+        return rendered.jpegData(compressionQuality: 0.80)
     }
 
     private func extractOrFallbackPosterData(
@@ -390,11 +399,38 @@ public final class THLTVTopShelfMediaStore {
         let generator = AVAssetImageGenerator(asset: asset)
         generator.appliesPreferredTrackTransform = true
         generator.maximumSize = CGSize(width: 1920, height: 1080)
+        generator.requestedTimeToleranceBefore = .zero
+        generator.requestedTimeToleranceAfter = .zero
 
-        let captureTime = CMTime(seconds: 0.2, preferredTimescale: 600)
-        if let cgImage = try? generator.copyCGImage(at: captureTime, actualTime: nil),
-           let jpegData = UIImage(cgImage: cgImage).jpegData(compressionQuality: 0.85) {
-            return jpegData
+        let durationSeconds = CMTimeGetSeconds(asset.duration)
+        let candidateSeconds: [Double]
+        if durationSeconds.isFinite && durationSeconds > 0.5 {
+            candidateSeconds = [
+                min(durationSeconds * 0.35, 2.0),
+                min(durationSeconds * 0.65, 5.0),
+                min(durationSeconds * 0.15, 0.8)
+            ]
+        } else {
+            candidateSeconds = [0.2, 0.0]
+        }
+
+        for sec in candidateSeconds {
+            let captureTime = CMTime(seconds: sec, preferredTimescale: 600)
+            if let cgImage = try? generator.copyCGImage(at: captureTime, actualTime: nil),
+               !isNearlyBlackCGImage(cgImage),
+               let compressed = compressBannerImage(UIImage(cgImage: cgImage)) {
+                return compressed
+            }
+        }
+
+        // Fall back to exact tolerance-relaxed capture only if non-black frame exists
+        generator.requestedTimeToleranceBefore = CMTime(seconds: 2.0, preferredTimescale: 600)
+        generator.requestedTimeToleranceAfter = CMTime(seconds: 2.0, preferredTimescale: 600)
+        let midSec = (durationSeconds.isFinite && durationSeconds > 0.5) ? min(durationSeconds * 0.5, 3.0) : 0.2
+        if let cgImage = try? generator.copyCGImage(at: CMTime(seconds: midSec, preferredTimescale: 600), actualTime: nil),
+           !isNearlyBlackCGImage(cgImage),
+           let compressed = compressBannerImage(UIImage(cgImage: cgImage)) {
+            return compressed
         }
 
         let fallback = THLTVTopShelfItem(
@@ -404,11 +440,40 @@ public final class THLTVTopShelfMediaStore {
             artworkStyle: .cyberNeon,
             symbolName: "play.rectangle.fill"
         )
-        return THLTVTopShelfArtworkRenderer.shared.renderPNGData(
+        if let pngData = THLTVTopShelfArtworkRenderer.shared.renderPNGData(
             for: fallback,
             style: .carousel,
             imageShape: .hdtv,
             theme: theme
-        )
+        ), let uiImage = UIImage(data: pngData) {
+            return compressBannerImage(uiImage) ?? pngData
+        }
+        return nil
+    }
+
+    private func isNearlyBlackCGImage(_ cgImage: CGImage) -> Bool {
+        guard cgImage.width > 0, cgImage.height > 0 else { return true }
+        let sampleSize = 16
+        var pixels = [UInt8](repeating: 0, count: sampleSize * sampleSize * 4)
+        guard let ctx = CGContext(
+            data: &pixels,
+            width: sampleSize,
+            height: sampleSize,
+            bitsPerComponent: 8,
+            bytesPerRow: sampleSize * 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else {
+            return false
+        }
+        ctx.draw(cgImage, in: CGRect(x: 0, y: 0, width: sampleSize, height: sampleSize))
+        var maxLuminance: Int = 0
+        for idx in stride(from: 0, to: pixels.count, by: 4) {
+            let luma = (Int(pixels[idx]) + Int(pixels[idx + 1]) + Int(pixels[idx + 2])) / 3
+            if luma > maxLuminance {
+                maxLuminance = luma
+            }
+        }
+        return maxLuminance < 16
     }
 }

@@ -218,6 +218,27 @@ public final class THLTVTopShelfViewController: UIViewController {
             server.onRemoteURLSubmitted = { [weak self] kind, mediaURL, posterURL, title in
                 self?.viewModel.addRemoteMedia(kind: kind, mediaURL: mediaURL, posterURL: posterURL, title: title)
             }
+            server.onDebugRequested = { [weak self] in
+                guard let self else { return "deallocated" }
+                var lines: [String] = []
+                lines.append("style=\(self.viewModel.selectedStyle.rawValue) hasAppGroup=\(self.viewModel.mediaStore.hasAppGroupContainer)")
+                lines.append("selected(\(self.viewModel.selectedOrderItems.count)): \(self.viewModel.selectedOrderItems.map { "\($0.id):\($0.mediaKind.rawValue):img=\($0.cachedImageFileName ?? $0.imageURLString ?? "nil"):vid=\($0.cachedVideoFileName ?? $0.videoURLString ?? "nil")" }.joined(separator: "; "))")
+                for up in self.viewModel.uploadedItems {
+                    let imgLen = up.cachedImageFileName.flatMap { self.viewModel.mediaStore.loadMediaData(forFileName: $0)?.count } ?? -1
+                    let vidLen = up.cachedVideoFileName.flatMap { self.viewModel.mediaStore.loadMediaData(forFileName: $0)?.count } ?? -1
+                    lines.append("uploaded: id=\(up.id) title=\(up.title) kind=\(up.mediaKind.rawValue) imgFile=\(up.cachedImageFileName ?? "nil")(\(imgLen)B) vidFile=\(up.cachedVideoFileName ?? "nil")(\(vidLen)B) imgURL=\(up.imageURLString ?? "nil") vidURL=\(up.videoURLString ?? "nil")")
+                }
+                if let group = self.viewModel.configuration.keychainAccessGroup, !group.isEmpty {
+                    let kc = THLTVTopShelfKeychainStore(accessGroup: group)
+                    if let d = kc.loadData(forKey: "\(self.viewModel.configuration.storageKey).ext_diag"),
+                       let str = String(data: d, encoding: .utf8) {
+                        lines.append("--- EXT_DIAG ---\n\(str)")
+                    } else {
+                        lines.append("--- EXT_DIAG: none ---")
+                    }
+                }
+                return lines.joined(separator: "\n")
+            }
             uploadServer = server
         }
         if uploadServer?.port == 0 {

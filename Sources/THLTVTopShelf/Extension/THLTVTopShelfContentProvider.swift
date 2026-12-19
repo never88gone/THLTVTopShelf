@@ -53,13 +53,31 @@ open class THLTVTopShelfContentProvider: TVTopShelfContentProvider {
             return
         }
         let content = builder.buildCurrentContent()
-        if let inset = content as? TVTopShelfInsetContent {
+        var diagLines: [String] = [
+            "time=\(Date())",
+            "shouldOriginal=\(shouldOriginal)",
+            "mediaServerState=\(THLTVTopShelfExtensionMediaServer.shared.lastStateDescription)",
+            "servedCount=\(THLTVTopShelfExtensionMediaServer.shared.servedRequestCount)"
+        ]
+        if let carousel = content as? TVTopShelfCarouselContent {
+            let itemsInfo = carousel.items.map { item in
+                "id=\(item.identifier) img1x=\(item.imageURL(for: .screenScale1x)?.absoluteString ?? "nil") img2x=\(item.imageURL(for: .screenScale2x)?.absoluteString ?? "nil") video=\(item.previewVideoURL?.absoluteString ?? "nil")"
+            }
+            diagLines.append("carousel(style=\(carousel.style.rawValue), count=\(carousel.items.count)) -> \(itemsInfo.joined(separator: " | "))")
+        } else if let inset = content as? TVTopShelfInsetContent {
             let urls = inset.items.map { $0.imageURL(for: .screenScale2x)?.absoluteString ?? "nil" }
+            diagLines.append("inset(count=\(inset.items.count)) urls=\(urls.joined(separator: ","))")
             Self.logger.notice("Built inset content items=\(inset.items.count, privacy: .public) urls=\(urls.joined(separator: ","), privacy: .public)")
         } else if let sectioned = content as? TVTopShelfSectionedContent {
+            diagLines.append("sectioned(sections=\(sectioned.sections.count))")
             Self.logger.notice("Built sectioned content sections=\(sectioned.sections.count, privacy: .public)")
         } else if content == nil {
+            diagLines.append("content=nil")
             Self.logger.notice("Built nil content (fallback to static Top Shelf)")
+        }
+        if let accessGroup = keychainAccessGroup, !accessGroup.isEmpty {
+            let kc = THLTVTopShelfKeychainStore(accessGroup: accessGroup)
+            kc.saveData(Data(diagLines.joined(separator: "\n").utf8), forKey: "\(storageKey).ext_diag")
         }
         completionHandler(content)
     }

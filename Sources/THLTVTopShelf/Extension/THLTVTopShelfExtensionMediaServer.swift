@@ -12,6 +12,8 @@ public final class THLTVTopShelfExtensionMediaServer {
     private var port: UInt16 = 0
     private var assets: [String: (data: Data, contentType: String)] = [:]
     private let lock = NSLock()
+    public private(set) var lastStateDescription: String = "not_started"
+    public private(set) var servedRequestCount: Int = 0
 
     private init() {}
 
@@ -46,12 +48,23 @@ public final class THLTVTopShelfExtensionMediaServer {
 
         let semaphore = DispatchSemaphore(value: 0)
         var boundPort: UInt16 = 0
-        nwListener.stateUpdateHandler = { state in
+        nwListener.stateUpdateHandler = { [weak self] state in
             switch state {
             case .ready:
                 boundPort = nwListener.port?.rawValue ?? 0
+                self?.lock.lock()
+                self?.lastStateDescription = "ready(port=\(boundPort))"
+                self?.lock.unlock()
                 semaphore.signal()
-            case .failed, .cancelled:
+            case .failed(let err):
+                self?.lock.lock()
+                self?.lastStateDescription = "failed(\(err))"
+                self?.lock.unlock()
+                semaphore.signal()
+            case .cancelled:
+                self?.lock.lock()
+                self?.lastStateDescription = "cancelled"
+                self?.lock.unlock()
                 semaphore.signal()
             default:
                 break
@@ -104,6 +117,7 @@ public final class THLTVTopShelfExtensionMediaServer {
 
         lock.lock()
         let entry = assets[fileName]
+        servedRequestCount += 1
         lock.unlock()
 
         guard let entry else {
