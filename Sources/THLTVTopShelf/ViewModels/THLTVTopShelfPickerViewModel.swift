@@ -156,6 +156,11 @@ public final class THLTVTopShelfPickerViewModel {
                 selectedOrderItems.remove(at: existingIndex)
                 return saveCurrentSelection(message: "已从当前序列移除「\(item.title)」（剩余 \(selectedOrderItems.count) 项）")
             } else {
+                if item.mediaKind == .video && selectedStyle != .carousel {
+                    selectedStyle = .carousel
+                    activeTab = .carousel
+                    return saveCurrentSelection(message: "已切换为「全屏轮播」以支持视频播放")
+                }
                 return saveCurrentSelection(message: "已保持「\(item.title)」；点击其他卡片可累加组成轮播")
             }
         }
@@ -167,9 +172,20 @@ public final class THLTVTopShelfPickerViewModel {
         }
 
         selectedOrderItems.append(item)
-        let msg = selectedOrderItems.count > 1
-            ? "已加入轮播第 \(selectedOrderItems.count) 位：「\(item.title)」"
-            : "已保存「\(item.title)」为当前 Top Shelf"
+        var switchedForVideo = false
+        if item.mediaKind == .video && selectedStyle != .carousel {
+            selectedStyle = .carousel
+            activeTab = .carousel
+            switchedForVideo = true
+        }
+        let msg: String
+        if switchedForVideo {
+            msg = "已自动切换至全屏轮播并加入视频「\(item.title)」"
+        } else if selectedOrderItems.count > 1 {
+            msg = "已加入轮播第 \(selectedOrderItems.count) 位：「\(item.title)」"
+        } else {
+            msg = "已保存「\(item.title)」为当前 Top Shelf"
+        }
         return saveCurrentSelection(message: msg)
     }
 

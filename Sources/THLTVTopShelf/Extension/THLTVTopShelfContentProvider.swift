@@ -53,15 +53,19 @@ open class THLTVTopShelfContentProvider: TVTopShelfContentProvider {
             return
         }
         let content = builder.buildCurrentContent()
+        var hasLoopbackVideo = false
         var diagLines: [String] = [
             "time=\(Date())",
             "shouldOriginal=\(shouldOriginal)",
             "mediaServerState=\(THLTVTopShelfExtensionMediaServer.shared.lastStateDescription)",
-            "servedCount=\(THLTVTopShelfExtensionMediaServer.shared.servedRequestCount)"
+            "servedCount=\(THLTVTopShelfExtensionMediaServer.shared.servedRequestCount)",
+            "lastServed=\(THLTVTopShelfExtensionMediaServer.shared.lastServedSummary)"
         ]
         if let carousel = content as? TVTopShelfCarouselContent {
             let itemsInfo = carousel.items.map { item in
-                "id=\(item.identifier) img1x=\(item.imageURL(for: .screenScale1x)?.absoluteString ?? "nil") img2x=\(item.imageURL(for: .screenScale2x)?.absoluteString ?? "nil") video=\(item.previewVideoURL?.absoluteString ?? "nil")"
+                let v = item.previewVideoURL?.absoluteString ?? "nil"
+                if v.contains("127.0.0.1") { hasLoopbackVideo = true }
+                return "id=\(item.identifier) imgPrefix=\(String((item.imageURL(for: .screenScale1x)?.absoluteString ?? "nil").prefix(48))) video=\(v)"
             }
             diagLines.append("carousel(style=\(carousel.style.rawValue), count=\(carousel.items.count)) -> \(itemsInfo.joined(separator: " | "))")
         } else if let inset = content as? TVTopShelfInsetContent {
@@ -80,6 +84,18 @@ open class THLTVTopShelfContentProvider: TVTopShelfContentProvider {
             kc.saveData(Data(diagLines.joined(separator: "\n").utf8), forKey: "\(storageKey).ext_diag")
         }
         completionHandler(content)
+        if hasLoopbackVideo {
+            keepExtensionAliveBrieflyForVideoFetch()
+        }
+    }
+
+    private func keepExtensionAliveBrieflyForVideoFetch() {
+        DispatchQueue.global(qos: .utility).async {
+            ProcessInfo.processInfo.performExpiringActivity(withReason: "THLTVTopShelf loopback video playback") { expired in
+                guard !expired else { return }
+                Thread.sleep(forTimeInterval: 10.0)
+            }
+        }
     }
 
     /// Called when the user chooses "App 原版" in the picker.

@@ -14,6 +14,7 @@ public final class THLTVTopShelfExtensionMediaServer {
     private let lock = NSLock()
     public private(set) var lastStateDescription: String = "not_started"
     public private(set) var servedRequestCount: Int = 0
+    public private(set) var lastServedSummary: String = "none"
 
     private init() {}
 
@@ -118,6 +119,7 @@ public final class THLTVTopShelfExtensionMediaServer {
         lock.lock()
         let entry = assets[fileName]
         servedRequestCount += 1
+        lastServedSummary = "\(method) \(cleanPath) found=\(entry != nil) range=\(extractRangeHeader(from: lines) ?? "none")"
         lock.unlock()
 
         guard let entry else {

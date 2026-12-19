@@ -328,13 +328,15 @@ public final class THLTVTopShelfViewController: UIViewController {
     }
 
     private func presentUploadedItemActions(_ item: THLTVTopShelfItem) {
+        let isVideo = (item.mediaKind == .video)
         let alert = UIAlertController(
             title: item.title,
-            message: item.mediaKind == .video ? "视频轮播媒体" : "自定义图片媒体",
+            message: isVideo ? "视频轮播媒体（自动使用全屏轮播样式播放）" : "自定义图片媒体",
             preferredStyle: .actionSheet
         )
-        alert.addAction(UIAlertAction(title: "设为当前 Top Shelf 封面", style: .default) { [weak self] _ in
-            self?.viewModel.selectSingleItemAndSave(item)
+        let singleTitle = isVideo ? "设为全屏视频轮播（仅此项）" : "设为当前 Top Shelf 封面"
+        alert.addAction(UIAlertAction(title: singleTitle, style: .default) { [weak self] _ in
+            self?.viewModel.selectSingleItemAndSave(item, preferStyle: isVideo ? .carousel : nil)
         })
         alert.addAction(UIAlertAction(title: "加入全屏多图/视频轮播", style: .default) { [weak self] _ in
             self?.viewModel.addToCarouselAndSave(item)
