@@ -150,12 +150,10 @@ public final class THLTVTopShelfMediaStore {
 
         let resolvedTitle = resolvedDisplayTitle(title, fallbackFileName: originalFileName, defaultTitle: "本地上传图片")
         let subtitle: String
-        if hasAppGroupContainer {
-            subtitle = "局域网上传图片 · App Group 共享"
-        } else if hasKeychainSharing {
-            subtitle = "局域网上传图片 · Keychain 同步扩展"
+        if hasAppGroupContainer || hasKeychainSharing {
+            subtitle = "已上传图片 · 可在桌面直接显示"
         } else {
-            subtitle = "本地上传图片"
+            subtitle = "已上传图片"
         }
 
         let item = THLTVTopShelfItem(
@@ -229,8 +227,8 @@ public final class THLTVTopShelfMediaStore {
 
         let resolvedTitle = resolvedDisplayTitle(title, fallbackFileName: originalFileName, defaultTitle: "本地上传视频")
         let subtitle = hasAppGroupContainer
-            ? "局域网上传视频 · App Group 轮播"
-            : "局域网上传视频 · 支持全屏轮播播放"
+            ? "已上传视频 · 支持在电视桌面全屏播放"
+            : "已上传视频 · 桌面将显示封面画面"
 
         let item = THLTVTopShelfItem(
             id: itemID,

@@ -1,10 +1,10 @@
 import Foundation
 
-/// Curated catalog of 19 real Tanghulu tvOS App Icon options paired with bundled 5:3 previews.
+/// Curated catalog of 25 real Tanghulu & multi-theme tvOS App Icon options paired with bundled 5:3 previews.
 public final class THLTVAppIconBuiltInCatalog {
     public init() {}
 
-    /// Returns all 19 Tanghulu App Icon options configured with their alternate icon names and previews.
+    /// Returns all 25 built-in App Icon options configured with their alternate icon names and previews.
     public static func builtInDemoOptions() -> [THLTVAppIconOption] {
         [
             THLTVAppIconOption(
@@ -139,6 +139,48 @@ public final class THLTVAppIconBuiltInCatalog {
                 subtitle: "经典极简纯净蓝底串标",
                 alternateIconName: "AppIconClassic",
                 bundledPreviewImageName: "icon_preview_classic.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.clock_flip",
+                title: "翻页时钟主题",
+                subtitle: "经典深空翻页数字时钟造型",
+                alternateIconName: "AppIconClockFlip",
+                bundledPreviewImageName: "icon_preview_clock_flip.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.clock_dial",
+                title: "黑金表盘主题",
+                subtitle: "曜石黑金精密机械指针表盘",
+                alternateIconName: "AppIconClockDial",
+                bundledPreviewImageName: "icon_preview_clock_dial.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.gold_cinema",
+                title: "黑金丝绸流光",
+                subtitle: "黑曜石与香槟金丝绒曲面质感",
+                alternateIconName: "AppIconGoldCinema",
+                bundledPreviewImageName: "icon_preview_gold_cinema.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.morandi",
+                title: "建筑斜阳质感",
+                subtitle: "安藤建筑混凝土与午后斜阳",
+                alternateIconName: "AppIconMorandi",
+                bundledPreviewImageName: "icon_preview_morandi.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.pixel_retro",
+                title: "极光液态玻璃",
+                subtitle: "深蓝紫青立体液态玻璃光波",
+                alternateIconName: "AppIconPixelRetro",
+                bundledPreviewImageName: "icon_preview_pixel_retro.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.ink_wash",
+                title: "水墨云海烟岚",
+                subtitle: "宣纸淡墨远山与晨雾意境",
+                alternateIconName: "AppIconInkWash",
+                bundledPreviewImageName: "icon_preview_ink_wash.jpg"
             )
         ]
     }

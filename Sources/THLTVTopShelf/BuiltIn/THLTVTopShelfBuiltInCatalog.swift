@@ -34,12 +34,12 @@ public final class THLTVTopShelfBuiltInCatalog {
         return [
             THLTVTopShelfPreset(
                 id: "preset.app_original",
-                name: "使用 App 原版",
-                subtitle: "保留并使用宿主 App 自带的原生 Top Shelf 展示效果",
-                badge: "原版",
+                name: "恢复 App 默认",
+                subtitle: "保留并使用应用原本自带的桌面顶部展示效果",
+                badge: "默认",
                 style: .appOriginal,
                 imageShape: .hdtv,
-                sectionTitle: "\(brandPrefix)原版 Top Shelf",
+                sectionTitle: "\(brandPrefix)默认桌面",
                 symbolName: "app.badge.checkmark.fill",
                 artworkStyle: .minimalGeo,
                 items: []
@@ -47,7 +47,7 @@ public final class THLTVTopShelfBuiltInCatalog {
             THLTVTopShelfPreset(
                 id: "preset.thl_inset_banner",
                 name: "糖葫芦精选横幅",
-                subtitle: "Inset 大画幅宽屏展示 · 完美还原 2320×720 原生横幅质感",
+                subtitle: "宽屏大横幅展示 · 清晰大气地呈现应用核心海报",
                 badge: "主推",
                 style: .inset,
                 imageShape: .hdtv,
@@ -107,13 +107,76 @@ public final class THLTVTopShelfBuiltInCatalog {
         ]
     }
 
-    /// Returns all built-in Top Shelf items (19 bundled Product artworks + procedural themes).
+    /// Returns all built-in Top Shelf items (product artworks, live clock themes, dynamic clock video, and vector themes).
     public func allBuiltInItems(
         appDisplayName: String? = nil,
         urlScheme: String? = nil
     ) -> [THLTVTopShelfItem] {
-        var combined = productCatalog.items(urlScheme: urlScheme)
+        let productItems = productCatalog.items(urlScheme: urlScheme)
         let brandPrefix = normalizedBrandPrefix(appDisplayName)
+
+        let liveClockAndVideoItems: [THLTVTopShelfItem] = [
+            makeProceduralItem(
+                id: "builtin.clock.flip",
+                title: "经典翻页时钟",
+                subtitle: "每次加载自动显示当前系统日期与时间",
+                badge: "实时时间",
+                category: "实时时钟",
+                artworkStyle: .clockFlip,
+                symbolName: "clock.fill",
+                urlScheme: urlScheme
+            ),
+            makeProceduralItem(
+                id: "builtin.clock.analog",
+                title: "极简流光机械表盘",
+                subtitle: "指针按当前时间精准转动并显示日期",
+                badge: "实时时间",
+                category: "实时时钟",
+                artworkStyle: .clockAnalog,
+                symbolName: "clock.circle.fill",
+                urlScheme: urlScheme
+            ),
+            makeProceduralItem(
+                id: "builtin.clock.cyber",
+                title: "赛博霓虹数字钟",
+                subtitle: "深紫霓虹数字时刻与公历日期看板",
+                badge: "实时时间",
+                category: "实时时钟",
+                artworkStyle: .clockCyber,
+                symbolName: "digitalcrown.horizontal.arrow.clockwise.fill",
+                urlScheme: urlScheme
+            ),
+            makeProceduralItem(
+                id: "builtin.clock.calendar",
+                title: "大字日历时钟看板",
+                subtitle: "醒目月日历卡配当下精准时间",
+                badge: "实时时间",
+                category: "实时时钟",
+                artworkStyle: .clockCalendar,
+                symbolName: "calendar.badge.clock",
+                urlScheme: urlScheme
+            ),
+            THLTVTopShelfItem(
+                id: "builtin.clock.video",
+                title: "动态走秒机械表盘",
+                subtitle: "桌面全屏轮播播放秒针流畅走动动画",
+                badge: "视频轮播",
+                category: "动态时钟",
+                mediaKind: .video,
+                bundledImageName: "ts_thlclock_dial.jpg",
+                bundledVideoName: "ts_clock_video.mp4",
+                artworkStyle: .midnightStar,
+                symbolName: "play.circle.fill",
+                deepLinkPath: urlScheme.map { "\($0)://topshelf/item/builtin.clock.video" },
+                playActionPath: urlScheme.map { "\($0)://topshelf/play/builtin.clock.video" },
+                isBuiltIn: true
+            )
+        ]
+
+        let newMultiThemes = productItems.filter { $0.id.hasPrefix("theme.") }
+        let classicProducts = productItems.filter { !$0.id.hasPrefix("theme.") }
+        let headProducts = Array(classicProducts.prefix(2))
+        let tailProducts = Array(classicProducts.dropFirst(2))
 
         let proceduralExtras = [
             makeProceduralItem(
@@ -158,6 +221,11 @@ public final class THLTVTopShelfBuiltInCatalog {
             )
         ]
 
+        var combined: [THLTVTopShelfItem] = []
+        combined.append(contentsOf: headProducts)
+        combined.append(contentsOf: liveClockAndVideoItems)
+        combined.append(contentsOf: newMultiThemes)
+        combined.append(contentsOf: tailProducts)
         combined.append(contentsOf: proceduralExtras)
         return combined
     }

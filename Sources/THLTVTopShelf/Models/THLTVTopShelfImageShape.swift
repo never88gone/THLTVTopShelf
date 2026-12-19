@@ -12,11 +12,11 @@ public enum THLTVTopShelfImageShape: String, Codable, CaseIterable, Sendable {
     public var displayName: String {
         switch self {
         case .hdtv:
-            return "16:9 宽屏"
+            return "16:9 横卡"
         case .poster:
-            return "2:3 海报"
+            return "2:3 竖版海报"
         case .square:
-            return "1:1 方形"
+            return "1:1 正方形"
         }
     }
 

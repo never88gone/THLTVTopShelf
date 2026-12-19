@@ -77,7 +77,10 @@ public final class THLTVTopShelfStorage {
                 || (updatedItem.cachedImageFileName.flatMap { mediaStore.fileURL(for: $0) } != nil)
             let hasRemoteImage = !(updatedItem.imageURLString?.isEmpty ?? true)
 
-            if !isUploadedLocal && !hasRemoteImage {
+            let isClockItem = (updatedItem.artworkStyle?.isClockTheme == true)
+            if isClockItem {
+                updatedItem.cachedImageFileName = nil
+            } else if !isUploadedLocal && !hasRemoteImage {
                 let fileName = imageCacheStore.makeFileName(
                     itemID: updatedItem.id,
                     style: selection.style,
@@ -131,6 +134,30 @@ public final class THLTVTopShelfStorage {
     ) -> URL? {
         if let rawURL = item.imageURLString, !rawURL.isEmpty, let url = URL(string: rawURL) {
             return url
+        }
+
+        if item.artworkStyle?.isClockTheme == true {
+            if preferExtensionLoopback && !mediaStore.hasAppGroupContainer,
+               let jpgData = renderer.renderJPEGData(
+                for: item,
+                style: style,
+                imageShape: imageShape,
+                theme: theme
+               ) {
+                return URL(string: "data:image/jpeg;base64,\(jpgData.base64EncodedString())")
+            }
+            if let pngData = renderer.renderPNGData(
+                for: item,
+                style: style,
+                imageShape: imageShape,
+                theme: theme
+            ) {
+                let minuteStamp = Int(Date().timeIntervalSince1970 / 60.0)
+                let fileName = "\(item.id)_\(style.rawValue)_\(minuteStamp).png"
+                if let savedName = imageCacheStore.savePNGData(pngData, fileName: fileName) {
+                    return imageCacheStore.fileURL(for: savedName)
+                }
+            }
         }
 
         if let cachedName = item.cachedImageFileName {

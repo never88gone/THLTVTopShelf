@@ -43,8 +43,8 @@ struct DemoHomeView: View {
             keychainAccessGroup: keychainAccessGroup,
             appDisplayName: "糖葫芦TopShelf",
             urlScheme: urlScheme,
-            pageTitle: "配置 Top Shelf 展示",
-            pageSubtitle: "顶部切换全屏轮播 / 横幅 / 卡片 / 上传图片视频，多选卡片即可组成轮播并自动生效",
+            pageTitle: "自定义桌面 Top Shelf",
+            pageSubtitle: "先选顶部展示风格，再点选下方卡片（可多选轮播），点选后自动保存生效",
             appIconPageTitle: "选择 App 图标",
             appIconPageSubtitle: "点击任意图标即可立即更换并保存桌面应用图标",
             defaultSectionTitle: "糖葫芦精选",
@@ -101,7 +101,7 @@ struct DemoHomeView: View {
                 .font(.system(size: 52, weight: .heavy))
                 .foregroundColor(selectedThemePreset.swiftUIPrimaryText)
 
-            Text("两个极简配置页，点选即自动保存：支持切换桌面 App 图标与 19 套糖葫芦 Top Shelf 图库（含 App 原版）。")
+            Text("两个极简配置页，点选即自动保存：支持切换桌面 App 图标与自定义电视顶部 Top Shelf（或恢复 App 默认画面）。")
                 .font(.system(size: 25, weight: .regular))
                 .foregroundColor(selectedThemePreset.swiftUISecondaryText)
 
@@ -118,7 +118,7 @@ struct DemoHomeView: View {
             entryCardButton(
                 symbol: "app.badge.fill",
                 title: "1. 选择 App 图标",
-                subtitle: "内置 19 套 3D 分层桌面图标，点击即自动切换",
+                subtitle: "内置 25 套多主题 3D 桌面图标，点击即自动切换",
                 statusText: "当前：\(activeIconTitle)"
             ) {
                 isAppIconPickerPresented = true
@@ -126,8 +126,8 @@ struct DemoHomeView: View {
 
             entryCardButton(
                 symbol: "sparkles.tv.fill",
-                title: "2. 配置 Top Shelf 展示",
-                subtitle: "支持顶部标签切换样式、多图/视频轮播、扫码上传与入口配置",
+                title: "2. 自定义桌面 Top Shelf",
+                subtitle: "可切换全屏轮播、宽屏横幅、多张小卡，并支持手机扫码传图传视频",
                 statusText: "当前：\(currentTopShelfSummary)"
             ) {
                 isTopShelfPickerPresented = true
@@ -141,7 +141,7 @@ struct DemoHomeView: View {
             return "默认内置（糖葫芦流光玻璃）"
         }
         if sel.style == .appOriginal {
-            return "App 原版 Top Shelf"
+            return "App 默认画面"
         }
         let first = sel.selectedItems.first?.title ?? "默认推荐"
         let count = sel.selectedItems.count

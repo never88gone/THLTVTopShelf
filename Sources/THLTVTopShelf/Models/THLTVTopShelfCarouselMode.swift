@@ -13,11 +13,11 @@ public enum THLTVTopShelfCarouselMode: String, Codable, CaseIterable, Hashable, 
     public var displayName: String {
         switch self {
         case .pure:
-            return "纯净全屏"
+            return "纯图/纯视频（无按钮）"
         case .actions:
-            return "动作入口"
+            return "显示操作按钮"
         case .details:
-            return "详情简介"
+            return "显示详情与简介"
         }
     }
 }

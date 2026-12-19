@@ -33,8 +33,8 @@ public final class THLTVTopShelfUploadPanelView: UIView, UICollectionViewDataSou
         )
         let layout = UICollectionViewFlowLayout()
         layout.scrollDirection = .vertical
-        layout.minimumInteritemSpacing = 32
-        layout.minimumLineSpacing = 34
+        layout.minimumInteritemSpacing = 22
+        layout.minimumLineSpacing = 22
         layout.sectionInset = THLTVTopShelfLayoutMetrics.nestedGridEdgeInsets
         self.collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         super.init(frame: .zero)
@@ -70,10 +70,10 @@ public final class THLTVTopShelfUploadPanelView: UIView, UICollectionViewDataSou
         }
 
         if hasAppGroupContainer {
-            capabilityLabel.text = "已开启共享容器：支持扫码上传本地图片与 MP4/MOV 视频并直接在桌面播放。"
+            capabilityLabel.text = "支持本地视频直播：上传的照片与 MP4 视频均可在电视桌面全屏播放。"
             capabilityLabel.textColor = theme.successColor
         } else {
-            capabilityLabel.text = "未开启 App Group：上传图片可在桌面全屏显示；本地视频仅展示封面，播视频请用「添加视频链接」或开启 App Group。"
+            capabilityLabel.text = "照片上传后可直接在桌面轮播；本地视频仅显示封面，播视频请用「填视频链接」或「试用内置动态视频」。"
             capabilityLabel.textColor = theme.warningTextColor
         }
 
@@ -99,6 +99,7 @@ public final class THLTVTopShelfUploadPanelView: UIView, UICollectionViewDataSou
         let order = selectedOrderMap[item.id]
         cell.configure(
             item: item,
+            indexNumber: indexPath.item + 1,
             isSelected: order != nil,
             selectionOrder: order,
             localImageURL: resolveLocalURL?(item),
@@ -154,26 +155,26 @@ public final class THLTVTopShelfUploadPanelView: UIView, UICollectionViewDataSou
         serverURLLabel.minimumScaleFactor = 0.72
 
         guideLabel.translatesAutoresizingMaskIntoConstraints = false
-        guideLabel.text = "在同一 Wi-Fi 下使用浏览器打开上方地址或扫码，可上传本地图片（JPG/PNG）、视频（MP4/MOV）或直接推送网络 URL。"
+        guideLabel.text = "手机连接同一 Wi-Fi，用相机扫码或浏览器打开上方网址，即可向电视发送照片或视频。"
         guideLabel.font = UIFont.systemFont(ofSize: 20, weight: .regular)
         guideLabel.textColor = theme.secondaryTextColor
-        guideLabel.numberOfLines = 4
+        guideLabel.numberOfLines = 3
 
         capabilityLabel.translatesAutoresizingMaskIntoConstraints = false
         capabilityLabel.font = UIFont.systemFont(ofSize: 19, weight: .semibold)
-        capabilityLabel.numberOfLines = 2
+        capabilityLabel.numberOfLines = 3
 
         refreshServerButton.onSelect = { [weak self] in
             self?.onRestartServerTapped?()
         }
 
         rightHeaderLabel.translatesAutoresizingMaskIntoConstraints = false
-        rightHeaderLabel.text = "已上传的图片与视频（点击可设为 / 加入 Top Shelf 轮播或删除）"
+        rightHeaderLabel.text = "我的媒体库（点选任意卡片即可设为桌面或加入轮播）"
         rightHeaderLabel.font = UIFont.systemFont(ofSize: 24, weight: .bold)
         rightHeaderLabel.textColor = theme.primaryTextColor
 
         emptyHintLabel.translatesAutoresizingMaskIntoConstraints = false
-        emptyHintLabel.text = "还没有上传媒体。\n请扫码上传手机图片/视频，或点击顶部「添加图片链接」「添加视频链接」「导入示例视频轮播」。"
+        emptyHintLabel.text = "还没有自己添加的图片或视频。\n用手机扫描左侧二维码上传，或点顶部「填图片链接」「填视频链接」「试用内置动态视频」。"
         emptyHintLabel.font = UIFont.systemFont(ofSize: 22, weight: .medium)
         emptyHintLabel.textColor = theme.secondaryTextColor
         emptyHintLabel.textAlignment = .center
@@ -205,10 +206,10 @@ public final class THLTVTopShelfUploadPanelView: UIView, UICollectionViewDataSou
 
         let horizontalInset = THLTVTopShelfLayoutMetrics.pageHorizontalInset
         NSLayoutConstraint.activate([
-            leftPanel.topAnchor.constraint(equalTo: topAnchor, constant: 14),
+            leftPanel.topAnchor.constraint(equalTo: topAnchor, constant: 12),
             leftPanel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: horizontalInset),
             leftPanel.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -24),
-            leftPanel.widthAnchor.constraint(equalToConstant: 600),
+            leftPanel.widthAnchor.constraint(equalToConstant: 540),
 
             qrCard.topAnchor.constraint(equalTo: leftPanel.topAnchor, constant: 24),
             qrCard.leadingAnchor.constraint(equalTo: leftPanel.leadingAnchor, constant: 24),

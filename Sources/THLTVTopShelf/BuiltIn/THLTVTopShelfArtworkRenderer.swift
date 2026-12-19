@@ -21,7 +21,9 @@ public final class THLTVTopShelfArtworkRenderer {
         let widthInt = max(1, Int(size.width.rounded()))
         let heightInt = max(1, Int(size.height.rounded()))
         let bundleKey = item.bundledImageName ?? "vector"
-        let cacheKey = "\(item.id)_\(bundleKey)_\(style.rawValue)_\(widthInt)x\(heightInt)_\(item.title)" as NSString
+        let now = Date()
+        let timeBucket = style.isClockTheme ? Self.minuteKey(for: now) : "static"
+        let cacheKey = "\(item.id)_\(bundleKey)_\(style.rawValue)_\(widthInt)x\(heightInt)_\(timeBucket)_\(item.title)" as NSString
 
         if let cached = imageCache.object(forKey: cacheKey) {
             return cached
@@ -43,6 +45,7 @@ public final class THLTVTopShelfArtworkRenderer {
                     size: targetSize,
                     item: item,
                     style: style,
+                    date: now,
                     theme: theme
                 )
             }
@@ -84,6 +87,24 @@ public final class THLTVTopShelfArtworkRenderer {
         return image.pngData()
     }
 
+    /// Renders JPEG data sized according to the chosen Top Shelf style and card shape.
+    public func renderJPEGData(
+        for item: THLTVTopShelfItem,
+        style: THLTVTopShelfStyle,
+        imageShape: THLTVTopShelfImageShape,
+        theme: THLTVTopShelfTheme,
+        compressionQuality: CGFloat = 0.88
+    ) -> Data? {
+        let pixelSize = style.recommendedArtworkSize(imageShape: imageShape)
+        let image = renderImage(for: item, size: pixelSize, theme: theme)
+        return image.jpegData(compressionQuality: compressionQuality)
+    }
+
+    private static func minuteKey(for date: Date) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        return String(format: "%04d%02d%02d_%02d%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0, c.hour ?? 0, c.minute ?? 0)
+    }
+
     /// Clears the in-memory artwork cache.
     public func clearMemoryCache() {
         imageCache.removeAllObjects()
@@ -94,8 +115,20 @@ public final class THLTVTopShelfArtworkRenderer {
         size: CGSize,
         item: THLTVTopShelfItem,
         style: THLTVTopShelfArtworkStyle,
+        date: Date,
         theme: THLTVTopShelfTheme
     ) {
+        if style.isClockTheme {
+            THLTVTopShelfClockArtworkRenderer.shared.drawClock(
+                in: context,
+                size: size,
+                style: style,
+                date: date,
+                theme: theme
+            )
+            return
+        }
+
         let rect = CGRect(origin: .zero, size: size)
         let palette = theme.artworkGradientColors(for: style)
         let cgColors = palette.map(\.cgColor) as CFArray
@@ -114,6 +147,7 @@ public final class THLTVTopShelfArtworkRenderer {
         }
 
         drawDecorativeGlows(in: context, size: size, theme: theme)
+
         drawBottomReadabilityScrim(in: context, size: size, theme: theme)
 
         let minSide = min(size.width, size.height)

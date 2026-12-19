@@ -61,14 +61,14 @@ public final class THLTVTopShelfHeaderBarView: UIView {
 
         titleStack.translatesAutoresizingMaskIntoConstraints = false
         titleStack.axis = .vertical
-        titleStack.spacing = 6
+        titleStack.spacing = 4
 
         titleLabel.text = title
-        titleLabel.font = UIFont.systemFont(ofSize: 44, weight: .heavy)
+        titleLabel.font = UIFont.systemFont(ofSize: 36, weight: .heavy)
         titleLabel.textColor = theme.primaryTextColor
 
         subtitleLabel.text = subtitle
-        subtitleLabel.font = UIFont.systemFont(ofSize: 22, weight: .regular)
+        subtitleLabel.font = UIFont.systemFont(ofSize: 19, weight: .regular)
         subtitleLabel.textColor = theme.secondaryTextColor
 
         titleStack.addArrangedSubview(titleLabel)
@@ -76,13 +76,13 @@ public final class THLTVTopShelfHeaderBarView: UIView {
 
         statusPillView.translatesAutoresizingMaskIntoConstraints = false
         statusPillView.backgroundColor = theme.chipSelectedBackgroundColor
-        statusPillView.layer.cornerRadius = 18
+        statusPillView.layer.cornerRadius = 15
         statusPillView.layer.cornerCurve = .continuous
         statusPillView.layer.borderWidth = 1.5
         statusPillView.layer.borderColor = theme.accentColor.cgColor
 
         statusPillLabel.translatesAutoresizingMaskIntoConstraints = false
-        statusPillLabel.font = UIFont.systemFont(ofSize: 21, weight: .bold)
+        statusPillLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
         statusPillLabel.textColor = theme.primaryTextColor
 
         toastBannerView.translatesAutoresizingMaskIntoConstraints = false
@@ -112,8 +112,8 @@ public final class THLTVTopShelfHeaderBarView: UIView {
                 equalTo: leadingAnchor,
                 constant: THLTVTopShelfLayoutMetrics.pageHorizontalInset
             ),
-            titleStack.trailingAnchor.constraint(lessThanOrEqualTo: statusPillView.leadingAnchor, constant: -28),
-            titleStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
+            titleStack.trailingAnchor.constraint(lessThanOrEqualTo: statusPillView.leadingAnchor, constant: -24),
+            titleStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6),
 
             statusPillView.centerYAnchor.constraint(equalTo: titleStack.centerYAnchor),
             statusPillView.trailingAnchor.constraint(
@@ -121,10 +121,10 @@ public final class THLTVTopShelfHeaderBarView: UIView {
                 constant: -THLTVTopShelfLayoutMetrics.pageHorizontalInset
             ),
 
-            statusPillLabel.topAnchor.constraint(equalTo: statusPillView.topAnchor, constant: 12),
-            statusPillLabel.bottomAnchor.constraint(equalTo: statusPillView.bottomAnchor, constant: -12),
-            statusPillLabel.leadingAnchor.constraint(equalTo: statusPillView.leadingAnchor, constant: 22),
-            statusPillLabel.trailingAnchor.constraint(equalTo: statusPillView.trailingAnchor, constant: -22),
+            statusPillLabel.topAnchor.constraint(equalTo: statusPillView.topAnchor, constant: 8),
+            statusPillLabel.bottomAnchor.constraint(equalTo: statusPillView.bottomAnchor, constant: -8),
+            statusPillLabel.leadingAnchor.constraint(equalTo: statusPillView.leadingAnchor, constant: 18),
+            statusPillLabel.trailingAnchor.constraint(equalTo: statusPillView.trailingAnchor, constant: -18),
 
             toastBannerView.topAnchor.constraint(equalTo: statusPillView.bottomAnchor, constant: 10),
             toastBannerView.trailingAnchor.constraint(

@@ -13,11 +13,11 @@ public enum THLTVTopShelfStyle: String, Codable, CaseIterable, Sendable {
     public var displayName: String {
         switch self {
         case .appOriginal:
-            return "App 原版"
+            return "默认样式"
         case .sectioned:
-            return "卡片分组"
+            return "多张小卡"
         case .inset:
-            return "内嵌横幅"
+            return "宽屏横幅"
         case .carousel:
             return "全屏轮播"
         }
@@ -27,13 +27,13 @@ public enum THLTVTopShelfStyle: String, Codable, CaseIterable, Sendable {
     public var subtitle: String {
         switch self {
         case .appOriginal:
-            return "保留并使用 App 原本自带的默认 Top Shelf"
+            return "还原 App 安装时自带的默认顶部栏"
         case .sectioned:
-            return "经典多卡片横向陈列，支持切换比例"
+            return "顶部横向排列一排小卡片，可切换卡片比例"
         case .inset:
-            return "大尺寸宽屏横幅展示，聚焦视觉冲击"
+            return "桌面居中圆角大横幅，适合高清静态横图"
         case .carousel:
-            return "沉浸式全屏海报轮播，附带详情摘要"
+            return "整屏大图或动态视频，支持多选自动轮播"
         }
     }
 

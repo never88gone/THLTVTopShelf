@@ -1,15 +1,16 @@
 import UIKit
 
-/// Focusable tvOS App Icon card cell displaying a 5:3 Apple TV icon preview and active checkmark.
+/// Focusable tvOS App Icon card cell displaying a compact 5:3 icon preview,
+/// ordinal index badge, and active selection checkmark (no title/description clutter).
 public final class THLTVAppIconCardCell: UICollectionViewCell {
     public static let reuseIdentifier = "THLTVAppIconCardCell"
 
     private let cardContainer = UIView()
     private let previewContainer = UIView()
     private let previewImageView = UIImageView()
+    private let indexBadgeView = UIView()
+    private let indexBadgeLabel = UILabel()
     private let checkmarkView = UIImageView()
-    private let titleLabel = UILabel()
-    private let subtitleLabel = UILabel()
 
     private var theme: THLTVTopShelfTheme = .darkDefault
     private var isOptionSelected: Bool = false
@@ -26,16 +27,16 @@ public final class THLTVAppIconCardCell: UICollectionViewCell {
 
     public func configure(
         option: THLTVAppIconOption,
+        indexNumber: Int = 1,
         isSelected: Bool,
         theme: THLTVTopShelfTheme
     ) {
         self.theme = theme
         self.isOptionSelected = isSelected
 
-        titleLabel.text = option.title
-        subtitleLabel.text = option.subtitle.isEmpty ? "点击立即设为桌面图标" : option.subtitle
+        indexBadgeLabel.text = String(format: "#%02d", max(1, indexNumber))
 
-        let checkCfg = UIImage.SymbolConfiguration(pointSize: 30, weight: .bold)
+        let checkCfg = UIImage.SymbolConfiguration(pointSize: 26, weight: .bold)
         checkmarkView.image = UIImage(systemName: "checkmark.circle.fill", withConfiguration: checkCfg)
         checkmarkView.isHidden = !isSelected
 
@@ -87,38 +88,31 @@ public final class THLTVAppIconCardCell: UICollectionViewCell {
         cardContainer.clipsToBounds = false
 
         previewContainer.translatesAutoresizingMaskIntoConstraints = false
-        previewContainer.layer.cornerRadius = 18
+        previewContainer.layer.cornerRadius = 14
         previewContainer.layer.cornerCurve = .continuous
         previewContainer.clipsToBounds = true
 
         previewImageView.translatesAutoresizingMaskIntoConstraints = false
         previewImageView.contentMode = .scaleAspectFill
-        previewImageView.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
-        previewImageView.setContentHuggingPriority(.defaultLow, for: .vertical)
+
+        indexBadgeView.translatesAutoresizingMaskIntoConstraints = false
+        indexBadgeView.layer.cornerRadius = 9
+        indexBadgeView.layer.cornerCurve = .continuous
+
+        indexBadgeLabel.translatesAutoresizingMaskIntoConstraints = false
+        indexBadgeLabel.font = UIFont.monospacedDigitSystemFont(ofSize: 16, weight: .heavy)
 
         checkmarkView.translatesAutoresizingMaskIntoConstraints = false
         checkmarkView.contentMode = .scaleAspectFit
-        checkmarkView.layer.cornerRadius = 19
+        checkmarkView.layer.cornerRadius = 16
         checkmarkView.layer.cornerCurve = .continuous
-
-        titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.font = UIFont.systemFont(ofSize: 24, weight: .bold)
-        titleLabel.numberOfLines = 1
-        titleLabel.setContentCompressionResistancePriority(.required, for: .vertical)
-        titleLabel.setContentHuggingPriority(.required, for: .vertical)
-
-        subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
-        subtitleLabel.font = UIFont.systemFont(ofSize: 18, weight: .regular)
-        subtitleLabel.numberOfLines = 1
-        subtitleLabel.setContentCompressionResistancePriority(.required, for: .vertical)
-        subtitleLabel.setContentHuggingPriority(.required, for: .vertical)
 
         contentView.addSubview(cardContainer)
         cardContainer.addSubview(previewContainer)
         previewContainer.addSubview(previewImageView)
+        cardContainer.addSubview(indexBadgeView)
+        indexBadgeView.addSubview(indexBadgeLabel)
         cardContainer.addSubview(checkmarkView)
-        cardContainer.addSubview(titleLabel)
-        cardContainer.addSubview(subtitleLabel)
 
         NSLayoutConstraint.activate([
             cardContainer.topAnchor.constraint(equalTo: contentView.topAnchor),
@@ -126,28 +120,28 @@ public final class THLTVAppIconCardCell: UICollectionViewCell {
             cardContainer.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             cardContainer.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
 
-            previewContainer.topAnchor.constraint(equalTo: cardContainer.topAnchor, constant: 14),
-            previewContainer.leadingAnchor.constraint(equalTo: cardContainer.leadingAnchor, constant: 14),
-            previewContainer.trailingAnchor.constraint(equalTo: cardContainer.trailingAnchor, constant: -14),
-            previewContainer.bottomAnchor.constraint(equalTo: titleLabel.topAnchor, constant: -14),
+            previewContainer.topAnchor.constraint(equalTo: cardContainer.topAnchor, constant: 10),
+            previewContainer.leadingAnchor.constraint(equalTo: cardContainer.leadingAnchor, constant: 10),
+            previewContainer.trailingAnchor.constraint(equalTo: cardContainer.trailingAnchor, constant: -10),
+            previewContainer.bottomAnchor.constraint(equalTo: cardContainer.bottomAnchor, constant: -10),
 
             previewImageView.topAnchor.constraint(equalTo: previewContainer.topAnchor),
             previewImageView.leadingAnchor.constraint(equalTo: previewContainer.leadingAnchor),
             previewImageView.trailingAnchor.constraint(equalTo: previewContainer.trailingAnchor),
             previewImageView.bottomAnchor.constraint(equalTo: previewContainer.bottomAnchor),
 
-            checkmarkView.topAnchor.constraint(equalTo: cardContainer.topAnchor, constant: 24),
-            checkmarkView.trailingAnchor.constraint(equalTo: cardContainer.trailingAnchor, constant: -24),
-            checkmarkView.widthAnchor.constraint(equalToConstant: 38),
-            checkmarkView.heightAnchor.constraint(equalToConstant: 38),
+            indexBadgeView.topAnchor.constraint(equalTo: previewContainer.topAnchor, constant: 8),
+            indexBadgeView.leadingAnchor.constraint(equalTo: previewContainer.leadingAnchor, constant: 8),
 
-            titleLabel.leadingAnchor.constraint(equalTo: cardContainer.leadingAnchor, constant: 18),
-            titleLabel.trailingAnchor.constraint(equalTo: cardContainer.trailingAnchor, constant: -18),
-            titleLabel.bottomAnchor.constraint(equalTo: subtitleLabel.topAnchor, constant: -4),
+            indexBadgeLabel.topAnchor.constraint(equalTo: indexBadgeView.topAnchor, constant: 4),
+            indexBadgeLabel.bottomAnchor.constraint(equalTo: indexBadgeView.bottomAnchor, constant: -4),
+            indexBadgeLabel.leadingAnchor.constraint(equalTo: indexBadgeView.leadingAnchor, constant: 9),
+            indexBadgeLabel.trailingAnchor.constraint(equalTo: indexBadgeView.trailingAnchor, constant: -9),
 
-            subtitleLabel.leadingAnchor.constraint(equalTo: cardContainer.leadingAnchor, constant: 18),
-            subtitleLabel.trailingAnchor.constraint(equalTo: cardContainer.trailingAnchor, constant: -18),
-            subtitleLabel.bottomAnchor.constraint(equalTo: cardContainer.bottomAnchor, constant: -16)
+            checkmarkView.topAnchor.constraint(equalTo: previewContainer.topAnchor, constant: 8),
+            checkmarkView.trailingAnchor.constraint(equalTo: previewContainer.trailingAnchor, constant: -8),
+            checkmarkView.widthAnchor.constraint(equalToConstant: 32),
+            checkmarkView.heightAnchor.constraint(equalToConstant: 32)
         ])
     }
 
@@ -156,8 +150,8 @@ public final class THLTVAppIconCardCell: UICollectionViewCell {
         contentView.backgroundColor = theme.transparentColor
         cardContainer.backgroundColor = focused ? theme.cardFocusedBackgroundColor : theme.cardBackgroundColor
         previewContainer.backgroundColor = theme.artworkBackdropColor
-        titleLabel.textColor = theme.primaryTextColor
-        subtitleLabel.textColor = theme.secondaryTextColor
+        indexBadgeView.backgroundColor = theme.previewOverlayColor
+        indexBadgeLabel.textColor = theme.artworkPrimaryTextColor
         checkmarkView.backgroundColor = theme.artworkPrimaryTextColor
         checkmarkView.tintColor = theme.accentColor
 

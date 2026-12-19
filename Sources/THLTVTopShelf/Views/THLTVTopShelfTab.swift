@@ -19,13 +19,13 @@ public enum THLTVTopShelfTab: Int, CaseIterable, Sendable {
         case .carousel:
             return "全屏轮播"
         case .inset:
-            return "横幅展示"
+            return "宽屏横幅"
         case .sectioned:
-            return "卡片入口"
+            return "多张小卡"
         case .upload:
-            return "上传图片/视频"
+            return "传图 / 传视频"
         case .appOriginal:
-            return "App 原版"
+            return "恢复默认"
         }
     }
 

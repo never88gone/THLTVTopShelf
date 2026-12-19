@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Automatically imports all 18 bundled Tanghulu tvOS `.imagestack` icons into a host tvOS project's
+# Automatically imports all bundled tvOS `.imagestack` icons into a host tvOS project's
 # Assets.xcassets and configures the host target for alternate App Icons + App Store Connect validation.
 #
 # Usage:
@@ -80,7 +80,7 @@ if [[ -z "${XCASSETS_PATH}" || ! -d "${XCASSETS_PATH}" ]]; then
   exit 1
 fi
 
-echo "[THLTVTopShelf] Syncing 18 .imagestack App Icons into: ${XCASSETS_PATH}"
+echo "[THLTVTopShelf] Syncing bundled .imagestack App Icons into: ${XCASSETS_PATH}"
 copied=0
 for stack in "${SOURCE_ICONS_DIR}"/*.imagestack; do
   [[ -d "${stack}" ]] || continue

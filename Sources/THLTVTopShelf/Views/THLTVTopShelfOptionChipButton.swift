@@ -28,7 +28,7 @@ public final class THLTVTopShelfOptionChipButton: UIButton {
     public func updateTitle(_ title: String, symbolName: String? = nil) {
         setTitle(title, for: .normal)
         if let symbolName, !symbolName.isEmpty {
-            let cfg = UIImage.SymbolConfiguration(pointSize: 20, weight: .semibold)
+            let cfg = UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
             setImage(UIImage(systemName: symbolName, withConfiguration: cfg), for: .normal)
         } else {
             setImage(nil, for: .normal)
@@ -59,11 +59,11 @@ public final class THLTVTopShelfOptionChipButton: UIButton {
     private func setupButton(title: String, symbolName: String?) {
         translatesAutoresizingMaskIntoConstraints = false
         clipsToBounds = false
-        layer.cornerRadius = 18
+        layer.cornerRadius = 15
         layer.cornerCurve = .continuous
 
-        titleLabel?.font = UIFont.systemFont(ofSize: 22, weight: .bold)
-        contentEdgeInsets = UIEdgeInsets(top: 12, left: 22, bottom: 12, right: 22)
+        titleLabel?.font = UIFont.systemFont(ofSize: 20, weight: .bold)
+        contentEdgeInsets = UIEdgeInsets(top: 9, left: 18, bottom: 9, right: 18)
         imageEdgeInsets = UIEdgeInsets(top: 0, left: -6, bottom: 0, right: 6)
 
         updateTitle(title, symbolName: symbolName)

@@ -258,6 +258,30 @@ public final class THLTVTopShelfTheme: @unchecked Sendable {
                 UIColor(red: 0.54, green: 0.10, blue: 0.18, alpha: 1.0),
                 UIColor(red: 0.86, green: 0.26, blue: 0.30, alpha: 1.0)
             ]
+        case .clockFlip:
+            return [
+                UIColor(red: 0.07, green: 0.08, blue: 0.12, alpha: 1.0),
+                UIColor(red: 0.12, green: 0.15, blue: 0.23, alpha: 1.0),
+                UIColor(red: 0.06, green: 0.08, blue: 0.13, alpha: 1.0)
+            ]
+        case .clockAnalog:
+            return [
+                UIColor(red: 0.06, green: 0.10, blue: 0.13, alpha: 1.0),
+                UIColor(red: 0.11, green: 0.22, blue: 0.25, alpha: 1.0),
+                UIColor(red: 0.05, green: 0.08, blue: 0.11, alpha: 1.0)
+            ]
+        case .clockCyber:
+            return [
+                UIColor(red: 0.08, green: 0.04, blue: 0.22, alpha: 1.0),
+                UIColor(red: 0.26, green: 0.10, blue: 0.50, alpha: 1.0),
+                UIColor(red: 0.09, green: 0.28, blue: 0.56, alpha: 1.0)
+            ]
+        case .clockCalendar:
+            return [
+                UIColor(red: 0.15, green: 0.11, blue: 0.09, alpha: 1.0),
+                UIColor(red: 0.32, green: 0.23, blue: 0.17, alpha: 1.0),
+                UIColor(red: 0.14, green: 0.11, blue: 0.10, alpha: 1.0)
+            ]
         }
     }
 }

@@ -139,4 +139,51 @@ final class THLTVTopShelfContentBuilderTests: XCTestCase {
         XCTAssertEqual((rangeResp as? HTTPURLResponse)?.statusCode, 206)
         XCTAssertEqual(String(data: rangeData, encoding: .utf8), "456789")
     }
+
+    func testLiveClockThemesAndClockVideoContent() {
+        let storageKey = "com.thl.tvtopshelf.clock.\(UUID().uuidString)"
+        let catalog = THLTVTopShelfBuiltInCatalog()
+        let items = catalog.allBuiltInItems(appDisplayName: "MyTV", urlScheme: "mytv")
+        let clockItems = items.filter { $0.artworkStyle?.isClockTheme == true }
+        XCTAssertEqual(clockItems.count, 4)
+
+        let builder = THLTVTopShelfContentBuilder(
+            appGroupIdentifier: nil,
+            storageKey: storageKey,
+            appDisplayName: "MyTV",
+            urlScheme: "mytv",
+            theme: .darkDefault
+        )
+        let selection = THLTVTopShelfSelection(
+            style: .carousel,
+            imageShape: .hdtv,
+            sectionTitle: "实时时钟",
+            selectedItemIDs: clockItems.map(\.id),
+            selectedItems: clockItems,
+            carouselMode: .pure
+        )
+        let content = builder.buildContent(from: selection) as? TVTopShelfCarouselContent
+        XCTAssertEqual(content?.items.count, 4)
+        for cItem in content?.items ?? [] {
+            let urlStr = cItem.imageURL(for: .screenScale2x)?.absoluteString ?? ""
+            XCTAssertTrue(urlStr.hasPrefix("data:image/jpeg;base64,"), "Expected dynamic JPEG data URL for clock item")
+        }
+
+        if let videoClock = items.first(where: { $0.id == "builtin.clock.video" }) {
+            let vSelection = THLTVTopShelfSelection(
+                style: .carousel,
+                imageShape: .hdtv,
+                sectionTitle: "动态时钟",
+                selectedItemIDs: [videoClock.id],
+                selectedItems: [videoClock],
+                carouselMode: .pure
+            )
+            let vContent = builder.buildContent(from: vSelection) as? TVTopShelfCarouselContent
+            XCTAssertTrue(vContent?.items.first?.previewVideoURL?.absoluteString.hasSuffix("ts_clock_video.mp4") == true)
+        } else {
+            XCTFail("Expected builtin.clock.video item")
+        }
+
+        XCTAssertEqual(THLTVAppIconBuiltInCatalog.builtInDemoOptions().count, 25)
+    }
 }

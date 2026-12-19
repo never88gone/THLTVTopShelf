@@ -4,8 +4,8 @@ import Foundation
 enum THLTVTopShelfUploadHTMLPage {
     static func render(appName: String, supportsLocalFiles: Bool) -> String {
         let noticeText = supportsLocalFiles
-            ? "已启用共享容器：支持图片与 MP4/MOV 视频直接写入 Apple TV 并在桌面全屏播放。"
-            : "当前未配置 App Group：上传图片可直接全屏展示；本地上传视频受 tvOS 沙盒限制仅展示封面图，桌面播放视频请使用下方第 3 项推送 HTTP/HTTPS 视频直链。"
+            ? "已启用共享存储：上传的照片与 MP4/MOV 视频均可直接在电视桌面全屏轮播。"
+            : "说明：本地上传照片可直接在电视桌面轮播；本地视频受苹果桌面权限限制仅展示封面，若需桌面播放视频请使用下方第 3 项推送网络视频链接。"
 
         return """
         <!doctype html>
@@ -13,7 +13,7 @@ enum THLTVTopShelfUploadHTMLPage {
         <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
-          <title>\(escapeHTML(appName)) · Top Shelf 上传助手</title>
+          <title>\(escapeHTML(appName)) · 手机传图/视频到电视</title>
           <style>
             :root { color-scheme: dark; }
             body {
@@ -51,12 +51,12 @@ enum THLTVTopShelfUploadHTMLPage {
         <body>
           <div class="wrap">
             <div class="card">
-              <h1>\(escapeHTML(appName)) · Top Shelf 上传</h1>
+              <h1>\(escapeHTML(appName)) · 传图 / 传视频到电视</h1>
               <p class="sub">\(escapeHTML(noticeText))</p>
             </div>
 
             <div class="card">
-              <h2>1. 上传图片成为 Top Shelf</h2>
+              <h2>1. 上传照片作为桌面背景</h2>
               <label>标题（可选）</label>
               <input id="imgTitle" type="text" placeholder="例如：家庭相册封面" />
               <label>选择图片文件（JPG / PNG）</label>

@@ -79,12 +79,12 @@ public final class THLTVTopShelfPickerViewModel {
             selectedStyle = .inset
             isUsingAppOriginal = false
             ensureAtLeastOneSelectedItem()
-            return saveCurrentSelection(message: "已切换至「横幅展示」样式")
+            return saveCurrentSelection(message: "已切换为「宽屏横幅」展示")
         case .sectioned:
             selectedStyle = .sectioned
             isUsingAppOriginal = false
             ensureAtLeastOneSelectedItem()
-            return saveCurrentSelection(message: "已切换至「卡片入口」(\(selectedImageShape.displayName))")
+            return saveCurrentSelection(message: "已切换为「多张小卡」· \(selectedImageShape.displayName)")
         case .upload:
             onStateChanged?()
             return nil
@@ -122,7 +122,7 @@ public final class THLTVTopShelfPickerViewModel {
         entryConfig.enabled.toggle()
         isUsingAppOriginal = false
         ensureAtLeastOneSelectedItem()
-        let text = entryConfig.enabled ? "已开启卡片入口标题与动作" : "已恢复按条目默认入口设置"
+        let text = entryConfig.enabled ? "已开启显示标题与点击跳转" : "已恢复按所选条目默认样式展示"
         return saveCurrentSelection(message: text)
     }
 
@@ -138,7 +138,7 @@ public final class THLTVTopShelfPickerViewModel {
         self.carouselMode = carouselMode
         self.isUsingAppOriginal = false
         ensureAtLeastOneSelectedItem()
-        return saveCurrentSelection(message: "已保存卡片入口配置并刷新 Top Shelf")
+        return saveCurrentSelection(message: "已保存显示文字与点击跳转设置")
     }
 
     /// Toggles an item inside the active multi-item selection list (supports multi-item carousel).
@@ -269,7 +269,7 @@ public final class THLTVTopShelfPickerViewModel {
         let saved = storage.saveSelection(draft, theme: configuration.theme, notifySystem: true)
         configuration.onSelectionSaved?(saved)
         onStateChanged?()
-        onStatusMessage?("已切换并保存为「App 原版 Top Shelf」")
+        onStatusMessage?("已恢复使用 App 原本的默认桌面")
         return saved
     }
 
@@ -398,7 +398,8 @@ public final class THLTVTopShelfPickerViewModel {
             )
             for item in builtIn where seenIDs.insert(item.id).inserted {
                 let hasDirectMedia = !(item.bundledImageName?.isEmpty ?? true) || !(item.imageURLString?.isEmpty ?? true)
-                if hasAppGroup || hasDirectMedia {
+                let isLiveClock = (item.artworkStyle?.isClockTheme == true)
+                if hasAppGroup || hasDirectMedia || isLiveClock {
                     combined.append(item)
                 }
             }

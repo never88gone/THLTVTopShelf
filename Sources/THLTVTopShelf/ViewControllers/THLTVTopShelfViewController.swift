@@ -190,15 +190,23 @@ public final class THLTVTopShelfViewController: UIViewController {
 
     private func updateHeaderStatusText() {
         if viewModel.isUsingAppOriginal {
-            headerBar.updateActiveStatusText("App 原版 Top Shelf")
+            headerBar.updateActiveStatusText("App 默认桌面")
             return
         }
-        let count = viewModel.selectedOrderItems.count
-        let firstTitle = viewModel.selectedOrderItems.first?.title ?? "默认推荐"
-        if count > 1 {
-            headerBar.updateActiveStatusText("\(viewModel.selectedStyle.displayName) · \(firstTitle) 等 \(count) 项")
+        let selectedTags: [String] = viewModel.selectedOrderItems.enumerated().map { idx, item in
+            if let gridIndex = viewModel.availableItems.firstIndex(where: { $0.id == item.id }) {
+                return String(format: "#%02d", gridIndex + 1)
+            }
+            return String(format: "#%02d", idx + 1)
+        }
+        if selectedTags.isEmpty {
+            headerBar.updateActiveStatusText("\(viewModel.selectedStyle.displayName) · #01")
+        } else if selectedTags.count > 1 {
+            let previewTags = selectedTags.prefix(3).joined(separator: ", ")
+            let suffix = selectedTags.count > 3 ? " 等 \(selectedTags.count) 项" : "（共 \(selectedTags.count) 项）"
+            headerBar.updateActiveStatusText("\(viewModel.selectedStyle.displayName) · \(previewTags)\(suffix)")
         } else {
-            headerBar.updateActiveStatusText("\(viewModel.selectedStyle.displayName) · \(firstTitle)")
+            headerBar.updateActiveStatusText("\(viewModel.selectedStyle.displayName) · \(selectedTags[0])")
         }
     }
 
@@ -284,8 +292,8 @@ public final class THLTVTopShelfViewController: UIViewController {
     private func presentRemoteURLAlert(kind: THLTVTopShelfMediaKind) {
         let isVideo = (kind == .video)
         let alert = UIAlertController(
-            title: isVideo ? "添加网络视频轮播" : "添加网络图片横幅",
-            message: isVideo ? "输入 MP4 / HLS 视频链接（可选封面图）" : "输入 HTTP / HTTPS 图片链接",
+            title: isVideo ? "添加网络视频" : "添加网络图片",
+            message: isVideo ? "输入 MP4 / HLS 视频链接（封面图可选）" : "输入 HTTP / HTTPS 图片链接",
             preferredStyle: .alert
         )
         alert.addTextField { field in
@@ -330,22 +338,22 @@ public final class THLTVTopShelfViewController: UIViewController {
         let needsAppGroupNotice = isLocalUploadedVideo && !viewModel.mediaStore.hasAppGroupContainer
         let alertMessage: String
         if needsAppGroupNotice {
-            alertMessage = "提示：未配置 App Group 时真机桌面仅展示视频封面图；如需真机桌面播放请使用 HTTP/HTTPS 视频链接或开启 App Group。"
+            alertMessage = "提示：本地上传的视频在电视桌面会显示其封面画面；如需在电视桌面直接播放动态视频，请使用「填视频链接」或内置动态视频。"
         } else if isVideo {
-            alertMessage = "视频轮播媒体（自动使用全屏轮播样式播放）"
+            alertMessage = "自定义视频（自动使用全屏轮播样式播放）"
         } else {
-            alertMessage = "自定义图片媒体"
+            alertMessage = "自定义图片"
         }
         let alert = UIAlertController(
             title: item.title,
             message: alertMessage,
             preferredStyle: .actionSheet
         )
-        let singleTitle = isVideo ? "设为全屏视频轮播（仅此项）" : "设为当前 Top Shelf 封面"
+        let singleTitle = isVideo ? "单独设为全屏视频轮播" : "单独设为桌面封面"
         alert.addAction(UIAlertAction(title: singleTitle, style: .default) { [weak self] _ in
             self?.viewModel.selectSingleItemAndSave(item, preferStyle: isVideo ? .carousel : nil)
         })
-        alert.addAction(UIAlertAction(title: "加入全屏多图/视频轮播", style: .default) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: "添加到多图 / 视频轮播", style: .default) { [weak self] _ in
             self?.viewModel.addToCarouselAndSave(item)
         })
         alert.addAction(UIAlertAction(title: "删除该媒体", style: .destructive) { [weak self] _ in
@@ -392,6 +400,7 @@ extension THLTVTopShelfViewController: UICollectionViewDataSource, UICollectionV
         let order = viewModel.selectionOrder(for: item.id)
         cell.configure(
             item: item,
+            indexNumber: indexPath.item + 1,
             isSelected: order != nil,
             selectionOrder: order,
             localImageURL: viewModel.localPreviewImageURL(for: item),

@@ -5,7 +5,7 @@ import Foundation
 public final class THLTVTopShelfProductAssetsCatalog {
     public init() {}
 
-    /// Returns all 19 bundled real Top Shelf items from the Product collection.
+    /// Returns all 25 bundled real Top Shelf items (19 THL Product + 6 curated multi-theme artworks).
     public func items(urlScheme: String? = nil) -> [THLTVTopShelfItem] {
         return [
             makeBundledItem(
@@ -215,6 +215,72 @@ public final class THLTVTopShelfProductAssetsCatalog {
                 fileName: "ts_thlreel.jpg",
                 artworkStyle: .cyberNeon,
                 symbolName: "play.rectangle.fill",
+                urlScheme: urlScheme
+            ),
+            makeBundledItem(
+                id: "theme.gold_cinema",
+                title: "黑金丝绸流光",
+                subtitle: "曜石黑与香槟金丝绒曲面光影壁纸",
+                badge: "黑金",
+                category: "精选主题",
+                fileName: "ts_thlgold_cinema.jpg",
+                artworkStyle: .goldenStage,
+                symbolName: "crown.fill",
+                urlScheme: urlScheme
+            ),
+            makeBundledItem(
+                id: "theme.morandi",
+                title: "建筑斜阳质感",
+                subtitle: "清水混凝土与午后金色斜阳摄影壁纸",
+                badge: "建筑",
+                category: "精选主题",
+                fileName: "ts_thlmorandi.jpg",
+                artworkStyle: .minimalGeo,
+                symbolName: "sun.max.fill",
+                urlScheme: urlScheme
+            ),
+            makeBundledItem(
+                id: "theme.pixel_retro",
+                title: "极光液态玻璃",
+                subtitle: "3D 蓝紫翡翠液态玻璃极光波浪壁纸",
+                badge: "极光",
+                category: "精选主题",
+                fileName: "ts_thlpixel_retro.jpg",
+                artworkStyle: .arcadePulse,
+                symbolName: "sparkles",
+                urlScheme: urlScheme
+            ),
+            makeBundledItem(
+                id: "theme.ink_wash",
+                title: "水墨云海烟岚",
+                subtitle: "淡墨远山层峦与晨雾宣纸意境壁纸",
+                badge: "水墨",
+                category: "精选主题",
+                fileName: "ts_thlink_wash.jpg",
+                artworkStyle: .warmLounge,
+                symbolName: "cloud.fog.fill",
+                urlScheme: urlScheme
+            ),
+            makeBundledItem(
+                id: "theme.cosmos",
+                title: "冰川深海丝绸",
+                subtitle: "冰川极光与深海幽蓝丝绸曲面壁纸",
+                badge: "冰川",
+                category: "精选主题",
+                fileName: "ts_thlclock_flip.jpg",
+                artworkStyle: .midnightStar,
+                symbolName: "snowflake",
+                urlScheme: urlScheme
+            ),
+            makeBundledItem(
+                id: "theme.sunset_horizon",
+                title: "日落熔金沙丘",
+                subtitle: "暮光暖橙与金色沙漠沙丘曲线光影",
+                badge: "落日",
+                category: "精选主题",
+                fileName: "ts_thlclock_dial_horizon.jpg",
+                artworkStyle: .warmLounge,
+                symbolName: "sun.horizon.fill",
                 urlScheme: urlScheme
             )
         ]

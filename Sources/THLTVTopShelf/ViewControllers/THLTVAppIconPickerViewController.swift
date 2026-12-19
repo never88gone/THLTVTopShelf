@@ -79,8 +79,11 @@ public final class THLTVAppIconPickerViewController: UIViewController {
     }
 
     private func refreshUI() {
-        let activeOption = viewModel.iconOptions.first { $0.id == viewModel.selectedIconID }
-        headerBar.updateActiveStatusText(activeOption?.title ?? "默认图标")
+        if let idx = viewModel.iconOptions.firstIndex(where: { $0.id == viewModel.selectedIconID }) {
+            headerBar.updateActiveStatusText(String(format: "图标 #%02d", idx + 1))
+        } else {
+            headerBar.updateActiveStatusText("默认图标")
+        }
         collectionView.reloadData()
     }
 }
@@ -106,6 +109,7 @@ extension THLTVAppIconPickerViewController: UICollectionViewDataSource, UICollec
         let option = viewModel.iconOptions[indexPath.item]
         cell.configure(
             option: option,
+            indexNumber: indexPath.item + 1,
             isSelected: viewModel.selectedIconID == option.id,
             theme: theme
         )
