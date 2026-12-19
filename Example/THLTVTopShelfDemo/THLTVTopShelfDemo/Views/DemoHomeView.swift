@@ -97,7 +97,7 @@ struct DemoHomeView: View {
 
     private var headerSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("THLTVTopShelf 演示中心")
+            Text("糖葫芦桌面主题中心")
                 .font(.system(size: 52, weight: .heavy))
                 .foregroundColor(selectedThemePreset.swiftUIPrimaryText)
 
@@ -196,7 +196,7 @@ struct DemoHomeView: View {
 
     private var themeSelectorSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("外部传入主题色测试（保持与主 App 一致）")
+            Text("界面主题配色")
                 .font(.system(size: 28, weight: .bold))
                 .foregroundColor(selectedThemePreset.swiftUIPrimaryText)
 
@@ -237,7 +237,7 @@ struct DemoHomeView: View {
     private var versionFooter: some View {
         let shortVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
         let buildNumber = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "-"
-        return Text("当前版本：v\(shortVersion) (\(buildNumber))  ·  TestFlight 公开测试版")
+        return Text("当前版本：v\(shortVersion) (\(buildNumber))")
             .font(.system(size: 20, weight: .medium))
             .foregroundColor(selectedThemePreset.swiftUISecondaryText)
     }
