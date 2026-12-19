@@ -67,6 +67,12 @@ final class THLTVTopShelfViewModelTests: XCTestCase {
 
         let trimmed = viewModel.keepOnlyFirstSelected()
         XCTAssertEqual(trimmed.selectedItems.count, 1)
+
+        let sampleSelection = viewModel.addBundledSampleVideoCarousel()
+        XCTAssertEqual(sampleSelection.style, .carousel)
+        XCTAssertTrue(sampleSelection.selectedItems.contains { $0.bundledVideoName == "ts_sample_video.mp4" })
+        let builder = THLTVTopShelfContentBuilder(storageKey: storageKey)
+        XCTAssertNotNil(builder.buildContent(from: sampleSelection))
     }
 
     func testSelectAppOriginalAndSaveSwitchesMode() {

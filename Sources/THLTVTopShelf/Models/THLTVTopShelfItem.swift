@@ -11,6 +11,7 @@ public struct THLTVTopShelfItem: Codable, Identifiable, Hashable, Sendable {
     public var imageURLString: String?
     public var videoURLString: String?
     public var bundledImageName: String?
+    public var bundledVideoName: String?
     public var cachedImageFileName: String?
     public var cachedVideoFileName: String?
     public var artworkStyle: THLTVTopShelfArtworkStyle?
@@ -29,6 +30,7 @@ public struct THLTVTopShelfItem: Codable, Identifiable, Hashable, Sendable {
         imageURLString: String? = nil,
         videoURLString: String? = nil,
         bundledImageName: String? = nil,
+        bundledVideoName: String? = nil,
         cachedImageFileName: String? = nil,
         cachedVideoFileName: String? = nil,
         artworkStyle: THLTVTopShelfArtworkStyle? = .auroraCinema,
@@ -46,6 +48,7 @@ public struct THLTVTopShelfItem: Codable, Identifiable, Hashable, Sendable {
         self.imageURLString = imageURLString
         self.videoURLString = videoURLString
         self.bundledImageName = bundledImageName
+        self.bundledVideoName = bundledVideoName
         self.cachedImageFileName = cachedImageFileName
         self.cachedVideoFileName = cachedVideoFileName
         self.artworkStyle = artworkStyle
@@ -65,6 +68,7 @@ public struct THLTVTopShelfItem: Codable, Identifiable, Hashable, Sendable {
         case imageURLString
         case videoURLString
         case bundledImageName
+        case bundledVideoName
         case cachedImageFileName
         case cachedVideoFileName
         case artworkStyle
@@ -85,6 +89,7 @@ public struct THLTVTopShelfItem: Codable, Identifiable, Hashable, Sendable {
         self.imageURLString = try container.decodeIfPresent(String.self, forKey: .imageURLString)
         self.videoURLString = try container.decodeIfPresent(String.self, forKey: .videoURLString)
         self.bundledImageName = try container.decodeIfPresent(String.self, forKey: .bundledImageName)
+        self.bundledVideoName = try container.decodeIfPresent(String.self, forKey: .bundledVideoName)
         self.cachedImageFileName = try container.decodeIfPresent(String.self, forKey: .cachedImageFileName)
         self.cachedVideoFileName = try container.decodeIfPresent(String.self, forKey: .cachedVideoFileName)
         self.artworkStyle = try container.decodeIfPresent(THLTVTopShelfArtworkStyle.self, forKey: .artworkStyle)
@@ -94,7 +99,9 @@ public struct THLTVTopShelfItem: Codable, Identifiable, Hashable, Sendable {
         self.isBuiltIn = try container.decodeIfPresent(Bool.self, forKey: .isBuiltIn) ?? false
         if let decodedKind {
             self.mediaKind = decodedKind
-        } else if (self.videoURLString?.isEmpty == false) || (self.cachedVideoFileName?.isEmpty == false) {
+        } else if (self.videoURLString?.isEmpty == false)
+                    || (self.cachedVideoFileName?.isEmpty == false)
+                    || (self.bundledVideoName?.isEmpty == false) {
             self.mediaKind = .video
         } else {
             self.mediaKind = .image

@@ -219,6 +219,27 @@ public final class THLTVTopShelfPickerViewModel {
         return saveCurrentSelection(message: "已将「\(item.title)」加入全屏轮播（共 \(selectedOrderItems.count) 项）")
     }
 
+    /// Creates and activates a built-in bundled MP4 sample video item guaranteed to play offline.
+    @discardableResult
+    public func addBundledSampleVideoCarousel() -> THLTVTopShelfSelection {
+        let sampleItem = THLTVTopShelfItem(
+            id: "builtin.sample.video",
+            title: "糖葫芦流光动态视频",
+            subtitle: "内置 MP4 动态轮播片花（离线免网络即时播放）",
+            badge: "视频轮播",
+            category: "精选视频",
+            mediaKind: .video,
+            bundledImageName: "ts_full_thlglass.jpg",
+            bundledVideoName: "ts_sample_video.mp4",
+            artworkStyle: .cyberNeon,
+            symbolName: "play.rectangle.fill",
+            deepLinkPath: "sample/video",
+            playActionPath: "play/sample_video",
+            isBuiltIn: true
+        )
+        return addToCarouselAndSave(sampleItem)
+    }
+
     /// Trims multi-item selection back to the first selected item.
     @discardableResult
     public func keepOnlyFirstSelected() -> THLTVTopShelfSelection {

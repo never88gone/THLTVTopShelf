@@ -70,11 +70,11 @@ public final class THLTVTopShelfUploadPanelView: UIView, UICollectionViewDataSou
         }
 
         if hasAppGroupContainer {
-            capabilityLabel.text = "已开启共享容器：支持手机扫码上传本地图片与 MP4/MOV 视频。"
+            capabilityLabel.text = "已开启共享容器：支持扫码上传本地图片与 MP4/MOV 视频并直接在桌面播放。"
             capabilityLabel.textColor = theme.successColor
         } else {
-            capabilityLabel.text = "已启用 Keychain 跨进程同步：支持扫码上传图片及 8MB 内短视频，或推送网络直链。"
-            capabilityLabel.textColor = theme.successColor
+            capabilityLabel.text = "未开启 App Group：上传图片可在桌面全屏显示；本地视频仅展示封面，播视频请用「添加视频链接」或开启 App Group。"
+            capabilityLabel.textColor = theme.warningTextColor
         }
 
         emptyHintLabel.isHidden = !items.isEmpty

@@ -321,23 +321,24 @@ public final class THLTVTopShelfViewController: UIViewController {
     }
 
     private func importSampleVideoCarousel() {
-        let sampleVideoURL = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
-        let samplePosterURL = "https://raw.githubusercontent.com/never88gone/THLTVTopShelf/main/Sources/THLTVTopShelf/Resources/TopShelfImages/ts_full_thlglass.jpg"
-        if let added = viewModel.addRemoteMedia(
-            kind: .video,
-            mediaURL: sampleVideoURL,
-            posterURL: samplePosterURL,
-            title: "示例全屏视频轮播"
-        ) {
-            viewModel.addToCarouselAndSave(added)
-        }
+        viewModel.addBundledSampleVideoCarousel()
     }
 
     private func presentUploadedItemActions(_ item: THLTVTopShelfItem) {
         let isVideo = (item.mediaKind == .video)
+        let isLocalUploadedVideo = isVideo && !(item.cachedVideoFileName?.isEmpty ?? true) && (item.videoURLString?.isEmpty ?? true)
+        let needsAppGroupNotice = isLocalUploadedVideo && !viewModel.mediaStore.hasAppGroupContainer
+        let alertMessage: String
+        if needsAppGroupNotice {
+            alertMessage = "提示：未配置 App Group 时真机桌面仅展示视频封面图；如需真机桌面播放请使用 HTTP/HTTPS 视频链接或开启 App Group。"
+        } else if isVideo {
+            alertMessage = "视频轮播媒体（自动使用全屏轮播样式播放）"
+        } else {
+            alertMessage = "自定义图片媒体"
+        }
         let alert = UIAlertController(
             title: item.title,
-            message: isVideo ? "视频轮播媒体（自动使用全屏轮播样式播放）" : "自定义图片媒体",
+            message: alertMessage,
             preferredStyle: .actionSheet
         )
         let singleTitle = isVideo ? "设为全屏视频轮播（仅此项）" : "设为当前 Top Shelf 封面"

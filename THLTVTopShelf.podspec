@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'THLTVTopShelf'
-  s.version          = '2.1.4'
+  s.version          = '2.1.5'
   s.summary          = 'A reusable tvOS Top Shelf picker, themeable configurator, built-in catalog, and Extension content provider.'
   s.description      = <<-DESC
     THLTVTopShelf provides a complete, themeable tvOS Top Shelf picker UI (UIKit + SwiftUI),

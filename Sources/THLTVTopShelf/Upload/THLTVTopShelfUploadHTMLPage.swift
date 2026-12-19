@@ -4,8 +4,8 @@ import Foundation
 enum THLTVTopShelfUploadHTMLPage {
     static func render(appName: String, supportsLocalFiles: Bool) -> String {
         let noticeText = supportsLocalFiles
-            ? "已启用共享容器：支持无限大小图片与 MP4/MOV 视频直接写入 Apple TV。"
-            : "已启用 Keychain 跨进程同步：图片（自动压缩至 1080p）与 8MB 以内短视频可直接上传生效；大视频可使用网络 URL。"
+            ? "已启用共享容器：支持图片与 MP4/MOV 视频直接写入 Apple TV 并在桌面全屏播放。"
+            : "当前未配置 App Group：上传图片可直接全屏展示；本地上传视频受 tvOS 沙盒限制仅展示封面图，桌面播放视频请使用下方第 3 项推送 HTTP/HTTPS 视频直链。"
 
         return """
         <!doctype html>

@@ -209,6 +209,10 @@ public final class THLTVTopShelfStorage {
            let url = URL(string: rawVideo) {
             return url
         }
+        if let bundledVideo = item.bundledVideoName, !bundledVideo.isEmpty,
+           let bundleURL = THLTVTopShelfResourceBundle.shared.videoURL(named: bundledVideo) {
+            return bundleURL
+        }
         if let cachedVideo = item.cachedVideoFileName {
             if mediaStore.hasAppGroupContainer,
                let fileURL = mediaStore.fileURL(for: cachedVideo) {
