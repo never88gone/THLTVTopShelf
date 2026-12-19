@@ -16,25 +16,34 @@ public final class THLTVTopShelfUploadServer {
 
     private let appName: String
     private let supportsLocalFiles: Bool
+    private let preferredPort: UInt16
     private let queue = DispatchQueue(label: "com.thl.tvtopshelf.uploadserver")
     private var listener: NWListener?
 
-    public init(appName: String, supportsLocalFiles: Bool) {
+    public init(appName: String, supportsLocalFiles: Bool, preferredPort: UInt16 = 48292) {
         self.appName = appName
         self.supportsLocalFiles = supportsLocalFiles
+        self.preferredPort = preferredPort
     }
 
     deinit {
         stop()
     }
 
-    /// Starts the HTTP upload server on an available LAN port.
+    /// Starts the HTTP upload server on the preferred LAN port (falling back to any port if busy).
     @discardableResult
     public func start() -> String? {
         stop()
+        if let bound = startListener(port: NWEndpoint.Port(rawValue: preferredPort) ?? .any) {
+            return bound
+        }
+        return startListener(port: .any)
+    }
+
+    private func startListener(port targetPort: NWEndpoint.Port) -> String? {
         let parameters = NWParameters.tcp
         parameters.allowLocalEndpointReuse = true
-        guard let nwListener = try? NWListener(using: parameters, on: .any) else {
+        guard let nwListener = try? NWListener(using: parameters, on: targetPort) else {
             return nil
         }
 

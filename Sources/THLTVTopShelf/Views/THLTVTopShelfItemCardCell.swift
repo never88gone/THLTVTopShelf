@@ -61,16 +61,17 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         titleLabel.text = item.title
         subtitleLabel.text = item.subtitle
 
-        let tagText = item.badge ?? item.category
-        categoryLabel.text = tagText
-        categoryBadgeView.isHidden = tagText.isEmpty
-
+        let tagText: String
         if item.mediaKind == .video {
-            mediaBadgeLabel.text = "视频轮播"
+            tagText = item.category
+            mediaBadgeLabel.text = "▶ 视频轮播"
             mediaBadgeView.isHidden = false
         } else {
+            tagText = item.badge ?? item.category
             mediaBadgeView.isHidden = true
         }
+        categoryLabel.text = tagText
+        categoryBadgeView.isHidden = tagText.isEmpty
 
         if let selectionOrder, selectionOrder > 0 {
             orderBadgeLabel.text = "\(selectionOrder)"

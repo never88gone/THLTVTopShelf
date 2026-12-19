@@ -14,6 +14,7 @@ public final class THLTVTopShelfConfiguration {
     public let defaultSectionTitle: String
     public let defaultStyle: THLTVTopShelfStyle
     public let defaultImageShape: THLTVTopShelfImageShape
+    public let initialTab: THLTVTopShelfTab?
     public let theme: THLTVTopShelfTheme
     public let originalTopShelfPreviewImageName: String?
     public let customItems: [THLTVTopShelfItem]
@@ -37,6 +38,7 @@ public final class THLTVTopShelfConfiguration {
         defaultSectionTitle: String = "精选推荐",
         defaultStyle: THLTVTopShelfStyle = .carousel,
         defaultImageShape: THLTVTopShelfImageShape = .hdtv,
+        initialTab: THLTVTopShelfTab? = nil,
         theme: THLTVTopShelfTheme = .darkDefault,
         originalTopShelfPreviewImageName: String? = nil,
         customItems: [THLTVTopShelfItem] = [],
@@ -59,6 +61,7 @@ public final class THLTVTopShelfConfiguration {
         self.defaultSectionTitle = defaultSectionTitle
         self.defaultStyle = defaultStyle
         self.defaultImageShape = defaultImageShape
+        self.initialTab = initialTab
         self.theme = theme
         self.originalTopShelfPreviewImageName = originalTopShelfPreviewImageName
         self.customItems = customItems

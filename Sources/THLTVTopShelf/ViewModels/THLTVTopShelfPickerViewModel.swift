@@ -55,6 +55,14 @@ public final class THLTVTopShelfPickerViewModel {
 
         reloadCatalogItems()
         loadInitialSelection()
+        if let initialTab = configuration.initialTab {
+            switch initialTab {
+            case .upload:
+                activeTab = .upload
+            case .carousel, .inset, .sectioned, .appOriginal:
+                _ = switchTab(initialTab)
+            }
+        }
     }
 
     /// Switches the top tab and immediately persists style updates for style tabs.

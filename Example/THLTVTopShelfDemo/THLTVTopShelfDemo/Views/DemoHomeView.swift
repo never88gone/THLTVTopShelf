@@ -20,6 +20,23 @@ struct DemoHomeView: View {
         THLTVAppIconBuiltInCatalog.builtInDemoOptions()
     }
 
+    private var requestedInitialTab: THLTVTopShelfTab? {
+        for arg in ProcessInfo.processInfo.arguments {
+            if arg.hasPrefix("--topshelf-tab=") {
+                let raw = String(arg.dropFirst("--topshelf-tab=".count))
+                switch raw {
+                case "carousel": return .carousel
+                case "inset": return .inset
+                case "sectioned": return .sectioned
+                case "upload": return .upload
+                case "appOriginal": return .appOriginal
+                default: break
+                }
+            }
+        }
+        return nil
+    }
+
     private var pickerConfiguration: THLTVTopShelfConfiguration {
         THLTVTopShelfConfiguration(
             appGroupIdentifier: appGroupIdentifier,
@@ -32,6 +49,7 @@ struct DemoHomeView: View {
             appIconPageSubtitle: "点击任意图标即可立即更换并保存桌面应用图标",
             defaultSectionTitle: "糖葫芦精选",
             defaultStyle: .carousel,
+            initialTab: requestedInitialTab,
             theme: selectedThemePreset.theme,
             originalTopShelfPreviewImageName: "OriginalTopShelfPreview",
             includeBuiltInPresets: true,
