@@ -127,7 +127,7 @@ struct DemoHomeView: View {
             entryCardButton(
                 symbol: "sparkles.tv.fill",
                 title: "2. 自定义桌面 Top Shelf",
-                subtitle: "支持全屏切换、卡片切换、分栏切换三种轮播样式，以及手机扫码传图传视频",
+                subtitle: "支持全屏切换、卡片切换、分栏切换三种轮播样式，以及扫码传图与视频链接轮播",
                 statusText: "当前：\(currentTopShelfSummary)"
             ) {
                 isTopShelfPickerPresented = true

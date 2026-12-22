@@ -257,9 +257,6 @@ public final class THLTVTopShelfViewController: UIViewController {
             server.onImageUploaded = { [weak self] data, fileName, title in
                 self?.viewModel.handleUploadedImage(data: data, fileName: fileName, title: title)
             }
-            server.onVideoUploaded = { [weak self] tempURL, fileName, title in
-                self?.viewModel.handleUploadedVideo(tempFileURL: tempURL, fileName: fileName, title: title)
-            }
             server.onRemoteURLSubmitted = { [weak self] kind, mediaURL, posterURL, title in
                 self?.viewModel.addRemoteMedia(kind: kind, mediaURL: mediaURL, posterURL: posterURL, title: title)
             }
@@ -371,16 +368,9 @@ public final class THLTVTopShelfViewController: UIViewController {
 
     private func presentUploadedItemActions(_ item: THLTVTopShelfItem) {
         let isVideo = (item.mediaKind == .video)
-        let isLocalUploadedVideo = isVideo && !(item.cachedVideoFileName?.isEmpty ?? true) && (item.videoURLString?.isEmpty ?? true)
-        let needsAppGroupNotice = isLocalUploadedVideo && !viewModel.mediaStore.hasAppGroupContainer
-        let alertMessage: String
-        if needsAppGroupNotice {
-            alertMessage = "提示：本地上传的视频在电视桌面会显示其封面画面；如需在电视桌面直接播放动态视频，请使用「填视频链接」或内置动态视频。"
-        } else if isVideo {
-            alertMessage = "自定义视频（自动使用全屏轮播样式播放）"
-        } else {
-            alertMessage = "自定义图片"
-        }
+        let alertMessage = isVideo
+            ? "动态视频（自动使用全屏轮播样式播放）"
+            : "自定义图片"
         let alert = UIAlertController(
             title: item.title,
             message: alertMessage,

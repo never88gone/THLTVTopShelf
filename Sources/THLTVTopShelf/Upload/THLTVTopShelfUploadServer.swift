@@ -259,37 +259,12 @@ public final class THLTVTopShelfUploadServer {
         }
 
         if path == "/upload/video" {
-            let videoTempURL = FileManager.default.temporaryDirectory
-                .appendingPathComponent("thl_video_\(UUID().uuidString).mp4")
-            do {
-                try Data(mappedBody[fileRange]).write(to: videoTempURL, options: .atomic)
-            } catch {
-                sendJSON(status: "500 Internal Server Error", ok: false, message: "视频写入失败", connection: connection)
-                return
-            }
-
-            let saveBlock: (_ finalURL: URL, _ extraCleanup: URL?) -> Void = { [weak self] finalURL, extraCleanup in
-                DispatchQueue.main.async {
-                    defer {
-                        try? FileManager.default.removeItem(at: videoTempURL)
-                        if let extraCleanup {
-                            try? FileManager.default.removeItem(at: extraCleanup)
-                        }
-                    }
-                    let saved = self?.onVideoUploaded?(finalURL, parsed.fileName, title)
-                    let ok = saved != nil
-                    let msg = ok ? "视频上传成功，已生成封面并加入轮播媒体库！" : "视频保存失败（请尝试 8MB 内 MP4 视频或改用视频链接）"
-                    self?.sendJSON(status: ok ? "200 OK" : "422 Unprocessable Entity", ok: ok, message: msg, connection: connection)
-                }
-            }
-
-            if supportsLocalFiles {
-                saveBlock(videoTempURL, nil)
-            } else {
-                THLTVTopShelfVideoTranscoder.prepareCompactVideoIfNeeded(sourceURL: videoTempURL) { finalURL, cleanupURL in
-                    saveBlock(finalURL, cleanupURL)
-                }
-            }
+            sendJSON(
+                status: "410 Gone",
+                ok: false,
+                message: "暂不支持直接上传本地视频文件，请改用「推送网络视频直链」",
+                connection: connection
+            )
             return
         }
 

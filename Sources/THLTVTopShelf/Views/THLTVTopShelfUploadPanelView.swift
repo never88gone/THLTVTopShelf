@@ -69,13 +69,9 @@ public final class THLTVTopShelfUploadPanelView: UIView, UICollectionViewDataSou
             qrImageView.image = nil
         }
 
-        if hasAppGroupContainer {
-            capabilityLabel.text = "支持本地视频直播：上传的照片与 MP4 视频均可在电视桌面全屏播放。"
-            capabilityLabel.textColor = theme.successColor
-        } else {
-            capabilityLabel.text = "照片上传后可直接在桌面轮播；本地视频仅显示封面，播视频请用「填视频链接」或「试用内置动态视频」。"
-            capabilityLabel.textColor = theme.warningTextColor
-        }
+        _ = hasAppGroupContainer
+        capabilityLabel.text = "上传的照片与网络视频链接均可在电视桌面直接展示及轮播（暂不支持直接上传本地 MP4 文件）。"
+        capabilityLabel.textColor = theme.secondaryTextColor
 
         emptyHintLabel.isHidden = !items.isEmpty
         collectionView.reloadData()
@@ -157,7 +153,7 @@ public final class THLTVTopShelfUploadPanelView: UIView, UICollectionViewDataSou
         serverURLLabel.minimumScaleFactor = 0.72
 
         guideLabel.translatesAutoresizingMaskIntoConstraints = false
-        guideLabel.text = "手机连接同一 Wi-Fi，用相机扫码或浏览器打开上方网址，即可向电视发送照片或视频。"
+        guideLabel.text = "手机连接同一 Wi-Fi，用相机扫码或浏览器打开上方网址，即可上传照片或推送视频链接。"
         guideLabel.font = UIFont.systemFont(ofSize: 20, weight: .regular)
         guideLabel.textColor = theme.secondaryTextColor
         guideLabel.numberOfLines = 3
@@ -176,7 +172,7 @@ public final class THLTVTopShelfUploadPanelView: UIView, UICollectionViewDataSou
         rightHeaderLabel.textColor = theme.primaryTextColor
 
         emptyHintLabel.translatesAutoresizingMaskIntoConstraints = false
-        emptyHintLabel.text = "还没有自己添加的图片或视频。\n用手机扫描左侧二维码上传，或点顶部「填图片链接」「填视频链接」「试用内置动态视频」。"
+        emptyHintLabel.text = "还没有自己添加的图片或视频。\n用手机扫描左侧二维码上传照片，或点顶部「填图片链接」「填视频链接」「试用内置动态视频」。"
         emptyHintLabel.font = UIFont.systemFont(ofSize: 22, weight: .medium)
         emptyHintLabel.textColor = theme.secondaryTextColor
         emptyHintLabel.textAlignment = .center

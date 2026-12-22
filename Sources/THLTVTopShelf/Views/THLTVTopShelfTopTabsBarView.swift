@@ -203,7 +203,7 @@ public final class THLTVTopShelfTopTabsBarView: UIView {
             subControlRow.addArrangedSubview(imgBtn)
             subControlRow.addArrangedSubview(vidBtn)
             subControlRow.addArrangedSubview(sampleBtn)
-            infoLabel.text = "手机扫码传照片/视频，或直接填入网络链接"
+            infoLabel.text = "手机扫码传照片，或直接填入图片 / 视频链接"
 
         case .appOriginal:
             let restoreBtn = THLTVTopShelfOptionChipButton(

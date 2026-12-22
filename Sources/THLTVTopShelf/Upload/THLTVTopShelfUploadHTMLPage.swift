@@ -3,9 +3,8 @@ import Foundation
 /// Generates the responsive mobile-friendly HTML page served by THLTVTopShelfUploadServer.
 enum THLTVTopShelfUploadHTMLPage {
     static func render(appName: String, supportsLocalFiles: Bool) -> String {
-        let noticeText = supportsLocalFiles
-            ? "已启用共享存储：上传的照片与 MP4/MOV 视频均可直接在电视桌面全屏轮播。"
-            : "说明：本地上传照片可直接在电视桌面轮播；本地视频受苹果桌面权限限制仅展示封面，若需桌面播放视频请使用下方第 3 项推送网络视频链接。"
+        _ = supportsLocalFiles
+        let noticeText = "支持上传照片作为桌面背景，或推送网络图片 / MP4 / HLS 视频链接并在电视桌面直接播放（暂不支持本地 MP4 文件直接上传）。"
 
         return """
         <!doctype html>
@@ -13,7 +12,7 @@ enum THLTVTopShelfUploadHTMLPage {
         <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
-          <title>\(escapeHTML(appName)) · 手机传图/视频到电视</title>
+          <title>\(escapeHTML(appName)) · 手机传图 / 推链接到电视</title>
           <style>
             :root { color-scheme: dark; }
             body {
@@ -51,7 +50,7 @@ enum THLTVTopShelfUploadHTMLPage {
         <body>
           <div class="wrap">
             <div class="card">
-              <h1>\(escapeHTML(appName)) · 传图 / 传视频到电视</h1>
+              <h1>\(escapeHTML(appName)) · 传图 / 推链接到电视</h1>
               <p class="sub">\(escapeHTML(noticeText))</p>
             </div>
 
@@ -66,17 +65,7 @@ enum THLTVTopShelfUploadHTMLPage {
             </div>
 
             <div class="card">
-              <h2>2. 上传视频成为轮播图</h2>
-              <label>视频标题（可选）</label>
-              <input id="vidTitle" type="text" placeholder="例如：电影预告片轮播" />
-              <label>选择视频文件（MP4 / MOV / M4V）</label>
-              <input id="vidFile" type="file" accept="video/mp4,video/quicktime,video/x-m4v,video/*" />
-              <button onclick="uploadFile('/upload/video', 'vidFile', 'vidTitle', 'vidStatus')">上传视频到 TV</button>
-              <div id="vidStatus" class="status"></div>
-            </div>
-
-            <div class="card">
-              <h2>3. 推送网络图片或视频直链</h2>
+              <h2>2. 推送网络图片或视频直链</h2>
               <label>媒体类型</label>
               <select id="urlKind">
                 <option value="image">网络图片直链 (HTTP/HTTPS)</option>

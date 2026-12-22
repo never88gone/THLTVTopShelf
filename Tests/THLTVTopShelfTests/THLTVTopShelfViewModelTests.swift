@@ -198,6 +198,17 @@ final class THLTVTopShelfViewModelTests: XCTestCase {
         XCTAssertEqual((resp as? HTTPURLResponse)?.statusCode, 200)
         try await Task.sleep(nanoseconds: 250_000_000)
 
+        var videoReq = URLRequest(url: URL(string: "http://127.0.0.1:\(server.port)/upload/video")!)
+        videoReq.httpMethod = "POST"
+        videoReq.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        videoReq.httpBody = body
+        let (_, videoResp) = try await URLSession.shared.data(for: videoReq)
+        XCTAssertEqual((videoResp as? HTTPURLResponse)?.statusCode, 410)
+
+        let htmlResp = try await URLSession.shared.data(from: URL(string: "http://127.0.0.1:\(server.port)/")!)
+        let htmlText = String(data: htmlResp.0, encoding: .utf8) ?? ""
+        XCTAssertFalse(htmlText.contains("/upload/video"))
+
         let saved = try XCTUnwrap(uploadedItem)
         XCTAssertEqual(saved.title, "测试上传封面")
         XCTAssertNotNil(saved.cachedImageFileName)

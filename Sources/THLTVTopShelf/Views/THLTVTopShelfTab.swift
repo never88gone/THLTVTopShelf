@@ -23,7 +23,7 @@ public enum THLTVTopShelfTab: Int, CaseIterable, Sendable {
         case .sectioned:
             return "分栏切换"
         case .upload:
-            return "传图 / 传视频"
+            return "传图 / 链接"
         case .appOriginal:
             return "恢复默认"
         }

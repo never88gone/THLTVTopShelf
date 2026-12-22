@@ -43,7 +43,7 @@
 		<true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>用于在局域网内接收手机或电脑扫码上传的 Top Shelf 图片与视频</string>
+	<string>用于在局域网内接收手机或电脑扫码上传的 Top Shelf 图片与媒体链接</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
 		<string>arm64</string>
