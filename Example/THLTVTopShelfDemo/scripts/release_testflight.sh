@@ -2,12 +2,12 @@
 set -euo pipefail
 
 # One-click tvOS Demo build, sign, upload, and TestFlight public group release script.
-# Version stays fixed at 1.0.0; Build Number is generated dynamically as YYYYMMDDHHMMSS.
+# Version stays fixed at 1.0.1; Build Number is generated dynamically as YYYYMMDDHHMMSS.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEMO_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-MARKETING_VERSION="1.0.0"
+MARKETING_VERSION="1.0.1"
 BUILD_NUMBER="$(date +%Y%m%d%H%M%S)"
 ARCHIVE_PATH="/tmp/THLTVTopShelfDemo_${BUILD_NUMBER}.xcarchive"
 EXPORT_PATH="/tmp/THLTVTopShelfDemoExport_${BUILD_NUMBER}"

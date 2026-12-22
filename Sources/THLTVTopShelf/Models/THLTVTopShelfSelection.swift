@@ -9,6 +9,7 @@ public struct THLTVTopShelfSelection: Codable, Equatable, Sendable {
     public var selectedItems: [THLTVTopShelfItem]
     public var selectedPresetID: String?
     public var carouselMode: THLTVTopShelfCarouselMode
+    public var sectionGroupingEnabled: Bool
     public var entryConfig: THLTVTopShelfEntryConfig
     public var updatedAt: Date
 
@@ -20,6 +21,7 @@ public struct THLTVTopShelfSelection: Codable, Equatable, Sendable {
         selectedItems: [THLTVTopShelfItem] = [],
         selectedPresetID: String? = nil,
         carouselMode: THLTVTopShelfCarouselMode = .pure,
+        sectionGroupingEnabled: Bool = false,
         entryConfig: THLTVTopShelfEntryConfig = THLTVTopShelfEntryConfig(),
         updatedAt: Date = Date()
     ) {
@@ -30,6 +32,7 @@ public struct THLTVTopShelfSelection: Codable, Equatable, Sendable {
         self.selectedItems = selectedItems
         self.selectedPresetID = selectedPresetID
         self.carouselMode = carouselMode
+        self.sectionGroupingEnabled = sectionGroupingEnabled
         self.entryConfig = entryConfig
         self.updatedAt = updatedAt
     }
@@ -42,6 +45,7 @@ public struct THLTVTopShelfSelection: Codable, Equatable, Sendable {
         case selectedItems
         case selectedPresetID
         case carouselMode
+        case sectionGroupingEnabled
         case entryConfig
         case updatedAt
     }
@@ -55,6 +59,7 @@ public struct THLTVTopShelfSelection: Codable, Equatable, Sendable {
         self.selectedItems = try container.decodeIfPresent([THLTVTopShelfItem].self, forKey: .selectedItems) ?? []
         self.selectedPresetID = try container.decodeIfPresent(String.self, forKey: .selectedPresetID)
         self.carouselMode = try container.decodeIfPresent(THLTVTopShelfCarouselMode.self, forKey: .carouselMode) ?? .pure
+        self.sectionGroupingEnabled = try container.decodeIfPresent(Bool.self, forKey: .sectionGroupingEnabled) ?? false
         self.entryConfig = try container.decodeIfPresent(THLTVTopShelfEntryConfig.self, forKey: .entryConfig) ?? THLTVTopShelfEntryConfig()
         self.updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date()
     }

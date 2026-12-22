@@ -7,9 +7,12 @@ public final class THLTVTopShelfViewController: UIViewController {
     private let theme: THLTVTopShelfTheme
     private let headerBar: THLTVTopShelfHeaderBarView
     private let topTabsBar: THLTVTopShelfTopTabsBarView
+    private let carouselPreviewView: THLTVTopShelfCarouselPreviewView
     private let collectionView: UICollectionView
     private let uploadPanelView: THLTVTopShelfUploadPanelView
     private let flowLayout = UICollectionViewFlowLayout()
+    private var collectionTopBelowPreview: NSLayoutConstraint?
+    private var collectionTopBelowTabs: NSLayoutConstraint?
     private var uploadServer: THLTVTopShelfUploadServer?
 
     public init(configuration: THLTVTopShelfConfiguration = THLTVTopShelfConfiguration()) {
@@ -21,6 +24,7 @@ public final class THLTVTopShelfViewController: UIViewController {
             theme: configuration.theme
         )
         self.topTabsBar = THLTVTopShelfTopTabsBarView(theme: configuration.theme)
+        self.carouselPreviewView = THLTVTopShelfCarouselPreviewView(theme: configuration.theme)
         self.uploadPanelView = THLTVTopShelfUploadPanelView(theme: configuration.theme)
 
         self.flowLayout.scrollDirection = .vertical
@@ -72,9 +76,15 @@ public final class THLTVTopShelfViewController: UIViewController {
 
         view.addSubview(headerBar)
         view.addSubview(topTabsBar)
+        view.addSubview(carouselPreviewView)
         view.addSubview(collectionView)
         view.addSubview(uploadPanelView)
         view.bringSubviewToFront(headerBar)
+
+        let topBelowPreview = collectionView.topAnchor.constraint(equalTo: carouselPreviewView.bottomAnchor, constant: 2)
+        let topBelowTabs = collectionView.topAnchor.constraint(equalTo: topTabsBar.bottomAnchor, constant: 4)
+        self.collectionTopBelowPreview = topBelowPreview
+        self.collectionTopBelowTabs = topBelowTabs
 
         NSLayoutConstraint.activate([
             headerBar.topAnchor.constraint(equalTo: view.topAnchor),
@@ -85,7 +95,11 @@ public final class THLTVTopShelfViewController: UIViewController {
             topTabsBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             topTabsBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 
-            collectionView.topAnchor.constraint(equalTo: topTabsBar.bottomAnchor, constant: 4),
+            carouselPreviewView.topAnchor.constraint(equalTo: topTabsBar.bottomAnchor, constant: 6),
+            carouselPreviewView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            carouselPreviewView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+
+            topBelowPreview,
             collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             collectionView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -121,6 +135,9 @@ public final class THLTVTopShelfViewController: UIViewController {
         topTabsBar.onToggleEntryAction = { [weak self] in
             self?.viewModel.toggleEntryEnabled()
         }
+        topTabsBar.onToggleSectionGrouping = { [weak self] in
+            self?.viewModel.toggleSectionGrouping()
+        }
         topTabsBar.onOpenEntryConfig = { [weak self] in
             self?.presentEntryConfigModal()
         }
@@ -154,13 +171,33 @@ public final class THLTVTopShelfViewController: UIViewController {
             activeTab: viewModel.activeTab,
             carouselMode: viewModel.carouselMode,
             imageShape: viewModel.selectedImageShape,
+            sectionGroupingEnabled: viewModel.sectionGroupingEnabled,
             entryEnabled: viewModel.entryConfig.enabled,
             selectedCount: viewModel.selectedOrderItems.count
         )
 
         let showingUpload = (viewModel.activeTab == .upload)
+        let showingPreview = (!showingUpload && viewModel.activeTab != .appOriginal)
+        carouselPreviewView.isHidden = !showingPreview
+        collectionTopBelowPreview?.isActive = showingPreview
+        collectionTopBelowTabs?.isActive = !showingPreview
         uploadPanelView.isHidden = !showingUpload
         collectionView.isHidden = showingUpload
+
+        if showingPreview {
+            carouselPreviewView.updatePreview(
+                style: viewModel.selectedStyle,
+                carouselMode: viewModel.carouselMode,
+                imageShape: viewModel.selectedImageShape,
+                sectionTitle: viewModel.sectionTitle,
+                sectionGroupingEnabled: viewModel.sectionGroupingEnabled,
+                entryConfig: viewModel.entryConfig,
+                items: viewModel.selectedOrderItems,
+                localImageResolver: { [weak self] item in
+                    self?.viewModel.localPreviewImageURL(for: item)
+                }
+            )
+        }
 
         if showingUpload {
             startUploadServerIfNeeded()

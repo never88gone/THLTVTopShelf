@@ -44,7 +44,7 @@ struct DemoHomeView: View {
             appDisplayName: "糖葫芦TopShelf",
             urlScheme: urlScheme,
             pageTitle: "自定义桌面 Top Shelf",
-            pageSubtitle: "先选顶部展示风格，再点选下方卡片（可多选轮播），点选后自动保存生效",
+            pageSubtitle: "顶部可选全屏切换 / 卡片切换 / 分栏切换，下方多选卡片即可组成轮播并自动生效",
             appIconPageTitle: "选择 App 图标",
             appIconPageSubtitle: "点击任意图标即可立即更换并保存桌面应用图标",
             defaultSectionTitle: "糖葫芦精选",
@@ -127,7 +127,7 @@ struct DemoHomeView: View {
             entryCardButton(
                 symbol: "sparkles.tv.fill",
                 title: "2. 自定义桌面 Top Shelf",
-                subtitle: "可切换全屏轮播、宽屏横幅、多张小卡，并支持手机扫码传图传视频",
+                subtitle: "支持全屏切换、卡片切换、分栏切换三种轮播样式，以及手机扫码传图传视频",
                 statusText: "当前：\(currentTopShelfSummary)"
             ) {
                 isTopShelfPickerPresented = true
@@ -235,7 +235,7 @@ struct DemoHomeView: View {
     }
 
     private var versionFooter: some View {
-        let shortVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
+        let shortVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.1"
         let buildNumber = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "-"
         return Text("当前版本：v\(shortVersion) (\(buildNumber))")
             .font(.system(size: 20, weight: .medium))

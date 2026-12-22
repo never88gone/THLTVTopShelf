@@ -17,11 +17,11 @@ public enum THLTVTopShelfTab: Int, CaseIterable, Sendable {
     public var title: String {
         switch self {
         case .carousel:
-            return "全屏轮播"
+            return "全屏切换"
         case .inset:
-            return "宽屏横幅"
+            return "卡片切换"
         case .sectioned:
-            return "多张小卡"
+            return "分栏切换"
         case .upload:
             return "传图 / 传视频"
         case .appOriginal:

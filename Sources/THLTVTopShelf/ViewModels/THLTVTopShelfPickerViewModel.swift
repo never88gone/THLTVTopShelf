@@ -13,6 +13,7 @@ public final class THLTVTopShelfPickerViewModel {
     public private(set) var selectedStyle: THLTVTopShelfStyle
     public private(set) var selectedImageShape: THLTVTopShelfImageShape
     public private(set) var carouselMode: THLTVTopShelfCarouselMode
+    public private(set) var sectionGroupingEnabled: Bool = false
     public private(set) var entryConfig: THLTVTopShelfEntryConfig
     public private(set) var sectionTitle: String
     public private(set) var selectedOrderItems: [THLTVTopShelfItem] = []
@@ -74,17 +75,17 @@ public final class THLTVTopShelfPickerViewModel {
             selectedStyle = .carousel
             isUsingAppOriginal = false
             ensureAtLeastOneSelectedItem()
-            return saveCurrentSelection(message: "已切换至「全屏轮播」（\(carouselMode.displayName)）")
+            return saveCurrentSelection(message: "轮播样式：全屏切换（\(carouselMode.displayName)）")
         case .inset:
             selectedStyle = .inset
             isUsingAppOriginal = false
             ensureAtLeastOneSelectedItem()
-            return saveCurrentSelection(message: "已切换为「宽屏横幅」展示")
+            return saveCurrentSelection(message: "轮播样式：卡片切换")
         case .sectioned:
             selectedStyle = .sectioned
             isUsingAppOriginal = false
             ensureAtLeastOneSelectedItem()
-            return saveCurrentSelection(message: "已切换为「多张小卡」· \(selectedImageShape.displayName)")
+            return saveCurrentSelection(message: "轮播样式：分栏切换 · \(selectedImageShape.displayName)")
         case .upload:
             onStateChanged?()
             return nil
@@ -113,7 +114,19 @@ public final class THLTVTopShelfPickerViewModel {
         activeTab = .sectioned
         isUsingAppOriginal = false
         ensureAtLeastOneSelectedItem()
-        return saveCurrentSelection(message: "卡片尺寸已切换为「\(shape.displayName)」")
+        return saveCurrentSelection(message: "分栏卡片比例已切换为「\(shape.displayName)」")
+    }
+
+    /// Toggles grouped sections vs merged single row in sectioned style and saves.
+    @discardableResult
+    public func toggleSectionGrouping() -> THLTVTopShelfSelection {
+        sectionGroupingEnabled.toggle()
+        selectedStyle = .sectioned
+        activeTab = .sectioned
+        isUsingAppOriginal = false
+        ensureAtLeastOneSelectedItem()
+        let text = sectionGroupingEnabled ? "已开启按分类分栏展示" : "已切换为合并单栏横向展示"
+        return saveCurrentSelection(message: text)
     }
 
     /// Toggles custom card entry actions on or off and saves.
@@ -263,6 +276,7 @@ public final class THLTVTopShelfPickerViewModel {
             selectedItems: [],
             selectedPresetID: "preset.app_original",
             carouselMode: carouselMode,
+            sectionGroupingEnabled: sectionGroupingEnabled,
             entryConfig: entryConfig,
             updatedAt: Date()
         )
@@ -422,6 +436,7 @@ public final class THLTVTopShelfPickerViewModel {
             selectedItems: isUsingAppOriginal ? [] : selectedOrderItems,
             selectedPresetID: isUsingAppOriginal ? "preset.app_original" : nil,
             carouselMode: carouselMode,
+            sectionGroupingEnabled: sectionGroupingEnabled,
             entryConfig: entryConfig,
             updatedAt: Date()
         )
@@ -440,6 +455,7 @@ public final class THLTVTopShelfPickerViewModel {
         if let saved = storage.loadSelection() {
             selectedImageShape = saved.imageShape
             carouselMode = saved.carouselMode
+            sectionGroupingEnabled = saved.sectionGroupingEnabled
             entryConfig = saved.entryConfig
             if !saved.sectionTitle.isEmpty {
                 sectionTitle = saved.sectionTitle

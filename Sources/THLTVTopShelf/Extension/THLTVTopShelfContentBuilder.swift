@@ -64,6 +64,7 @@ public final class THLTVTopShelfContentBuilder {
                 items: items,
                 imageShape: selection.imageShape,
                 sectionTitle: selection.sectionTitle,
+                sectionGroupingEnabled: selection.sectionGroupingEnabled,
                 entryConfig: selection.entryConfig
             )
         case .inset:
@@ -85,37 +86,67 @@ public final class THLTVTopShelfContentBuilder {
         items: [THLTVTopShelfItem],
         imageShape: THLTVTopShelfImageShape,
         sectionTitle: String,
+        sectionGroupingEnabled: Bool,
         entryConfig: THLTVTopShelfEntryConfig
     ) -> TVTopShelfSectionedContent {
-        let sectionedItems: [TVTopShelfSectionedItem] = items.map { item in
-            let shelfItem = TVTopShelfSectionedItem(identifier: item.id)
-            shelfItem.title = resolvedTitle(for: item, entryConfig: entryConfig)
-            shelfItem.imageShape = imageShape.tvTopShelfImageShape
-
-            if let imageURL = storage.resolvedImageURL(
-                for: item,
-                style: .sectioned,
-                imageShape: imageShape,
-                theme: theme,
-                preferExtensionLoopback: true
-            ) {
-                shelfItem.setImageURL(imageURL, for: .screenScale1x)
-                shelfItem.setImageURL(imageURL, for: .screenScale2x)
+        let groupedCollections: [(title: String, items: [THLTVTopShelfItem])]
+        if sectionGroupingEnabled {
+            var order: [String] = []
+            var buckets: [String: [THLTVTopShelfItem]] = [:]
+            for item in items {
+                let category = item.category.trimmingCharacters(in: .whitespacesAndNewlines)
+                let key = category.isEmpty ? sectionTitle : category
+                if buckets[key] == nil {
+                    order.append(key)
+                    buckets[key] = []
+                }
+                buckets[key]?.append(item)
             }
-
-            if let displayURL = resolveDisplayURL(for: item, entryConfig: entryConfig) {
-                shelfItem.displayAction = TVTopShelfAction(url: displayURL)
+            if order.count > 1 {
+                groupedCollections = order.compactMap { key in
+                    guard let list = buckets[key], !list.isEmpty else { return nil }
+                    return (key, list)
+                }
+            } else {
+                groupedCollections = [(sectionTitle, items)]
             }
-            if let playURL = resolvePlayURL(for: item, entryConfig: entryConfig) {
-                shelfItem.playAction = TVTopShelfAction(url: playURL)
-            }
-
-            return shelfItem
+        } else {
+            groupedCollections = [(sectionTitle, items)]
         }
 
-        let section = TVTopShelfItemCollection(items: sectionedItems)
-        section.title = sectionTitle
-        return TVTopShelfSectionedContent(sections: [section])
+        let sections: [TVTopShelfItemCollection<TVTopShelfSectionedItem>] = groupedCollections.map { group in
+            let sectionedItems: [TVTopShelfSectionedItem] = group.items.map { item in
+                let shelfItem = TVTopShelfSectionedItem(identifier: item.id)
+                shelfItem.title = resolvedTitle(for: item, entryConfig: entryConfig)
+                shelfItem.imageShape = imageShape.tvTopShelfImageShape
+
+                if let imageURL = storage.resolvedImageURL(
+                    for: item,
+                    style: .sectioned,
+                    imageShape: imageShape,
+                    theme: theme,
+                    preferExtensionLoopback: true
+                ) {
+                    shelfItem.setImageURL(imageURL, for: .screenScale1x)
+                    shelfItem.setImageURL(imageURL, for: .screenScale2x)
+                }
+
+                if let displayURL = resolveDisplayURL(for: item, entryConfig: entryConfig) {
+                    shelfItem.displayAction = TVTopShelfAction(url: displayURL)
+                }
+                if let playURL = resolvePlayURL(for: item, entryConfig: entryConfig) {
+                    shelfItem.playAction = TVTopShelfAction(url: playURL)
+                }
+
+                return shelfItem
+            }
+
+            let section = TVTopShelfItemCollection(items: sectionedItems)
+            section.title = group.title
+            return section
+        }
+
+        return TVTopShelfSectionedContent(sections: sections)
     }
 
     private func buildInsetContent(
@@ -124,7 +155,11 @@ public final class THLTVTopShelfContentBuilder {
     ) -> TVTopShelfInsetContent {
         let insetItems: [TVTopShelfItem] = items.map { item in
             let shelfItem = TVTopShelfItem(identifier: item.id)
-            shelfItem.title = resolvedTitle(for: item, entryConfig: entryConfig)
+            if entryConfig.enabled || !item.isBuiltIn {
+                shelfItem.title = resolvedTitle(for: item, entryConfig: entryConfig)
+            } else {
+                shelfItem.title = item.title
+            }
 
             if let imageURL = storage.resolvedImageURL(
                 for: item,

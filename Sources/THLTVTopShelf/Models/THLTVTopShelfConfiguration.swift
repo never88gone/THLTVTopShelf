@@ -32,7 +32,7 @@ public final class THLTVTopShelfConfiguration {
         appDisplayName: String? = nil,
         urlScheme: String? = nil,
         pageTitle: String = "自定义桌面 Top Shelf",
-        pageSubtitle: String = "先选顶部展示风格，再点选下方卡片（可多选轮播），点选后自动保存生效",
+        pageSubtitle: String = "顶部可选全屏切换 / 卡片切换 / 分栏切换，多选下方卡片自动生效",
         appIconPageTitle: String = "选择 App 图标",
         appIconPageSubtitle: String = "点击任意图标即可立即切换并保存桌面应用图标",
         defaultSectionTitle: String = "精选推荐",

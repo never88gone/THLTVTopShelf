@@ -186,4 +186,41 @@ final class THLTVTopShelfContentBuilderTests: XCTestCase {
 
         XCTAssertEqual(THLTVAppIconBuiltInCatalog.builtInDemoOptions().count, 25)
     }
+
+    func testSectionGroupingMultiColumnAndSingleMergedColumn() {
+        let storageKey = "com.thl.tvtopshelf.grouping.\(UUID().uuidString)"
+        let builder = THLTVTopShelfContentBuilder(storageKey: storageKey, theme: .darkDefault)
+
+        let itemA = THLTVTopShelfItem(id: "a1", title: "A1", subtitle: "S", category: "实时时钟")
+        let itemB = THLTVTopShelfItem(id: "b1", title: "B1", subtitle: "S", category: "精选主题")
+        let itemC = THLTVTopShelfItem(id: "a2", title: "A2", subtitle: "S", category: "实时时钟")
+
+        let groupedSelection = THLTVTopShelfSelection(
+            style: .sectioned,
+            imageShape: .hdtv,
+            sectionTitle: "合并标题",
+            selectedItemIDs: ["a1", "b1", "a2"],
+            selectedItems: [itemA, itemB, itemC],
+            sectionGroupingEnabled: true
+        )
+        let groupedContent = builder.buildContent(from: groupedSelection) as? TVTopShelfSectionedContent
+        XCTAssertEqual(groupedContent?.sections.count, 2)
+        XCTAssertEqual(groupedContent?.sections.first?.title, "实时时钟")
+        XCTAssertEqual(groupedContent?.sections.first?.items.count, 2)
+        XCTAssertEqual(groupedContent?.sections.last?.title, "精选主题")
+        XCTAssertEqual(groupedContent?.sections.last?.items.count, 1)
+
+        let mergedSelection = THLTVTopShelfSelection(
+            style: .sectioned,
+            imageShape: .hdtv,
+            sectionTitle: "合并单栏",
+            selectedItemIDs: ["a1", "b1", "a2"],
+            selectedItems: [itemA, itemB, itemC],
+            sectionGroupingEnabled: false
+        )
+        let mergedContent = builder.buildContent(from: mergedSelection) as? TVTopShelfSectionedContent
+        XCTAssertEqual(mergedContent?.sections.count, 1)
+        XCTAssertEqual(mergedContent?.sections.first?.title, "合并单栏")
+        XCTAssertEqual(mergedContent?.sections.first?.items.count, 3)
+    }
 }

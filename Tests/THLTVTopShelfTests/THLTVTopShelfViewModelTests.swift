@@ -64,6 +64,28 @@ final class THLTVTopShelfViewModelTests: XCTestCase {
         viewModel.updateImageShape(.poster)
         XCTAssertEqual(viewModel.selectedStyle, .sectioned)
         XCTAssertEqual(viewModel.selectedImageShape, .poster)
+        XCTAssertFalse(viewModel.sectionGroupingEnabled)
+        let toggled = viewModel.toggleSectionGrouping()
+        XCTAssertTrue(toggled.sectionGroupingEnabled)
+        let restored = viewModel.toggleSectionGrouping()
+        XCTAssertFalse(restored.sectionGroupingEnabled)
+
+        let preview = THLTVTopShelfCarouselPreviewView(theme: .darkDefault)
+        preview.frame = CGRect(x: 0, y: 0, width: 1920, height: 184)
+        for previewStyle in [THLTVTopShelfStyle.carousel, .inset, .sectioned] {
+            preview.updatePreview(
+                style: previewStyle,
+                carouselMode: .actions,
+                imageShape: .poster,
+                sectionTitle: "精选",
+                sectionGroupingEnabled: true,
+                entryConfig: THLTVTopShelfEntryConfig(enabled: true),
+                items: [viewModel.availableItems[0], second, third],
+                localImageResolver: { _ in nil }
+            )
+            preview.layoutIfNeeded()
+            preview.advanceNext(animated: false)
+        }
 
         let trimmed = viewModel.keepOnlyFirstSelected()
         XCTAssertEqual(trimmed.selectedItems.count, 1)

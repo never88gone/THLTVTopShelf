@@ -85,7 +85,7 @@ public final class THLTVTopShelfEntryConfigViewController: UIViewController {
         headerLabel.textColor = theme.primaryTextColor
 
         helperLabel.translatesAutoresizingMaskIntoConstraints = false
-        helperLabel.text = "仅在「带操作按钮」「带简介详情」或「多张小卡」时会在桌面显示；若只想看纯净大图/视频，请选「无按钮纯图」。"
+        helperLabel.text = "仅在「带操作按钮」「带简介详情」或「分栏切换」时会在桌面显示；若只想看纯净大图/视频，请选「无按钮纯图」。"
         helperLabel.font = UIFont.systemFont(ofSize: 20, weight: .regular)
         helperLabel.textColor = theme.secondaryTextColor
         helperLabel.numberOfLines = 2
@@ -128,7 +128,7 @@ public final class THLTVTopShelfEntryConfigViewController: UIViewController {
         formStack.axis = .vertical
         formStack.spacing = 16
 
-        configureField(sectionField, text: sectionTitle, placeholder: "仅「多张小卡」顶部显示的栏目名，如：今晚看点啥")
+        configureField(sectionField, text: sectionTitle, placeholder: "仅「分栏切换」顶部显示的栏目名，如：今晚看点啥")
         configureField(titleField, text: entryConfig.customTitle, placeholder: "左下角大字标题（留空则显示卡片默认标题）")
         configureField(subtitleField, text: entryConfig.customSubtitle, placeholder: "标题下方简介（仅「带简介详情」显示）")
         configureField(badgeField, text: entryConfig.customBadge, placeholder: "标题上方小标签（如：4K / 热播 / 独家）")

@@ -9,10 +9,10 @@
 1. **选择 App 图标页面**（`THLTVAppIconPickerViewController` / `THLTVAppIconPickerView`）
    - 5 列紧凑大屏网格（一屏尽览，左上角 `#01` 序号标记，无多余文字杂讯），点击任意图标卡片后自动调用 `UIApplication.shared.setAlternateIconName` 切换桌面图标并保存状态，无需额外点击“保存”。
 2. **自定义桌面 Top Shelf 页面**（`THLTVTopShelfViewController` / `THLTVTopShelfPickerView`）
-   - **顶部多标签切换样式**：顶部提供 `全屏轮播`、`宽屏横幅`、`多张小卡`（`16:9 横卡` / `2:3 竖版海报` / `1:1 正方形`）、`传图 / 传视频`、`恢复默认` 五大标签，每个标签下面都有直接的大白话桌面效果说明。
-   - **多选组成轮播图**：在 `全屏轮播` 下支持连续点选多个现有或已上传的图片/视频，自动按序号 `1、2、3...` 组成多图/视频轮播。
+   - **三种轮播展示样式直接可选**：顶部标签直接支持 **`全屏切换`**、**`卡片切换`**、**`分栏切换`** 以及 **`传图 / 传视频`**、**`恢复默认`**，并内置实时桌面轮播预览舞台。
+   - **多选组成轮播图**：任意展示样式下均可连续点选多个现有或已上传的图片/视频，自动按序号 `1、2、3...` 组成多图/视频轮播。
+   - **分栏聚合与自由切换**：在 `分栏切换` 下支持 `16:9 横卡`、`2:3 竖版海报`、`1:1 正方形` 及 `按分类分栏 / 合并单栏` 切换；在 `全屏切换` 下支持 `无按钮纯图`、`带操作按钮`、`带简介详情` 及栏目标题自定义。
    - **扫码上传图片与视频**：支持局域网手机/电脑扫码上传本地图片与视频（或填网络图片 / MP4 / HLS 视频链接、试用内置动态视频），并通过 App Group 或 Keychain 跨进程同步至桌面显示。
-   - **自定义标题与点击跳转**：支持在 `全屏轮播` 切换 `无按钮纯图`、`带操作按钮`、`带简介详情`，也可打开设置弹窗直观修改栏目名称、显示标题、简介描述与点击跳转。
 
 ---
 
@@ -28,7 +28,7 @@
 ## 核心特性
 
 - **内置 25 套桌面图标 + 多主题壁纸与实时时钟**：包含 4 套随系统当前时间实时渲染的桌面时钟（烟熏玻璃翻页、黑金液态腕表、极光悬浮潮汐、建筑斜阳）、动态呼吸极光视频、6 套纯享壁纸（黑金液态、建筑斜阳、极光液态、水墨烟岚、暮紫蔷薇、日落沙丘）及 19 套糖葫芦系列高清原图，开箱即用。
-- **顶部标签驱动的多样式与多图/视频轮播**：顶部标签支持一键切换全屏轮播（无按钮纯图 / 带操作按钮 / 带简介详情）、宽屏横幅、多张小卡（16:9 横卡 / 2:3 竖版海报 / 1:1 正方形）、传图 / 传视频、恢复默认，支持多选组成轮播并支持远程/本地视频预览轮播。
+- **顶部标签驱动的多样式与多图/视频轮播**：顶部标签支持一键切换 **全屏切换**（无按钮纯图 / 带操作按钮 / 带简介详情）、**卡片切换**（居中圆角大卡）、**分栏切换**（按分类分栏或单栏，支持 16:9 / 2:3 / 1:1）、传图 / 传视频、恢复默认，支持实时桌面预览及远程/本地视频预览轮播。
 - **局域网扫码上传图片与视频**：内置 `NWListener` 上传服务与二维码生成器，手机扫码即可上传图片或 MP4/MOV 视频到 Apple TV，支持 App Group 共享或 Keychain 跨进程桥接。
 - **支持「使用 App 原版 Top Shelf」**：一键切回宿主 App `AppIcon.brandassets` 中的原生 Top Shelf，或回调重写的 `loadOriginalTopShelfContent`。
 - **免改描述文件的 Keychain 跨进程同步**：利用 Apple 描述文件自带 `<TeamID>.*` 通配符同步配置，老项目接入 **无需重新生成或修改 `.mobileprovision` 描述文件**。
@@ -45,7 +45,7 @@
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "2.2.0")
+    .package(url: "https://github.com/never88gone/THLTVTopShelf.git", from: "2.3.0")
 ]
 ```
 
@@ -58,12 +58,12 @@ platform :tvos, '16.0'
 
 target 'YourTVApp' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.2.0'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.3.0'
 end
 
 target 'YourTVAppTopShelf' do
   use_frameworks!
-  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.2.0'
+  pod 'THLTVTopShelf', :git => 'https://github.com/never88gone/THLTVTopShelf.git', :tag => '2.3.0'
 end
 
 # 可选：添加 post_install 钩子，每次 pod install 自动导入 24 套备选桌面图标并完成 Xcode 配置
@@ -223,7 +223,7 @@ xcodegen generate
 open THLTVTopShelfDemo.xcodeproj
 ```
 
-一键打包并自动生成 `YYYYMMDDHHMMSS` 构建号（版本号固定 `1.0.0`）上传到 TestFlight 公开测试组：
+一键打包并自动生成 `YYYYMMDDHHMMSS` 构建号（版本号 `1.0.1`）上传到 TestFlight 公开测试组：
 
 ```bash
 ./Example/THLTVTopShelfDemo/scripts/release_testflight.sh

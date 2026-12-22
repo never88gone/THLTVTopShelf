@@ -6,6 +6,7 @@ public final class THLTVTopShelfTopTabsBarView: UIView {
     public var onCarouselModeSelected: ((THLTVTopShelfCarouselMode) -> Void)?
     public var onImageShapeSelected: ((THLTVTopShelfImageShape) -> Void)?
     public var onToggleEntryAction: (() -> Void)?
+    public var onToggleSectionGrouping: (() -> Void)?
     public var onOpenEntryConfig: (() -> Void)?
     public var onResetSelection: (() -> Void)?
     public var onAddRemoteImageURL: (() -> Void)?
@@ -35,6 +36,7 @@ public final class THLTVTopShelfTopTabsBarView: UIView {
         activeTab: THLTVTopShelfTab,
         carouselMode: THLTVTopShelfCarouselMode,
         imageShape: THLTVTopShelfImageShape,
+        sectionGroupingEnabled: Bool,
         entryEnabled: Bool,
         selectedCount: Int
     ) {
@@ -45,6 +47,7 @@ public final class THLTVTopShelfTopTabsBarView: UIView {
             activeTab: activeTab,
             carouselMode: carouselMode,
             imageShape: imageShape,
+            sectionGroupingEnabled: sectionGroupingEnabled,
             entryEnabled: entryEnabled,
             selectedCount: selectedCount
         )
@@ -109,6 +112,7 @@ public final class THLTVTopShelfTopTabsBarView: UIView {
         activeTab: THLTVTopShelfTab,
         carouselMode: THLTVTopShelfCarouselMode,
         imageShape: THLTVTopShelfImageShape,
+        sectionGroupingEnabled: Bool,
         entryEnabled: Bool,
         selectedCount: Int
     ) {
@@ -129,11 +133,11 @@ public final class THLTVTopShelfTopTabsBarView: UIView {
             }
             addEntryConfigButton(entryEnabled: entryEnabled, label: "改标题与跳转")
             addResetButton(selectedCount: selectedCount)
-            infoLabel.text = "桌面效果：整屏大图/视频，点下方卡片多选轮播（已选 \(selectedCount) 项）"
+            infoLabel.text = "全屏轮播：16:9 整屏左右切换（已选 \(selectedCount) 项）"
 
         case .inset:
             let entryChip = THLTVTopShelfOptionChipButton(
-                title: entryEnabled ? "点横幅可跳转：开启" : "点横幅可跳转：默认",
+                title: entryEnabled ? "卡片点击跳转：开启" : "卡片点击跳转：默认",
                 symbolName: "link",
                 theme: theme
             )
@@ -142,9 +146,9 @@ public final class THLTVTopShelfTopTabsBarView: UIView {
                 self?.onToggleEntryAction?()
             }
             subControlRow.addArrangedSubview(entryChip)
-            addEntryConfigButton(entryEnabled: entryEnabled, label: "改横幅标题与跳转")
+            addEntryConfigButton(entryEnabled: entryEnabled, label: "改卡片标题与跳转")
             addResetButton(selectedCount: selectedCount)
-            infoLabel.text = "桌面效果：居中圆角横幅（适合静态横图，已选 \(selectedCount) 项）"
+            infoLabel.text = "卡片轮播：居中圆角大卡片左右切换（已选 \(selectedCount) 项）"
 
         case .sectioned:
             for shape in THLTVTopShelfImageShape.allCases {
@@ -155,9 +159,19 @@ public final class THLTVTopShelfTopTabsBarView: UIView {
                 }
                 subControlRow.addArrangedSubview(chip)
             }
+            let groupChip = THLTVTopShelfOptionChipButton(
+                title: sectionGroupingEnabled ? "按分类分栏" : "合并单栏",
+                symbolName: "rectangle.split.3x1",
+                theme: theme
+            )
+            groupChip.setChipSelected(sectionGroupingEnabled)
+            groupChip.onSelect = { [weak self] in
+                self?.onToggleSectionGrouping?()
+            }
+            subControlRow.addArrangedSubview(groupChip)
             addEntryConfigButton(entryEnabled: entryEnabled, label: "改栏目名与跳转")
             addResetButton(selectedCount: selectedCount)
-            infoLabel.text = "桌面效果：顶部一排可点击小卡片（已选 \(selectedCount) 张）"
+            infoLabel.text = "分栏轮播：多栏横向小卡切换（已选 \(selectedCount) 项）"
 
         case .upload:
             let imgBtn = THLTVTopShelfOptionChipButton(
