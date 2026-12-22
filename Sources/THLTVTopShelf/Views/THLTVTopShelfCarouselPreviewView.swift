@@ -227,7 +227,7 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
 
         let imageView = UIImageView()
         imageView.translatesAutoresizingMaskIntoConstraints = false
-        imageView.contentMode = (currentStyle == .carousel && item.bundledImageName != nil) ? .scaleAspectFit : .scaleAspectFill
+        imageView.contentMode = (currentStyle == .carousel) ? .scaleAspectFit : .scaleAspectFill
         imageView.clipsToBounds = true
 
         stageContentView.addSubview(backdropView)

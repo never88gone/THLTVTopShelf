@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @main
 struct THLTVTopShelfDemoApp: App {
@@ -7,6 +8,9 @@ struct THLTVTopShelfDemoApp: App {
     var body: some Scene {
         WindowGroup {
             DemoHomeView(incomingDeepLink: $incomingDeepLink)
+                .onAppear {
+                    UIApplication.shared.isIdleTimerDisabled = true
+                }
                 .onOpenURL { url in
                     incomingDeepLink = url.absoluteString
                 }

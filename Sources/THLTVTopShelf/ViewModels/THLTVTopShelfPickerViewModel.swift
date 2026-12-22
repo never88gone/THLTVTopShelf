@@ -468,8 +468,12 @@ public final class THLTVTopShelfPickerViewModel {
                 isUsingAppOriginal = false
                 selectedStyle = saved.style
                 activeTab = THLTVTopShelfTab.fromStyle(saved.style)
-                let resolved = saved.selectedItems.compactMap { savedItem in
-                    availableItems.first(where: { $0.id == savedItem.id }) ?? savedItem
+                let resolved = saved.selectedItems.compactMap { savedItem -> THLTVTopShelfItem? in
+                    if let matched = availableItems.first(where: { $0.id == savedItem.id }) {
+                        return matched
+                    }
+                    // Drop deprecated built-in IDs after upgrades instead of keeping ghost selections.
+                    return savedItem.isBuiltIn ? nil : savedItem
                 }
                 selectedOrderItems = resolved.isEmpty ? Array(availableItems.prefix(1)) : resolved
             }

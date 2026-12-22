@@ -230,11 +230,11 @@ public final class THLTVTopShelfViewController: UIViewController {
             headerBar.updateActiveStatusText("App 默认桌面")
             return
         }
-        let selectedTags: [String] = viewModel.selectedOrderItems.enumerated().map { idx, item in
+        let selectedTags: [String] = viewModel.selectedOrderItems.map { item in
             if let gridIndex = viewModel.availableItems.firstIndex(where: { $0.id == item.id }) {
                 return String(format: "#%02d", gridIndex + 1)
             }
-            return String(format: "#%02d", idx + 1)
+            return item.title
         }
         if selectedTags.isEmpty {
             headerBar.updateActiveStatusText("\(viewModel.selectedStyle.displayName) · #01")
@@ -435,12 +435,14 @@ extension THLTVTopShelfViewController: UICollectionViewDataSource, UICollectionV
 
         let item = viewModel.availableItems[indexPath.item]
         let order = viewModel.selectionOrder(for: item.id)
+        let renderSize = CGSize(width: flowLayout.itemSize.width * 2, height: flowLayout.itemSize.height * 2)
         cell.configure(
             item: item,
             indexNumber: indexPath.item + 1,
             isSelected: order != nil,
             selectionOrder: order,
             localImageURL: viewModel.localPreviewImageURL(for: item),
+            renderSize: renderSize,
             theme: theme
         )
         return cell

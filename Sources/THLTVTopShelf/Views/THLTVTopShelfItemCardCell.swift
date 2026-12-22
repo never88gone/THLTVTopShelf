@@ -50,6 +50,7 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         isSelected: Bool,
         selectionOrder: Int? = nil,
         localImageURL: URL? = nil,
+        renderSize: CGSize = CGSize(width: 820, height: 332),
         theme: THLTVTopShelfTheme
     ) {
         self.theme = theme
@@ -92,9 +93,10 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
             artworkImageView.image = rawBundled
         } else {
             artworkImageView.contentMode = .scaleAspectFill
+            let safeSize = CGSize(width: max(320, renderSize.width), height: max(220, renderSize.height))
             artworkImageView.image = THLTVTopShelfArtworkRenderer.shared.renderImage(
                 for: item,
-                size: CGSize(width: 820, height: 332),
+                size: safeSize,
                 theme: theme
             )
         }
