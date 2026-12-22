@@ -242,8 +242,8 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
             imageView.leadingAnchor.constraint(equalTo: stageContentView.leadingAnchor),
             imageView.trailingAnchor.constraint(equalTo: stageContentView.trailingAnchor)
         ])
-        loadArtwork(for: item, into: backdropView, size: CGSize(width: 1280, height: 360), generation: generation)
-        loadArtwork(for: item, into: imageView, size: CGSize(width: 1280, height: 360), generation: generation)
+        loadArtwork(for: item, into: backdropView, size: CGSize(width: 1280, height: 720), generation: generation)
+        loadArtwork(for: item, into: imageView, size: CGSize(width: 1280, height: 720), generation: generation)
         guard currentCarouselMode != .pure else { return }
 
         let overlay = UIView()
