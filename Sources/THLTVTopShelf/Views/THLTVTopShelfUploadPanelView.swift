@@ -97,12 +97,14 @@ public final class THLTVTopShelfUploadPanelView: UIView, UICollectionViewDataSou
         }
         let item = uploadedItems[indexPath.item]
         let order = selectedOrderMap[item.id]
+        let cardSize = THLTVTopShelfLayoutMetrics.uploadedGridCardSize
         cell.configure(
             item: item,
             indexNumber: indexPath.item + 1,
             isSelected: order != nil,
             selectionOrder: order,
             localImageURL: resolveLocalURL?(item),
+            renderSize: CGSize(width: cardSize.width * 2, height: cardSize.height * 2),
             theme: theme
         )
         return cell
