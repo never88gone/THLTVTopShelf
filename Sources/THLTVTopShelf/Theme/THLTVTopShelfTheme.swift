@@ -141,11 +141,11 @@ public final class THLTVTopShelfTheme: @unchecked Sendable {
         self.gridLineColor = gridLineColor
     }
 
-    /// Default ROG-inspired cyber crimson & obsidian dark gaming theme.
+    /// Default obsidian carbon & cyber crimson dark gaming theme.
     public static let darkDefault = THLTVTopShelfTheme()
 
-    /// Explicit alias for the default ROG cyber crimson theme.
-    public static let rogCrimson = darkDefault
+    /// Explicit alias for the default cyber crimson theme.
+    public static let cyberCrimson = darkDefault
 
     /// Deep midnight blue theme preset.
     public static let midnightBlue = THLTVTopShelfTheme(

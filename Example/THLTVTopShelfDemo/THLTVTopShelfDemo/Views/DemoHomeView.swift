@@ -74,7 +74,7 @@ struct DemoHomeView: View {
             .padding(.horizontal, 80)
             .padding(.vertical, 56)
         }
-        .background(rogBackdrop.ignoresSafeArea())
+        .background(ambientBackdrop.ignoresSafeArea())
         .onAppear {
             activeSelection = THLTVTopShelfManager.currentSelection(
                 appGroupIdentifier: appGroupIdentifier,
@@ -95,7 +95,7 @@ struct DemoHomeView: View {
         )
     }
 
-    private var rogBackdrop: some View {
+    private var ambientBackdrop: some View {
         ZStack(alignment: .topLeading) {
             selectedThemePreset.swiftUIBackground
             RadialGradient(
@@ -213,44 +213,89 @@ struct DemoHomeView: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 16) {
-                    Image(systemName: symbol)
-                        .font(.system(size: 36, weight: .semibold))
-                        .foregroundColor(selectedThemePreset.swiftUIAccent)
-                    Text(codeTag)
-                        .font(.system(size: 15, weight: .bold, design: .monospaced))
-                        .foregroundColor(selectedThemePreset.swiftUIAccent)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(selectedThemePreset.swiftUIAccent.opacity(0.15))
-                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(selectedThemePreset.swiftUIAccent.opacity(0.16))
+                            .frame(width: 56, height: 56)
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .stroke(selectedThemePreset.swiftUIAccent.opacity(0.65), lineWidth: 1.5)
+                            .frame(width: 56, height: 56)
+                        Image(systemName: symbol)
+                            .font(.system(size: 28, weight: .bold))
+                            .foregroundColor(selectedThemePreset.swiftUIAccent)
+                    }
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(codeTag)
+                            .font(.system(size: 14, weight: .bold, design: .monospaced))
+                            .foregroundColor(selectedThemePreset.swiftUIAccent)
+                        Text("QUICK CONFIG")
+                            .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                            .foregroundColor(selectedThemePreset.swiftUISecondaryText)
+                    }
+
                     Spacer()
-                    Image(systemName: "chevron.right.square.fill")
-                        .font(.system(size: 30, weight: .semibold))
-                        .foregroundColor(selectedThemePreset.swiftUISecondaryText)
+
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(selectedThemePreset.swiftUISecondaryBackground)
+                            .frame(width: 40, height: 40)
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .stroke(selectedThemePreset.swiftUIBorder, lineWidth: 1.2)
+                            .frame(width: 40, height: 40)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 18, weight: .bold))
+                            .foregroundColor(selectedThemePreset.swiftUIPrimaryText)
+                    }
                 }
 
-                Text(title)
-                    .font(.system(size: 34, weight: .heavy))
-                    .foregroundColor(selectedThemePreset.swiftUIPrimaryText)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(title)
+                        .font(.system(size: 34, weight: .heavy))
+                        .foregroundColor(selectedThemePreset.swiftUIPrimaryText)
 
-                Text(subtitle)
-                    .font(.system(size: 21, weight: .regular))
-                    .foregroundColor(selectedThemePreset.swiftUISecondaryText)
-                    .lineLimit(2)
+                    Text(subtitle)
+                        .font(.system(size: 20, weight: .regular))
+                        .foregroundColor(selectedThemePreset.swiftUISecondaryText)
+                        .lineLimit(2)
+                }
 
-                Text(statusText)
-                    .font(.system(size: 21, weight: .bold))
-                    .foregroundColor(selectedThemePreset.swiftUIAccent)
-                    .padding(.top, 4)
+                VStack(alignment: .leading, spacing: 12) {
+                    Rectangle()
+                        .fill(selectedThemePreset.swiftUIBorder)
+                        .frame(height: 1)
+
+                    HStack(spacing: 10) {
+                        RoundedRectangle(cornerRadius: 1.5)
+                            .fill(selectedThemePreset.swiftUIAccent)
+                            .frame(width: 4, height: 20)
+                        Text(statusText)
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundColor(selectedThemePreset.swiftUIPrimaryText)
+                            .lineLimit(1)
+                    }
+                }
             }
-            .padding(34)
-            .frame(maxWidth: .infinity, minHeight: 256, alignment: .leading)
+            .padding(32)
+            .frame(maxWidth: .infinity, minHeight: 274, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(selectedThemePreset.swiftUICardBackground)
+                LinearGradient(
+                    colors: [
+                        selectedThemePreset.swiftUISecondaryBackground,
+                        selectedThemePreset.swiftUICardBackground
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
             )
+            .overlay(alignment: .top) {
+                Rectangle()
+                    .fill(selectedThemePreset.swiftUIAccent.opacity(0.65))
+                    .frame(height: 2)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .stroke(selectedThemePreset.swiftUIAccent.opacity(0.32), lineWidth: 1.5)

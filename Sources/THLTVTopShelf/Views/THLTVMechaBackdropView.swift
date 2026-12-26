@@ -1,8 +1,8 @@
 import UIKit
 
-/// ROG-inspired ambient gaming backdrop featuring obsidian carbon base, top crimson energy glow,
-/// diagonal cyber slash lines, and subtle HUD hairline accents driven solely by `THLTVTopShelfTheme`.
-public final class THLTVROGBackdropView: UIView {
+/// Dark obsidian cyber-crimson gaming backdrop featuring top ambient glow,
+/// diagonal accents, and tactical HUD hairline details driven solely by `THLTVTopShelfTheme`.
+public final class THLTVMechaBackdropView: UIView {
     private let theme: THLTVTopShelfTheme
     private let topGlowLayer = CAGradientLayer()
     private let sideGlowLayer = CAGradientLayer()
@@ -73,7 +73,7 @@ public final class THLTVROGBackdropView: UIView {
         let w = bounds.width
         let h = bounds.height
 
-        // Subtle ROG-style 45-degree diagonal cyber slashes on top-right edge
+        // Subtle 45-degree diagonal cyber slashes on top-right edge
         for idx in 0..<5 {
             let offset = CGFloat(idx) * 32.0
             let startX = w - 450 + offset

@@ -60,7 +60,7 @@ public final class THLTVTopShelfViewController: UIViewController {
 
     private func setupViews() {
         view.backgroundColor = theme.backgroundColor
-        let backdropView = THLTVROGBackdropView(theme: theme)
+        let backdropView = THLTVMechaBackdropView(theme: theme)
 
         collectionView.translatesAutoresizingMaskIntoConstraints = false
         collectionView.backgroundColor = theme.transparentColor

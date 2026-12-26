@@ -13,7 +13,7 @@ enum DemoThemePreset: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .darkDefault:
-            return "ROG 玩家国度（默认）"
+            return "暗夜绯红（默认）"
         case .midnightBlue:
             return "午夜海蓝主题"
         case .cinemaGold:
@@ -24,7 +24,7 @@ enum DemoThemePreset: String, CaseIterable, Identifiable {
     var subtitle: String {
         switch self {
         case .darkDefault:
-            return "暗夜碳黑 × 激光绯红 · ROG 电竞机甲风格"
+            return "暗夜碳黑 × 激光绯红 · 硬朗机甲电竞风格"
         case .midnightBlue:
             return "深海蓝渐变基调 · 适合影视与浏览器 App"
         case .cinemaGold:
@@ -46,11 +46,11 @@ enum DemoThemePreset: String, CaseIterable, Identifiable {
     var editionBadge: String {
         switch self {
         case .darkDefault:
-            return "ROG EDITION"
+            return "CYBER CRIMSON"
         case .midnightBlue:
-            return "BLUE EDITION"
+            return "MIDNIGHT BLUE"
         case .cinemaGold:
-            return "GOLD EDITION"
+            return "CINEMA GOLD"
         }
     }
 

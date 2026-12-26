@@ -8,6 +8,7 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
     private let cardContainer = UIView()
     private let artworkContainer = UIView()
     private let artworkImageView = UIImageView()
+    private let topHighlightLine = UIView()
     private let categoryBadgeView = UIView()
     private let categoryLabel = UILabel()
     private let mediaBadgeView = UIView()
@@ -89,7 +90,7 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
             artworkImageView.image = localImg
         } else if let bundledName = item.bundledImageName,
                   let rawBundled = THLTVTopShelfResourceBundle.shared.image(named: bundledName) {
-            artworkImageView.contentMode = .scaleAspectFit
+            artworkImageView.contentMode = .scaleAspectFill
             artworkImageView.image = rawBundled
         } else {
             artworkImageView.contentMode = .scaleAspectFill
@@ -183,16 +184,20 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         cardContainer.clipsToBounds = false
 
         artworkContainer.translatesAutoresizingMaskIntoConstraints = false
-        artworkContainer.layer.cornerRadius = 7
+        artworkContainer.layer.cornerRadius = 8
         artworkContainer.layer.cornerCurve = .continuous
         artworkContainer.clipsToBounds = true
 
         artworkImageView.translatesAutoresizingMaskIntoConstraints = false
-        artworkImageView.contentMode = .scaleAspectFit
+        artworkImageView.contentMode = .scaleAspectFill
+
+        topHighlightLine.translatesAutoresizingMaskIntoConstraints = false
+        topHighlightLine.isUserInteractionEnabled = false
 
         categoryBadgeView.translatesAutoresizingMaskIntoConstraints = false
         categoryBadgeView.layer.cornerRadius = 5
         categoryBadgeView.layer.cornerCurve = .continuous
+        categoryBadgeView.layer.borderWidth = 1.0
 
         categoryLabel.translatesAutoresizingMaskIntoConstraints = false
         categoryLabel.font = UIFont.monospacedDigitSystemFont(ofSize: 16, weight: .heavy)
@@ -222,6 +227,7 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         contentView.addSubview(cardContainer)
         cardContainer.addSubview(artworkContainer)
         artworkContainer.addSubview(artworkImageView)
+        artworkContainer.addSubview(topHighlightLine)
         cardContainer.addSubview(categoryBadgeView)
         categoryBadgeView.addSubview(categoryLabel)
         cardContainer.addSubview(mediaBadgeView)
@@ -236,25 +242,30 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
             cardContainer.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             cardContainer.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
 
-            artworkContainer.topAnchor.constraint(equalTo: cardContainer.topAnchor, constant: 10),
-            artworkContainer.leadingAnchor.constraint(equalTo: cardContainer.leadingAnchor, constant: 10),
-            artworkContainer.trailingAnchor.constraint(equalTo: cardContainer.trailingAnchor, constant: -10),
-            artworkContainer.bottomAnchor.constraint(equalTo: cardContainer.bottomAnchor, constant: -10),
+            artworkContainer.topAnchor.constraint(equalTo: cardContainer.topAnchor, constant: 2.5),
+            artworkContainer.leadingAnchor.constraint(equalTo: cardContainer.leadingAnchor, constant: 2.5),
+            artworkContainer.trailingAnchor.constraint(equalTo: cardContainer.trailingAnchor, constant: -2.5),
+            artworkContainer.bottomAnchor.constraint(equalTo: cardContainer.bottomAnchor, constant: -2.5),
 
             artworkImageView.topAnchor.constraint(equalTo: artworkContainer.topAnchor),
             artworkImageView.leadingAnchor.constraint(equalTo: artworkContainer.leadingAnchor),
             artworkImageView.trailingAnchor.constraint(equalTo: artworkContainer.trailingAnchor),
             artworkImageView.bottomAnchor.constraint(equalTo: artworkContainer.bottomAnchor),
 
-            categoryBadgeView.topAnchor.constraint(equalTo: artworkContainer.topAnchor, constant: 8),
-            categoryBadgeView.leadingAnchor.constraint(equalTo: artworkContainer.leadingAnchor, constant: 8),
+            topHighlightLine.topAnchor.constraint(equalTo: artworkContainer.topAnchor),
+            topHighlightLine.leadingAnchor.constraint(equalTo: artworkContainer.leadingAnchor),
+            topHighlightLine.trailingAnchor.constraint(equalTo: artworkContainer.trailingAnchor),
+            topHighlightLine.heightAnchor.constraint(equalToConstant: 1.5),
+
+            categoryBadgeView.topAnchor.constraint(equalTo: artworkContainer.topAnchor, constant: 10),
+            categoryBadgeView.leadingAnchor.constraint(equalTo: artworkContainer.leadingAnchor, constant: 10),
 
             categoryLabel.topAnchor.constraint(equalTo: categoryBadgeView.topAnchor, constant: 4),
             categoryLabel.bottomAnchor.constraint(equalTo: categoryBadgeView.bottomAnchor, constant: -4),
             categoryLabel.leadingAnchor.constraint(equalTo: categoryBadgeView.leadingAnchor, constant: 9),
             categoryLabel.trailingAnchor.constraint(equalTo: categoryBadgeView.trailingAnchor, constant: -9),
 
-            mediaBadgeView.topAnchor.constraint(equalTo: artworkContainer.topAnchor, constant: 8),
+            mediaBadgeView.topAnchor.constraint(equalTo: artworkContainer.topAnchor, constant: 10),
             mediaBadgeView.leadingAnchor.constraint(equalTo: categoryBadgeView.trailingAnchor, constant: 6),
 
             mediaBadgeLabel.topAnchor.constraint(equalTo: mediaBadgeView.topAnchor, constant: 4),
@@ -262,8 +273,8 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
             mediaBadgeLabel.leadingAnchor.constraint(equalTo: mediaBadgeView.leadingAnchor, constant: 9),
             mediaBadgeLabel.trailingAnchor.constraint(equalTo: mediaBadgeView.trailingAnchor, constant: -9),
 
-            orderBadgeView.topAnchor.constraint(equalTo: artworkContainer.topAnchor, constant: 8),
-            orderBadgeView.trailingAnchor.constraint(equalTo: artworkContainer.trailingAnchor, constant: -8),
+            orderBadgeView.topAnchor.constraint(equalTo: artworkContainer.topAnchor, constant: 10),
+            orderBadgeView.trailingAnchor.constraint(equalTo: artworkContainer.trailingAnchor, constant: -10),
             orderBadgeView.widthAnchor.constraint(greaterThanOrEqualToConstant: 32),
             orderBadgeView.heightAnchor.constraint(equalToConstant: 32),
 
@@ -271,8 +282,8 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
             orderBadgeLabel.leadingAnchor.constraint(equalTo: orderBadgeView.leadingAnchor, constant: 8),
             orderBadgeLabel.trailingAnchor.constraint(equalTo: orderBadgeView.trailingAnchor, constant: -8),
 
-            checkmarkView.topAnchor.constraint(equalTo: artworkContainer.topAnchor, constant: 8),
-            checkmarkView.trailingAnchor.constraint(equalTo: artworkContainer.trailingAnchor, constant: -8),
+            checkmarkView.topAnchor.constraint(equalTo: artworkContainer.topAnchor, constant: 10),
+            checkmarkView.trailingAnchor.constraint(equalTo: artworkContainer.trailingAnchor, constant: -10),
             checkmarkView.widthAnchor.constraint(equalToConstant: 32),
             checkmarkView.heightAnchor.constraint(equalToConstant: 32)
         ])
@@ -283,7 +294,9 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         contentView.backgroundColor = theme.transparentColor
         cardContainer.backgroundColor = focused ? theme.cardFocusedBackgroundColor : theme.cardBackgroundColor
         artworkContainer.backgroundColor = theme.artworkBackdropColor
+        topHighlightLine.backgroundColor = focused ? theme.focusedBorderColor.withAlphaComponent(0.75) : theme.artworkGlowColor
         categoryBadgeView.backgroundColor = theme.previewOverlayColor
+        categoryBadgeView.layer.borderColor = theme.borderColor.cgColor
         categoryLabel.textColor = theme.artworkPrimaryTextColor
         mediaBadgeView.backgroundColor = isClockBadge ? theme.accentColor : theme.videoBadgeBackgroundColor
         mediaBadgeLabel.textColor = theme.artworkPrimaryTextColor
