@@ -184,7 +184,13 @@ final class THLTVTopShelfContentBuilderTests: XCTestCase {
             XCTFail("Expected builtin.clock.video item")
         }
 
-        XCTAssertEqual(THLTVAppIconBuiltInCatalog.builtInDemoOptions().count, 25)
+        let demoIcons = THLTVAppIconBuiltInCatalog.builtInDemoOptions()
+        XCTAssertEqual(demoIcons.count, 30)
+        for icon in demoIcons {
+            if let bundled = icon.bundledPreviewImageName {
+                XCTAssertNotNil(THLTVTopShelfResourceBundle.shared.image(named: bundled), "Missing preview image \(bundled)")
+            }
+        }
     }
 
     func testSectionGroupingMultiColumnAndSingleMergedColumn() {

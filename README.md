@@ -1,6 +1,6 @@
 # THLTVTopShelf
 
-专为 **tvOS 16.0+** 打造的极简双页面选择组件（**App 图标选择器** + **Top Shelf 展示配置器**），内置 **25 套桌面图标** 与 **30 款 Top Shelf 主题**（含 4 套实时系统时间时钟、动态流光视频与建筑/液态玻璃/水墨等纯享主题），点击即自动保存并生效，同时支持 **Swift Package Manager (SPM)** 与 **CocoaPods**。
+专为 **tvOS 16.0+** 打造的极简双页面选择组件（**App 图标选择器** + **Top Shelf 展示配置器**），内置 **30 套桌面图标** 与 **30 款 Top Shelf 主题**（含 4 套实时系统时间时钟、动态流光视频与建筑/液态玻璃/水墨等纯享主题），点击即自动保存并生效，同时支持 **Swift Package Manager (SPM)** 与 **CocoaPods**。
 
 ---
 
@@ -21,13 +21,13 @@
 | 页面 / 能力 | 宿主 App 需要配合的配置 |
 | :--- | :--- |
 | **1. 选择 Top Shelf 图标（自动更新主屏顶部栏）** | tvOS 规定只有 App 自带的 **Top Shelf Extension（`.appex`）** 才能向主屏幕提供 Top Shelf。<br>宿主 App 只需：<br>① 主 App 和 Top Shelf Extension **同时引入 `THLTVTopShelf`**；<br>② Extension 的 `ContentProvider` **继承 `THLTVTopShelfContentProvider`**（3 行代码）；<br>③ 两边 `.entitlements` 加同一行 `keychain-access-groups`（**无需修改描述文件**）。 |
-| **2. 选择 App 图标（运行时更换桌面图标）** | tvOS 10.2+ 支持 `setAlternateIconName`，但系统要求备选图标必须是独立的 **`.imagestack`（非 `.brandassets`）** 并编译进**宿主 App 自己的 `Assets.xcassets`**，且开启 `Include All App Icon Assets = YES`（Demo 示例工程内含全部 25 套，框架内置 `THLTVAppIconBuiltInCatalog.builtInDemoOptions()`）。<br>**TestFlight / App Store Connect 避坑**：部分版本 Xcode `actool` 会将 tvOS `CFBundleAlternateIcons` 写成字典并触发 `ITMS-90471` 校验报错；建议在主 App Target 添加 Run Script 将构建产物 `Info.plist` 中的 `CFBundleIcons.CFBundleAlternateIcons` 规范化为字符串数组（见下方集成说明或 Demo `project.yml`）。 |
+| **2. 选择 App 图标（运行时更换桌面图标）** | tvOS 10.2+ 支持 `setAlternateIconName`，但系统要求备选图标必须是独立的 **`.imagestack`（非 `.brandassets`）** 并编译进**宿主 App 自己的 `Assets.xcassets`**，且开启 `Include All App Icon Assets = YES`（Demo 示例工程内含全部 30 套，框架内置 `THLTVAppIconBuiltInCatalog.builtInDemoOptions()`）。<br>**TestFlight / App Store Connect 避坑**：部分版本 Xcode `actool` 会将 tvOS `CFBundleAlternateIcons` 写成字典并触发 `ITMS-90471` 校验报错；建议在主 App Target 添加 Run Script 将构建产物 `Info.plist` 中的 `CFBundleIcons.CFBundleAlternateIcons` 规范化为字符串数组（见下方集成说明或 Demo `project.yml`）。 |
 
 ---
 
 ## 核心特性
 
-- **内置 25 套桌面图标 + 多主题壁纸与实时时钟**：包含 4 套随系统当前时间实时渲染的桌面时钟（烟熏玻璃翻页、黑金液态腕表、极光悬浮潮汐、建筑斜阳）、动态呼吸极光视频、6 套纯享壁纸（黑金液态、建筑斜阳、极光液态、水墨烟岚、暮紫蔷薇、日落沙丘）及 19 套糖葫芦系列高清原图，开箱即用。
+- **内置 30 套桌面图标 + 多主题壁纸与实时时钟**：包含暗夜绯红机甲、冰川水晶棱镜、赛博霓虹波形、黑曜熔金琥珀、幻彩全息钛金、4 套随系统当前时间实时渲染的桌面时钟（烟熏玻璃翻页、黑金液态腕表、极光悬浮潮汐、建筑斜阳）、动态呼吸极光视频、6 套纯享壁纸及糖葫芦系列高清原图，开箱即用。
 - **顶部标签驱动的多样式与多图/视频轮播**：顶部标签支持一键切换 **全屏切换**（无按钮纯图 / 带操作按钮 / 带简介详情）、**卡片切换**（居中圆角大卡）、**分栏切换**（按分类分栏或单栏，支持 16:9 / 2:3 / 1:1）、传图 / 链接、恢复默认，支持实时桌面预览及远程/内置动态视频播放。
 - **局域网扫码传图与推送媒体链接**：内置 `NWListener` 上传服务与二维码生成器，手机扫码即可上传照片或推送网络图片 / MP4 / HLS 视频链接到 Apple TV，支持 App Group 共享或 Keychain 跨进程桥接。
 - **支持「使用 App 原版 Top Shelf」**：一键切回宿主 App `AppIcon.brandassets` 中的原生 Top Shelf，或回调重写的 `loadOriginalTopShelfContent`。
@@ -215,7 +215,7 @@ fi
 
 ## Demo 示例工程
 
-仓库内 `Example/THLTVTopShelfDemo` 提供了完整的 tvOS Demo（Bundle ID：`com.never88gone.thltopshelf`），内置 **25 套真实可切换的桌面图标** + **30 款 Top Shelf 主题（含实时时钟、动态视频与纯享壁纸）**：
+仓库内 `Example/THLTVTopShelfDemo` 提供了完整的 tvOS Demo（Bundle ID：`com.never88gone.thltopshelf`），内置 **30 套真实可切换的桌面图标** + **30 款 Top Shelf 主题（含实时时钟、动态视频与纯享壁纸）**：
 
 ```bash
 cd Example/THLTVTopShelfDemo

@@ -170,7 +170,7 @@ struct DemoHomeView: View {
                 codeTag: "MOD // 01",
                 symbol: "app.badge.fill",
                 title: "1. 选择 App 图标",
-                subtitle: "内置 25 套多主题 3D 桌面图标，点击即自动切换",
+                subtitle: "内置 30 套多主题 3D 桌面图标，点击即自动切换",
                 statusText: "当前：\(activeIconTitle)"
             ) {
                 isAppIconPickerPresented = true

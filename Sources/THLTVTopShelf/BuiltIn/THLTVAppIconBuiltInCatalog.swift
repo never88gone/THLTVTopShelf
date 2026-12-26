@@ -1,10 +1,10 @@
 import Foundation
 
-/// Curated catalog of 25 real Tanghulu & multi-theme tvOS App Icon options paired with bundled 5:3 previews.
+/// Curated catalog of 30 real Tanghulu & multi-theme tvOS App Icon options paired with bundled 5:3 previews.
 public final class THLTVAppIconBuiltInCatalog {
     public init() {}
 
-    /// Returns all 25 built-in App Icon options configured with their alternate icon names and previews.
+    /// Returns all 30 built-in App Icon options configured with their alternate icon names and previews.
     public static func builtInDemoOptions() -> [THLTVAppIconOption] {
         [
             THLTVAppIconOption(
@@ -181,6 +181,41 @@ public final class THLTVAppIconBuiltInCatalog {
                 subtitle: "宣纸淡墨远山与晨雾意境",
                 alternateIconName: "AppIconInkWash",
                 bundledPreviewImageName: "icon_preview_ink_wash.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.crimson_mecha",
+                title: "暗夜绯红机甲",
+                subtitle: "黑曜碳纤与激光绯红钛金六边徽标",
+                alternateIconName: "AppIconCrimsonMecha",
+                bundledPreviewImageName: "icon_preview_crimson_mecha.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.ice_crystal",
+                title: "冰川水晶棱镜",
+                subtitle: "北境暮色极简通透折射冰晶三角",
+                alternateIconName: "AppIconIceCrystal",
+                bundledPreviewImageName: "icon_preview_ice_crystal.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.cyber_pulse",
+                title: "赛博霓虹波形",
+                subtitle: "拉丝枪灰核心与青紫双环流光轨道",
+                alternateIconName: "AppIconCyberPulse",
+                bundledPreviewImageName: "icon_preview_cyber_pulse.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.lava_amber",
+                title: "黑曜熔金琥珀",
+                subtitle: "玄武岩暗面与流动金丝琉璃菱块",
+                alternateIconName: "AppIconLavaAmber",
+                bundledPreviewImageName: "icon_preview_lava_amber.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.holo_prism",
+                title: "幻彩全息钛金",
+                subtitle: "阳极空间灰钛金环嵌虹膜液态玻璃",
+                alternateIconName: "AppIconHoloPrism",
+                bundledPreviewImageName: "icon_preview_holo_prism.jpg"
             )
         ]
     }
