@@ -42,6 +42,7 @@ public final class THLTVAppIconPickerViewController: UIViewController {
 
     private func setupViews() {
         view.backgroundColor = theme.backgroundColor
+        let backdropView = THLTVROGBackdropView(theme: theme)
 
         collectionView.translatesAutoresizingMaskIntoConstraints = false
         collectionView.backgroundColor = theme.transparentColor
@@ -54,10 +55,16 @@ public final class THLTVAppIconPickerViewController: UIViewController {
         collectionView.dataSource = self
         collectionView.delegate = self
 
+        view.addSubview(backdropView)
         view.addSubview(headerBar)
         view.addSubview(collectionView)
 
         NSLayoutConstraint.activate([
+            backdropView.topAnchor.constraint(equalTo: view.topAnchor),
+            backdropView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            backdropView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            backdropView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
             headerBar.topAnchor.constraint(equalTo: view.topAnchor),
             headerBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             headerBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),

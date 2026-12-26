@@ -2,11 +2,14 @@ import UIKit
 
 /// Clean auto-save header bar displaying page title, subtitle, active status pill, and floating toast feedback.
 public final class THLTVTopShelfHeaderBarView: UIView {
+    private let titleAccentBar = UIView()
     private let titleStack = UIStackView()
     private let titleLabel = UILabel()
     private let subtitleLabel = UILabel()
     private let statusPillView = UIView()
+    private let statusIndicatorDot = UIView()
     private let statusPillLabel = UILabel()
+    private let bottomHairline = UIView()
     private let toastBannerView = UIView()
     private let toastLabel = UILabel()
 
@@ -59,6 +62,14 @@ public final class THLTVTopShelfHeaderBarView: UIView {
         clipsToBounds = false
         backgroundColor = theme.transparentColor
 
+        titleAccentBar.translatesAutoresizingMaskIntoConstraints = false
+        titleAccentBar.backgroundColor = theme.accentColor
+        titleAccentBar.layer.cornerRadius = 2
+        titleAccentBar.layer.shadowColor = theme.accentColor.cgColor
+        titleAccentBar.layer.shadowRadius = 10
+        titleAccentBar.layer.shadowOffset = .zero
+        titleAccentBar.layer.shadowOpacity = 0.75
+
         titleStack.translatesAutoresizingMaskIntoConstraints = false
         titleStack.axis = .vertical
         titleStack.spacing = 4
@@ -75,45 +86,71 @@ public final class THLTVTopShelfHeaderBarView: UIView {
         titleStack.addArrangedSubview(subtitleLabel)
 
         statusPillView.translatesAutoresizingMaskIntoConstraints = false
-        statusPillView.backgroundColor = theme.chipSelectedBackgroundColor
-        statusPillView.layer.cornerRadius = 15
+        statusPillView.backgroundColor = theme.secondaryBackgroundColor
+        statusPillView.layer.cornerRadius = 8
         statusPillView.layer.cornerCurve = .continuous
         statusPillView.layer.borderWidth = 1.5
         statusPillView.layer.borderColor = theme.accentColor.cgColor
 
+        statusIndicatorDot.translatesAutoresizingMaskIntoConstraints = false
+        statusIndicatorDot.backgroundColor = theme.accentColor
+        statusIndicatorDot.layer.cornerRadius = 2
+
         statusPillLabel.translatesAutoresizingMaskIntoConstraints = false
-        statusPillLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
+        statusPillLabel.font = UIFont.monospacedDigitSystemFont(ofSize: 18, weight: .bold)
         statusPillLabel.textColor = theme.primaryTextColor
+
+        bottomHairline.translatesAutoresizingMaskIntoConstraints = false
+        bottomHairline.backgroundColor = theme.accentColor.withAlphaComponent(0.45)
 
         toastBannerView.translatesAutoresizingMaskIntoConstraints = false
         toastBannerView.backgroundColor = theme.toastBackgroundColor
-        toastBannerView.layer.cornerRadius = 14
+        toastBannerView.layer.cornerRadius = 8
         toastBannerView.layer.cornerCurve = .continuous
         toastBannerView.layer.borderWidth = 1.5
-        toastBannerView.layer.borderColor = theme.successColor.cgColor
+        toastBannerView.layer.borderColor = theme.accentColor.cgColor
         toastBannerView.isHidden = true
 
         toastLabel.translatesAutoresizingMaskIntoConstraints = false
         toastLabel.font = UIFont.systemFont(ofSize: 21, weight: .semibold)
         toastLabel.textColor = theme.primaryTextColor
 
+        addSubview(titleAccentBar)
         addSubview(titleStack)
         addSubview(statusPillView)
+        statusPillView.addSubview(statusIndicatorDot)
         statusPillView.addSubview(statusPillLabel)
+        addSubview(bottomHairline)
         addSubview(toastBannerView)
         toastBannerView.addSubview(toastLabel)
 
         NSLayoutConstraint.activate([
+            titleAccentBar.topAnchor.constraint(equalTo: titleStack.topAnchor, constant: 4),
+            titleAccentBar.bottomAnchor.constraint(equalTo: titleStack.bottomAnchor, constant: -4),
+            titleAccentBar.leadingAnchor.constraint(
+                equalTo: leadingAnchor,
+                constant: THLTVTopShelfLayoutMetrics.pageHorizontalInset
+            ),
+            titleAccentBar.widthAnchor.constraint(equalToConstant: 5),
+
             titleStack.topAnchor.constraint(
                 equalTo: topAnchor,
                 constant: THLTVTopShelfLayoutMetrics.pageTopInset
             ),
-            titleStack.leadingAnchor.constraint(
+            titleStack.leadingAnchor.constraint(equalTo: titleAccentBar.trailingAnchor, constant: 16),
+            titleStack.trailingAnchor.constraint(lessThanOrEqualTo: statusPillView.leadingAnchor, constant: -24),
+            titleStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
+
+            bottomHairline.leadingAnchor.constraint(
                 equalTo: leadingAnchor,
                 constant: THLTVTopShelfLayoutMetrics.pageHorizontalInset
             ),
-            titleStack.trailingAnchor.constraint(lessThanOrEqualTo: statusPillView.leadingAnchor, constant: -24),
-            titleStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6),
+            bottomHairline.trailingAnchor.constraint(
+                equalTo: trailingAnchor,
+                constant: -THLTVTopShelfLayoutMetrics.pageHorizontalInset
+            ),
+            bottomHairline.bottomAnchor.constraint(equalTo: bottomAnchor),
+            bottomHairline.heightAnchor.constraint(equalToConstant: 1.5),
 
             statusPillView.centerYAnchor.constraint(equalTo: titleStack.centerYAnchor),
             statusPillView.trailingAnchor.constraint(
@@ -121,10 +158,15 @@ public final class THLTVTopShelfHeaderBarView: UIView {
                 constant: -THLTVTopShelfLayoutMetrics.pageHorizontalInset
             ),
 
+            statusIndicatorDot.centerYAnchor.constraint(equalTo: statusPillView.centerYAnchor),
+            statusIndicatorDot.leadingAnchor.constraint(equalTo: statusPillView.leadingAnchor, constant: 14),
+            statusIndicatorDot.widthAnchor.constraint(equalToConstant: 8),
+            statusIndicatorDot.heightAnchor.constraint(equalToConstant: 8),
+
             statusPillLabel.topAnchor.constraint(equalTo: statusPillView.topAnchor, constant: 8),
             statusPillLabel.bottomAnchor.constraint(equalTo: statusPillView.bottomAnchor, constant: -8),
-            statusPillLabel.leadingAnchor.constraint(equalTo: statusPillView.leadingAnchor, constant: 18),
-            statusPillLabel.trailingAnchor.constraint(equalTo: statusPillView.trailingAnchor, constant: -18),
+            statusPillLabel.leadingAnchor.constraint(equalTo: statusIndicatorDot.trailingAnchor, constant: 10),
+            statusPillLabel.trailingAnchor.constraint(equalTo: statusPillView.trailingAnchor, constant: -16),
 
             toastBannerView.topAnchor.constraint(equalTo: statusPillView.bottomAnchor, constant: 10),
             toastBannerView.trailingAnchor.constraint(

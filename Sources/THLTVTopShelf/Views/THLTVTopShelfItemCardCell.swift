@@ -183,7 +183,7 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         cardContainer.clipsToBounds = false
 
         artworkContainer.translatesAutoresizingMaskIntoConstraints = false
-        artworkContainer.layer.cornerRadius = 14
+        artworkContainer.layer.cornerRadius = 7
         artworkContainer.layer.cornerCurve = .continuous
         artworkContainer.clipsToBounds = true
 
@@ -191,14 +191,14 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         artworkImageView.contentMode = .scaleAspectFit
 
         categoryBadgeView.translatesAutoresizingMaskIntoConstraints = false
-        categoryBadgeView.layer.cornerRadius = 9
+        categoryBadgeView.layer.cornerRadius = 5
         categoryBadgeView.layer.cornerCurve = .continuous
 
         categoryLabel.translatesAutoresizingMaskIntoConstraints = false
         categoryLabel.font = UIFont.monospacedDigitSystemFont(ofSize: 16, weight: .heavy)
 
         mediaBadgeView.translatesAutoresizingMaskIntoConstraints = false
-        mediaBadgeView.layer.cornerRadius = 9
+        mediaBadgeView.layer.cornerRadius = 5
         mediaBadgeView.layer.cornerCurve = .continuous
         mediaBadgeView.isHidden = true
 
@@ -206,7 +206,7 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
         mediaBadgeLabel.font = UIFont.systemFont(ofSize: 15, weight: .bold)
 
         orderBadgeView.translatesAutoresizingMaskIntoConstraints = false
-        orderBadgeView.layer.cornerRadius = 16
+        orderBadgeView.layer.cornerRadius = 6
         orderBadgeView.layer.cornerCurve = .continuous
         orderBadgeView.isHidden = true
 
@@ -216,7 +216,7 @@ public final class THLTVTopShelfItemCardCell: UICollectionViewCell {
 
         checkmarkView.translatesAutoresizingMaskIntoConstraints = false
         checkmarkView.contentMode = .scaleAspectFit
-        checkmarkView.layer.cornerRadius = 16
+        checkmarkView.layer.cornerRadius = 6
         checkmarkView.layer.cornerCurve = .continuous
 
         contentView.addSubview(cardContainer)

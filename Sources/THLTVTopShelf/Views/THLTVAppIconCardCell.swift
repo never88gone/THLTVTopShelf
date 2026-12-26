@@ -88,7 +88,7 @@ public final class THLTVAppIconCardCell: UICollectionViewCell {
         cardContainer.clipsToBounds = false
 
         previewContainer.translatesAutoresizingMaskIntoConstraints = false
-        previewContainer.layer.cornerRadius = 14
+        previewContainer.layer.cornerRadius = 7
         previewContainer.layer.cornerCurve = .continuous
         previewContainer.clipsToBounds = true
 
@@ -96,7 +96,7 @@ public final class THLTVAppIconCardCell: UICollectionViewCell {
         previewImageView.contentMode = .scaleAspectFill
 
         indexBadgeView.translatesAutoresizingMaskIntoConstraints = false
-        indexBadgeView.layer.cornerRadius = 9
+        indexBadgeView.layer.cornerRadius = 5
         indexBadgeView.layer.cornerCurve = .continuous
 
         indexBadgeLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -104,7 +104,7 @@ public final class THLTVAppIconCardCell: UICollectionViewCell {
 
         checkmarkView.translatesAutoresizingMaskIntoConstraints = false
         checkmarkView.contentMode = .scaleAspectFit
-        checkmarkView.layer.cornerRadius = 16
+        checkmarkView.layer.cornerRadius = 6
         checkmarkView.layer.cornerCurve = .continuous
 
         contentView.addSubview(cardContainer)

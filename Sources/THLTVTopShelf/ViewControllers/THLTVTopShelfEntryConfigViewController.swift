@@ -73,10 +73,10 @@ public final class THLTVTopShelfEntryConfigViewController: UIViewController {
 
         panelView.translatesAutoresizingMaskIntoConstraints = false
         panelView.backgroundColor = theme.secondaryBackgroundColor
-        panelView.layer.cornerRadius = 28
+        panelView.layer.cornerRadius = 12
         panelView.layer.cornerCurve = .continuous
         panelView.layer.borderWidth = 2
-        panelView.layer.borderColor = theme.borderColor.cgColor
+        panelView.layer.borderColor = theme.accentColor.withAlphaComponent(0.65).cgColor
         panelView.clipsToBounds = false
 
         headerLabel.translatesAutoresizingMaskIntoConstraints = false

@@ -72,10 +72,10 @@ public final class THLTVTopShelfLayoutMetrics {
     public static let cardFocusedScale: CGFloat = 1.06
     public static let pillFocusedScale: CGFloat = 1.06
     public static let buttonFocusedScale: CGFloat = 1.05
-    public static let cardCornerRadius: CGFloat = 20.0
-    public static let focusedBorderWidth: CGFloat = 4.0
+    public static let cardCornerRadius: CGFloat = 10.0
+    public static let focusedBorderWidth: CGFloat = 3.5
     public static let normalBorderWidth: CGFloat = 1.5
-    public static let focusedShadowRadius: CGFloat = 22.0
-    public static let focusedShadowOffset = CGSize(width: 0.0, height: 14.0)
-    public static let focusedShadowOpacity: Float = 0.56
+    public static let focusedShadowRadius: CGFloat = 24.0
+    public static let focusedShadowOffset = CGSize(width: 0.0, height: 12.0)
+    public static let focusedShadowOpacity: Float = 0.64
 }

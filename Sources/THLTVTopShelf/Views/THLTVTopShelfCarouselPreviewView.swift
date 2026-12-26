@@ -87,10 +87,10 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
 
         stageContainer.translatesAutoresizingMaskIntoConstraints = false
         stageContainer.backgroundColor = theme.previewContainerBackgroundColor
-        stageContainer.layer.cornerRadius = 20
+        stageContainer.layer.cornerRadius = 10
         stageContainer.layer.cornerCurve = .continuous
         stageContainer.layer.borderWidth = 1.5
-        stageContainer.layer.borderColor = theme.borderColor.cgColor
+        stageContainer.layer.borderColor = theme.accentColor.withAlphaComponent(0.42).cgColor
         stageContainer.clipsToBounds = true
 
         stageContentView.translatesAutoresizingMaskIntoConstraints = false
@@ -98,10 +98,10 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
 
         badgePillView.translatesAutoresizingMaskIntoConstraints = false
         badgePillView.backgroundColor = theme.previewOverlayColor
-        badgePillView.layer.cornerRadius = 11
+        badgePillView.layer.cornerRadius = 6
         badgePillView.layer.cornerCurve = .continuous
         badgePillView.layer.borderWidth = 1
-        badgePillView.layer.borderColor = theme.borderColor.cgColor
+        badgePillView.layer.borderColor = theme.accentColor.withAlphaComponent(0.65).cgColor
 
         badgePillLabel.translatesAutoresizingMaskIntoConstraints = false
         badgePillLabel.font = UIFont.systemFont(ofSize: 15, weight: .bold)
@@ -209,9 +209,9 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
             dot.translatesAutoresizingMaskIntoConstraints = false
             let isCurrent = (idx == activeIndex % maxDots)
             dot.backgroundColor = isCurrent ? theme.accentColor : theme.artworkSecondaryTextColor.withAlphaComponent(0.38)
-            dot.layer.cornerRadius = 4
-            dot.widthAnchor.constraint(equalToConstant: isCurrent ? 20 : 8).isActive = true
-            dot.heightAnchor.constraint(equalToConstant: 8).isActive = true
+            dot.layer.cornerRadius = 2
+            dot.widthAnchor.constraint(equalToConstant: isCurrent ? 22 : 8).isActive = true
+            dot.heightAnchor.constraint(equalToConstant: 6).isActive = true
             pagerStack.addArrangedSubview(dot)
         }
     }
@@ -303,9 +303,9 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
         let prevItem = items.count > 1 ? items[(activeIndex - 1 + items.count) % items.count] : nil
         let nextItem = items.count > 1 ? items[(activeIndex + 1) % items.count] : nil
 
-        let centerCard = makeFramedPreviewCard(cornerRadius: 18, highlighted: true)
-        let leftCard = makeFramedPreviewCard(cornerRadius: 14, highlighted: false)
-        let rightCard = makeFramedPreviewCard(cornerRadius: 14, highlighted: false)
+        let centerCard = makeFramedPreviewCard(cornerRadius: 10, highlighted: true)
+        let leftCard = makeFramedPreviewCard(cornerRadius: 8, highlighted: false)
+        let rightCard = makeFramedPreviewCard(cornerRadius: 8, highlighted: false)
         leftCard.isHidden = (prevItem == nil)
         rightCard.isHidden = (nextItem == nil)
         leftCard.alpha = 0.65
@@ -365,7 +365,7 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
             pill.text = "  \(name)  "
             pill.textColor = active ? theme.accentTextColor : theme.secondaryTextColor
             pill.backgroundColor = active ? theme.accentColor : theme.chipBackgroundColor
-            pill.layer.cornerRadius = 9
+            pill.layer.cornerRadius = 6
             pill.layer.masksToBounds = true
             pill.heightAnchor.constraint(equalToConstant: 26).isActive = true
             groupRow.addArrangedSubview(pill)
@@ -381,7 +381,7 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
         let cardSize = previewSectionedCardSize(for: currentImageShape)
         for (idx, item) in visibleItems.enumerated() {
             let isCurrent = (idx == (activeIndex % visibleItems.count))
-            let card = makeFramedPreviewCard(cornerRadius: 12, highlighted: isCurrent)
+            let card = makeFramedPreviewCard(cornerRadius: 7, highlighted: isCurrent)
             card.widthAnchor.constraint(equalToConstant: cardSize.width).isActive = true
             card.heightAnchor.constraint(equalToConstant: cardSize.height).isActive = true
             if isCurrent { card.transform = CGAffineTransform(scaleX: 1.06, y: 1.06) }

@@ -74,7 +74,7 @@ struct DemoHomeView: View {
             .padding(.horizontal, 80)
             .padding(.vertical, 56)
         }
-        .background(selectedThemePreset.swiftUIBackground.ignoresSafeArea())
+        .background(rogBackdrop.ignoresSafeArea())
         .onAppear {
             activeSelection = THLTVTopShelfManager.currentSelection(
                 appGroupIdentifier: appGroupIdentifier,
@@ -95,20 +95,71 @@ struct DemoHomeView: View {
         )
     }
 
+    private var rogBackdrop: some View {
+        ZStack(alignment: .topLeading) {
+            selectedThemePreset.swiftUIBackground
+            RadialGradient(
+                colors: [selectedThemePreset.swiftUIAccentGlow, selectedThemePreset.swiftUITransparent],
+                center: UnitPoint(x: 0.14, y: 0.04),
+                startRadius: 20,
+                endRadius: 680
+            )
+            RadialGradient(
+                colors: [selectedThemePreset.swiftUIAccentGlow.opacity(0.6), selectedThemePreset.swiftUITransparent],
+                center: UnitPoint(x: 0.92, y: 0.18),
+                startRadius: 10,
+                endRadius: 540
+            )
+            GeometryReader { geo in
+                Path { path in
+                    for idx in 0..<4 {
+                        let startX = geo.size.width - 420 + CGFloat(idx) * 34
+                        path.move(to: CGPoint(x: startX, y: 0))
+                        path.addLine(to: CGPoint(x: startX + 260, y: 260))
+                    }
+                    path.move(to: CGPoint(x: 80, y: 186))
+                    path.addLine(to: CGPoint(x: geo.size.width - 80, y: 186))
+                }
+                .stroke(selectedThemePreset.swiftUIGridLine, lineWidth: 1.5)
+            }
+        }
+    }
+
     private var headerSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("糖葫芦桌面主题中心")
-                .font(.system(size: 52, weight: .heavy))
-                .foregroundColor(selectedThemePreset.swiftUIPrimaryText)
+        HStack(alignment: .center, spacing: 20) {
+            RoundedRectangle(cornerRadius: 2)
+                .fill(selectedThemePreset.swiftUIAccent)
+                .frame(width: 6, height: 84)
+                .shadow(color: selectedThemePreset.swiftUIAccent.opacity(0.8), radius: 12)
 
-            Text("两个极简配置页，点选即自动保存：支持切换桌面 App 图标与自定义电视顶部 Top Shelf（或恢复 App 默认画面）。")
-                .font(.system(size: 25, weight: .regular))
-                .foregroundColor(selectedThemePreset.swiftUISecondaryText)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 14) {
+                    Text("糖葫芦桌面主题中心")
+                        .font(.system(size: 50, weight: .heavy))
+                        .foregroundColor(selectedThemePreset.swiftUIPrimaryText)
 
-            if let deepLink = incomingDeepLink, !deepLink.isEmpty {
-                Text("最近从 Top Shelf 跳转：\(deepLink)")
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundColor(selectedThemePreset.swiftUIAccent)
+                    Text(selectedThemePreset.editionBadge)
+                        .font(.system(size: 16, weight: .black, design: .monospaced))
+                        .foregroundColor(selectedThemePreset.swiftUIAccent)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 5)
+                        .background(selectedThemePreset.swiftUIAccent.opacity(0.16))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6)
+                                .stroke(selectedThemePreset.swiftUIAccent.opacity(0.75), lineWidth: 1.2)
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                }
+
+                Text("两个极简配置页，点选即自动保存：支持切换桌面 App 图标与自定义电视顶部 Top Shelf（或恢复 App 默认画面）。")
+                    .font(.system(size: 24, weight: .regular))
+                    .foregroundColor(selectedThemePreset.swiftUISecondaryText)
+
+                if let deepLink = incomingDeepLink, !deepLink.isEmpty {
+                    Text("最近从 Top Shelf 跳转：\(deepLink)")
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundColor(selectedThemePreset.swiftUIAccent)
+                }
             }
         }
     }
@@ -116,6 +167,7 @@ struct DemoHomeView: View {
     private var entryCardsSection: some View {
         HStack(spacing: 48) {
             entryCardButton(
+                codeTag: "MOD // 01",
                 symbol: "app.badge.fill",
                 title: "1. 选择 App 图标",
                 subtitle: "内置 25 套多主题 3D 桌面图标，点击即自动切换",
@@ -125,6 +177,7 @@ struct DemoHomeView: View {
             }
 
             entryCardButton(
+                codeTag: "MOD // 02",
                 symbol: "sparkles.tv.fill",
                 title: "2. 自定义桌面 Top Shelf",
                 subtitle: "支持全屏切换、卡片切换、分栏切换三种轮播样式，以及扫码传图与视频链接轮播",
@@ -152,6 +205,7 @@ struct DemoHomeView: View {
     }
 
     private func entryCardButton(
+        codeTag: String,
         symbol: String,
         title: String,
         subtitle: String,
@@ -159,13 +213,20 @@ struct DemoHomeView: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 16) {
                     Image(systemName: symbol)
-                        .font(.system(size: 38, weight: .semibold))
+                        .font(.system(size: 36, weight: .semibold))
                         .foregroundColor(selectedThemePreset.swiftUIAccent)
+                    Text(codeTag)
+                        .font(.system(size: 15, weight: .bold, design: .monospaced))
+                        .foregroundColor(selectedThemePreset.swiftUIAccent)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(selectedThemePreset.swiftUIAccent.opacity(0.15))
+                        .clipShape(RoundedRectangle(cornerRadius: 4))
                     Spacer()
-                    Image(systemName: "chevron.right.circle.fill")
+                    Image(systemName: "chevron.right.square.fill")
                         .font(.system(size: 30, weight: .semibold))
                         .foregroundColor(selectedThemePreset.swiftUISecondaryText)
                 }
@@ -187,8 +248,12 @@ struct DemoHomeView: View {
             .padding(34)
             .frame(maxWidth: .infinity, minHeight: 256, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(selectedThemePreset.swiftUICardBackground)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(selectedThemePreset.swiftUIAccent.opacity(0.32), lineWidth: 1.5)
             )
         }
         .buttonStyle(.card)
@@ -207,22 +272,26 @@ struct DemoHomeView: View {
                             selectedThemePreset = preset
                         } label: {
                             HStack(spacing: 14) {
-                                Circle()
+                                RoundedRectangle(cornerRadius: 3)
                                     .fill(preset.swiftUIAccent)
-                                    .frame(width: 22, height: 22)
+                                    .frame(width: 18, height: 18)
                                 Text(preset.title)
                                     .font(.system(size: 23, weight: .bold))
                                     .foregroundColor(preset.swiftUIPrimaryText)
                                 if selectedThemePreset == preset {
-                                    Image(systemName: "checkmark.circle.fill")
+                                    Image(systemName: "checkmark.square.fill")
                                         .foregroundColor(preset.swiftUIAccent)
                                 }
                             }
                             .padding(.horizontal, 28)
                             .padding(.vertical, 20)
                             .background(
-                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
                                     .fill(preset.swiftUICardBackground)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .stroke(preset.swiftUIAccent.opacity(selectedThemePreset == preset ? 0.85 : 0.25), lineWidth: 1.5)
                             )
                         }
                         .buttonStyle(.card)

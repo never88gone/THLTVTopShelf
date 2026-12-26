@@ -59,7 +59,7 @@ public final class THLTVTopShelfOptionChipButton: UIButton {
     private func setupButton(title: String, symbolName: String?) {
         translatesAutoresizingMaskIntoConstraints = false
         clipsToBounds = false
-        layer.cornerRadius = 15
+        layer.cornerRadius = 8
         layer.cornerCurve = .continuous
 
         titleLabel?.font = UIFont.systemFont(ofSize: 20, weight: .bold)

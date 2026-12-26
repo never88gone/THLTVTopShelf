@@ -126,15 +126,15 @@ public final class THLTVTopShelfUploadPanelView: UIView, UICollectionViewDataSou
 
         leftPanel.translatesAutoresizingMaskIntoConstraints = false
         leftPanel.backgroundColor = theme.secondaryBackgroundColor
-        leftPanel.layer.cornerRadius = 24
+        leftPanel.layer.cornerRadius = 10
         leftPanel.layer.cornerCurve = .continuous
         leftPanel.layer.borderWidth = 1.5
-        leftPanel.layer.borderColor = theme.borderColor.cgColor
+        leftPanel.layer.borderColor = theme.accentColor.withAlphaComponent(0.35).cgColor
         leftPanel.clipsToBounds = false
 
         qrCard.translatesAutoresizingMaskIntoConstraints = false
         qrCard.backgroundColor = theme.qrBackgroundColor
-        qrCard.layer.cornerRadius = 20
+        qrCard.layer.cornerRadius = 8
         qrCard.layer.cornerCurve = .continuous
 
         qrImageView.translatesAutoresizingMaskIntoConstraints = false

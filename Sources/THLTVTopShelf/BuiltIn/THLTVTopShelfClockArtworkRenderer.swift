@@ -144,8 +144,9 @@ public final class THLTVTopShelfClockArtworkRenderer {
         let minSide = min(size.width, size.height)
         let inkColor = theme.previewScreenBackgroundColor.withAlphaComponent(0.78)
         let mutedInk = theme.previewScreenBackgroundColor.withAlphaComponent(0.56)
-        let textCenterX = size.width * 0.62
-        let textWidth = size.width * 0.54
+        let textCenterX = size.width * 0.54
+        let textWidth = size.width * 0.74
+        let clockSize = min(minSide * 0.38, size.width * 0.16)
 
         drawText(
             englishDate,
@@ -159,7 +160,7 @@ public final class THLTVTopShelfClockArtworkRenderer {
         )
         drawText(
             timeText,
-            font: UIFont.monospacedDigitSystemFont(ofSize: minSide * 0.40, weight: .light),
+            font: UIFont.monospacedDigitSystemFont(ofSize: clockSize, weight: .light),
             color: inkColor,
             kern: 1.5,
             alignment: .right,
