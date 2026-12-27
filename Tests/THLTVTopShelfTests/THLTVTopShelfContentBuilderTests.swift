@@ -185,11 +185,50 @@ final class THLTVTopShelfContentBuilderTests: XCTestCase {
         }
 
         let demoIcons = THLTVAppIconBuiltInCatalog.builtInDemoOptions()
-        XCTAssertEqual(demoIcons.count, 30)
+        XCTAssertEqual(demoIcons.count, 45)
         for icon in demoIcons {
             if let bundled = icon.bundledPreviewImageName {
                 XCTAssertNotNil(THLTVTopShelfResourceBundle.shared.image(named: bundled), "Missing preview image \(bundled)")
             }
+        }
+
+        let loopVideoIDs = [
+            "builtin.dyn.koi_pond",
+            "builtin.dyn.abyssal_fish",
+            "builtin.dyn.arctic_aurora",
+            "builtin.dyn.sakura_breeze",
+            "builtin.dyn.autumn_shrine"
+        ]
+        let loopVideos = items.filter { loopVideoIDs.contains($0.id) }
+        XCTAssertEqual(loopVideos.count, 5)
+        for videoItem in loopVideos {
+            XCTAssertEqual(videoItem.mediaKind, .video)
+            if let bundledImg = videoItem.bundledImageName {
+                XCTAssertNotNil(THLTVTopShelfResourceBundle.shared.image(named: bundledImg), "Missing banner cover \(bundledImg)")
+                if bundledImg.hasPrefix("ts_") {
+                    let fullImg = "ts_full_" + bundledImg.dropFirst(3)
+                    XCTAssertNotNil(THLTVTopShelfResourceBundle.shared.image(named: fullImg), "Missing full cover \(fullImg)")
+                }
+            }
+            if let bundledVid = videoItem.bundledVideoName {
+                XCTAssertNotNil(THLTVTopShelfResourceBundle.shared.videoURL(named: bundledVid), "Missing video \(bundledVid)")
+            } else {
+                XCTFail("Expected bundledVideoName for \(videoItem.id)")
+            }
+        }
+
+        let dynSelection = THLTVTopShelfSelection(
+            style: .carousel,
+            imageShape: .hdtv,
+            sectionTitle: "动态壁纸",
+            selectedItemIDs: loopVideos.map(\.id),
+            selectedItems: loopVideos,
+            carouselMode: .pure
+        )
+        let dynContent = builder.buildContent(from: dynSelection) as? TVTopShelfCarouselContent
+        XCTAssertEqual(dynContent?.items.count, 5)
+        for cItem in dynContent?.items ?? [] {
+            XCTAssertTrue(cItem.previewVideoURL?.lastPathComponent.hasSuffix(".mp4") == true)
         }
     }
 

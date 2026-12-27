@@ -1,10 +1,10 @@
 import Foundation
 
-/// Curated catalog of 30 real Tanghulu & multi-theme tvOS App Icon options paired with bundled 5:3 previews.
+/// Curated catalog of 45 real Tanghulu, minimalist & multi-theme tvOS App Icon options paired with bundled 5:3 previews.
 public final class THLTVAppIconBuiltInCatalog {
     public init() {}
 
-    /// Returns all 30 built-in App Icon options configured with their alternate icon names and previews.
+    /// Returns all 45 built-in App Icon options configured with their alternate icon names and previews.
     public static func builtInDemoOptions() -> [THLTVAppIconOption] {
         [
             THLTVAppIconOption(
@@ -216,6 +216,111 @@ public final class THLTVAppIconBuiltInCatalog {
                 subtitle: "阳极空间灰钛金环嵌虹膜液态玻璃",
                 alternateIconName: "AppIconHoloPrism",
                 bundledPreviewImageName: "icon_preview_holo_prism.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.simple_liquid_frost",
+                title: "极简液态冰玻",
+                subtitle: "深海柔光底与磨砂冰玻视差三角",
+                alternateIconName: "AppIconSimpleLiquidFrost",
+                bundledPreviewImageName: "icon_preview_simple_liquid_frost.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.simple_obsidian_crimson",
+                title: "极简暗夜赤刃",
+                subtitle: "曜石暗底六边形嵌赤红激光徽标",
+                alternateIconName: "AppIconSimpleObsidianCrimson",
+                bundledPreviewImageName: "icon_preview_simple_obsidian_crimson.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.simple_sakura_quartz",
+                title: "极简樱粉玉石",
+                subtitle: "柔粉渐变底与立体白玉五瓣樱花",
+                alternateIconName: "AppIconSimpleSakuraQuartz",
+                bundledPreviewImageName: "icon_preview_simple_sakura_quartz.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.simple_titanium_ring",
+                title: "极简钛银光环",
+                subtitle: "横向拉丝金属底嵌精密钛银光环",
+                alternateIconName: "AppIconSimpleTitaniumRing",
+                bundledPreviewImageName: "icon_preview_simple_titanium_ring.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.simple_eclipse_halo",
+                title: "极简日食光环",
+                subtitle: "深空暗黑底与暖橙日冕微光环",
+                alternateIconName: "AppIconSimpleEclipseHalo",
+                bundledPreviewImageName: "icon_preview_simple_eclipse_halo.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.simple_duotone_cyber",
+                title: "极简赛博叠影",
+                subtitle: "深靛底青紫双层磨砂玻璃三角",
+                alternateIconName: "AppIconSimpleDuotoneCyber",
+                bundledPreviewImageName: "icon_preview_simple_duotone_cyber.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.simple_jade_pebble",
+                title: "极简翡翠玉璧",
+                subtitle: "墨绿柔光底与温润翡翠玻璃玉环",
+                alternateIconName: "AppIconSimpleJadePebble",
+                bundledPreviewImageName: "icon_preview_simple_jade_pebble.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.simple_minimal_kitty",
+                title: "极简萌趣猫耳",
+                subtitle: "靛紫渐变底与立体磨砂猫耳剪影",
+                alternateIconName: "AppIconSimpleMinimalKitty",
+                bundledPreviewImageName: "icon_preview_simple_minimal_kitty.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.simple_minimal_vinyl",
+                title: "极简黑胶唱片",
+                subtitle: "暖炭黑底与细腻哑金唱片唱芯",
+                alternateIconName: "AppIconSimpleMinimalVinyl",
+                bundledPreviewImageName: "icon_preview_simple_minimal_vinyl.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.simple_wave_bars",
+                title: "极简几何声浪",
+                subtitle: "深海蓝底薄荷青渐变发光音柱",
+                alternateIconName: "AppIconSimpleWaveBars",
+                bundledPreviewImageName: "icon_preview_simple_wave_bars.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.simple_aurora_ribbon",
+                title: "极简极光环带",
+                subtitle: "极夜深青底交叉极光柔光双环",
+                alternateIconName: "AppIconSimpleAuroraRibbon",
+                bundledPreviewImageName: "icon_preview_simple_aurora_ribbon.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.simple_polaris_star",
+                title: "极简星芒罗盘",
+                subtitle: "午夜藏青底对称冰蓝四角星芒",
+                alternateIconName: "AppIconSimplePolarisStar",
+                bundledPreviewImageName: "icon_preview_simple_polaris_star.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.simple_solar_twin",
+                title: "极简丹霞双环",
+                subtitle: "酒红暗底暖橙珊瑚透明圆盘交叠",
+                alternateIconName: "AppIconSimpleSolarTwin",
+                bundledPreviewImageName: "icon_preview_simple_solar_twin.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.simple_ocean_ripple",
+                title: "极简碧海涟漪",
+                subtitle: "太平洋蓝底同心水波与亮珠核心",
+                alternateIconName: "AppIconSimpleOceanRipple",
+                bundledPreviewImageName: "icon_preview_simple_ocean_ripple.jpg"
+            ),
+            THLTVAppIconOption(
+                id: "icon.simple_neon_crescent",
+                title: "极简青碧弦月",
+                subtitle: "墨夜青底柔和青碧弯月与星芒",
+                alternateIconName: "AppIconSimpleNeonCrescent",
+                bundledPreviewImageName: "icon_preview_simple_neon_crescent.jpg"
             )
         ]
     }

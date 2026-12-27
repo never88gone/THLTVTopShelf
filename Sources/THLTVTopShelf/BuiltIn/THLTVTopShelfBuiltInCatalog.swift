@@ -170,6 +170,41 @@ public final class THLTVTopShelfBuiltInCatalog {
                 deepLinkPath: urlScheme.map { "\($0)://topshelf/item/builtin.clock.video" },
                 playActionPath: urlScheme.map { "\($0)://topshelf/play/builtin.clock.video" },
                 isBuiltIn: true
+            ),
+            makeLoopVideoItem(
+                id: "builtin.dyn.koi_pond",
+                title: "锦鲤清池游动",
+                subtitle: "三尾锦鲤自在游弋与荷叶水波涟漪无缝循环",
+                slug: "dyn_koi_pond",
+                urlScheme: urlScheme
+            ),
+            makeLoopVideoItem(
+                id: "builtin.dyn.abyssal_fish",
+                title: "深海神殿群鱼",
+                subtitle: "水下神殿热带鱼群穿梭与丁达尔光束流转",
+                slug: "dyn_abyssal_fish",
+                urlScheme: urlScheme
+            ),
+            makeLoopVideoItem(
+                id: "builtin.dyn.arctic_aurora",
+                title: "雪国极光温泉",
+                subtitle: "雪夜温泉木屋热气升腾、波光涟漪与漫天飞雪",
+                slug: "dyn_arctic_aurora",
+                urlScheme: urlScheme
+            ),
+            makeLoopVideoItem(
+                id: "builtin.dyn.sakura_breeze",
+                title: "海滨樱吹雪铁道",
+                subtitle: "夕阳海岸樱花瓣漫天飞舞与远海金波微动",
+                slug: "dyn_sakura_breeze",
+                urlScheme: urlScheme
+            ),
+            makeLoopVideoItem(
+                id: "builtin.dyn.autumn_shrine",
+                title: "神社红叶光瀑",
+                subtitle: "古社鸟居红枫落叶纷飞与林间金色光瀑流淌",
+                slug: "dyn_autumn_shrine",
+                urlScheme: urlScheme
             )
         ]
 
@@ -287,6 +322,40 @@ public final class THLTVTopShelfBuiltInCatalog {
             cachedImageFileName: nil,
             artworkStyle: artworkStyle,
             symbolName: symbolName,
+            deepLinkPath: deepLink,
+            playActionPath: playLink,
+            isBuiltIn: true
+        )
+    }
+
+    private func makeLoopVideoItem(
+        id: String,
+        title: String,
+        subtitle: String,
+        slug: String,
+        urlScheme: String?
+    ) -> THLTVTopShelfItem {
+        let deepLink: String?
+        let playLink: String?
+        if let scheme = urlScheme?.trimmingCharacters(in: .whitespacesAndNewlines), !scheme.isEmpty {
+            deepLink = "\(scheme)://topshelf/item/\(id)"
+            playLink = "\(scheme)://topshelf/play/\(id)"
+        } else {
+            deepLink = nil
+            playLink = nil
+        }
+
+        return THLTVTopShelfItem(
+            id: id,
+            title: title,
+            subtitle: subtitle,
+            badge: "循环动效",
+            category: "动态壁纸",
+            mediaKind: .video,
+            bundledImageName: "ts_\(slug).jpg",
+            bundledVideoName: "ts_\(slug).mp4",
+            artworkStyle: .auroraCinema,
+            symbolName: "play.circle.fill",
             deepLinkPath: deepLink,
             playActionPath: playLink,
             isBuiltIn: true

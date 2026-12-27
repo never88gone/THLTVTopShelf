@@ -202,6 +202,9 @@ public final class THLTVTopShelfViewController: UIViewController {
                 items: viewModel.selectedOrderItems,
                 localImageResolver: { [weak self] item in
                     self?.viewModel.localPreviewImageURL(for: item)
+                },
+                videoURLResolver: { [weak self] item in
+                    self?.viewModel.storage.resolvedVideoURL(for: item, preferExtensionLoopback: false)
                 }
             )
         }

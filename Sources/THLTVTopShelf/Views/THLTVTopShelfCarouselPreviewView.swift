@@ -10,6 +10,7 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
     private let stageContentView = UIView()
 
     private let theme: THLTVTopShelfTheme
+    private lazy var factory = THLTVTopShelfPreviewFactory(theme: theme)
     private var items: [THLTVTopShelfItem] = []
     private var currentStyle: THLTVTopShelfStyle = .carousel
     private var currentCarouselMode: THLTVTopShelfCarouselMode = .pure
@@ -18,11 +19,26 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
     private var sectionGroupingEnabled: Bool = false
     private var entryConfig: THLTVTopShelfEntryConfig = THLTVTopShelfEntryConfig()
     private var resolveLocalURL: ((THLTVTopShelfItem) -> URL?)?
+    private var resolveVideoURL: ((THLTVTopShelfItem) -> URL?)?
 
     private var activeIndex: Int = 0
     private var activeImageTasks: [URLSessionDataTask] = []
     private var autoPlayTimer: Timer?
     private var renderGeneration: Int = 0
+
+    public override var isHidden: Bool {
+        didSet {
+            guard isHidden != oldValue else { return }
+            if isHidden {
+                autoPlayTimer?.invalidate()
+                autoPlayTimer = nil
+                stopActiveLoopVideos()
+            } else {
+                renderStage(animated: false)
+                restartTimerIfNeeded()
+            }
+        }
+    }
 
     public init(theme: THLTVTopShelfTheme) {
         self.theme = theme
@@ -49,7 +65,8 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
         sectionGroupingEnabled: Bool,
         entryConfig: THLTVTopShelfEntryConfig,
         items: [THLTVTopShelfItem],
-        localImageResolver: @escaping (THLTVTopShelfItem) -> URL?
+        localImageResolver: @escaping (THLTVTopShelfItem) -> URL?,
+        videoURLResolver: ((THLTVTopShelfItem) -> URL?)? = nil
     ) {
         let countChanged = (self.items.map(\.id) != items.map(\.id))
         let styleChanged = (self.currentStyle != style)
@@ -62,6 +79,7 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
         self.entryConfig = entryConfig
         self.items = items
         self.resolveLocalURL = localImageResolver
+        self.resolveVideoURL = videoURLResolver
 
         if items.isEmpty {
             activeIndex = 0
@@ -154,6 +172,12 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
         activeImageTasks.removeAll()
     }
 
+    private func stopActiveLoopVideos() {
+        stageContentView.subviews.compactMap { $0 as? THLTVTopShelfLoopVideoView }.forEach {
+            $0.stop()
+        }
+    }
+
     private func renderStage(animated: Bool) {
         cancelImageTasks()
         renderGeneration += 1
@@ -244,6 +268,21 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
         ])
         loadArtwork(for: item, into: backdropView, size: CGSize(width: 1280, height: 720), generation: generation)
         loadArtwork(for: item, into: imageView, size: CGSize(width: 1280, height: 720), generation: generation)
+
+        if currentStyle == .carousel,
+           item.mediaKind == .video,
+           let videoURL = factory.resolvedVideoURL(for: item, customResolver: resolveVideoURL) {
+            let loopVideoView = THLTVTopShelfLoopVideoView()
+            loopVideoView.translatesAutoresizingMaskIntoConstraints = false
+            stageContentView.addSubview(loopVideoView)
+            NSLayoutConstraint.activate([
+                loopVideoView.topAnchor.constraint(equalTo: stageContentView.topAnchor),
+                loopVideoView.bottomAnchor.constraint(equalTo: stageContentView.bottomAnchor),
+                loopVideoView.leadingAnchor.constraint(equalTo: stageContentView.leadingAnchor),
+                loopVideoView.trailingAnchor.constraint(equalTo: stageContentView.trailingAnchor)
+            ])
+            loopVideoView.play(url: videoURL, videoGravity: .resizeAspect)
+        }
         guard currentCarouselMode != .pure else { return }
 
         let overlay = UIView()
@@ -267,8 +306,8 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
         subtitleLabel.isHidden = (currentCarouselMode != .details)
 
         let btnStack = UIStackView(arrangedSubviews: [
-            makeMiniActionChip(title: "▶ 播放", primary: true),
-            makeMiniActionChip(title: "更多信息", primary: false)
+            factory.makeMiniActionChip(title: "▶ 播放", primary: true),
+            factory.makeMiniActionChip(title: "更多信息", primary: false)
         ])
         btnStack.translatesAutoresizingMaskIntoConstraints = false
         btnStack.axis = .horizontal
@@ -303,9 +342,9 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
         let prevItem = items.count > 1 ? items[(activeIndex - 1 + items.count) % items.count] : nil
         let nextItem = items.count > 1 ? items[(activeIndex + 1) % items.count] : nil
 
-        let centerCard = makeFramedPreviewCard(cornerRadius: 10, highlighted: true)
-        let leftCard = makeFramedPreviewCard(cornerRadius: 8, highlighted: false)
-        let rightCard = makeFramedPreviewCard(cornerRadius: 8, highlighted: false)
+        let centerCard = factory.makeFramedCard(cornerRadius: 10, highlighted: true)
+        let leftCard = factory.makeFramedCard(cornerRadius: 8, highlighted: false)
+        let rightCard = factory.makeFramedCard(cornerRadius: 8, highlighted: false)
         leftCard.isHidden = (prevItem == nil)
         rightCard.isHidden = (nextItem == nil)
         leftCard.alpha = 0.65
@@ -378,10 +417,10 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
         cardsRow.spacing = 18
 
         let visibleItems = Array(items.prefix(6))
-        let cardSize = previewSectionedCardSize(for: currentImageShape)
+        let cardSize = factory.sectionedCardSize(for: currentImageShape)
         for (idx, item) in visibleItems.enumerated() {
             let isCurrent = (idx == (activeIndex % visibleItems.count))
-            let card = makeFramedPreviewCard(cornerRadius: 7, highlighted: isCurrent)
+            let card = factory.makeFramedCard(cornerRadius: 7, highlighted: isCurrent)
             card.widthAnchor.constraint(equalToConstant: cardSize.width).isActive = true
             card.heightAnchor.constraint(equalToConstant: cardSize.height).isActive = true
             if isCurrent { card.transform = CGAffineTransform(scaleX: 1.06, y: 1.06) }
@@ -400,62 +439,6 @@ public final class THLTVTopShelfCarouselPreviewView: UIView {
             cardsRow.centerXAnchor.constraint(equalTo: stageContentView.centerXAnchor),
             cardsRow.bottomAnchor.constraint(lessThanOrEqualTo: stageContentView.bottomAnchor, constant: -10)
         ])
-    }
-
-    private func previewSectionedCardSize(for shape: THLTVTopShelfImageShape) -> CGSize {
-        switch shape {
-        case .hdtv: return CGSize(width: 212, height: 118)
-        case .poster: return CGSize(width: 82, height: 122)
-        case .square: return CGSize(width: 120, height: 120)
-        }
-    }
-
-    private func makeFramedPreviewCard(cornerRadius: CGFloat, highlighted: Bool) -> UIView {
-        let box = UIView()
-        box.translatesAutoresizingMaskIntoConstraints = false
-        box.backgroundColor = theme.cardBackgroundColor
-        box.layer.cornerRadius = cornerRadius
-        box.layer.cornerCurve = .continuous
-        box.layer.borderWidth = highlighted ? 2.5 : 1.0
-        box.layer.borderColor = (highlighted ? theme.focusedBorderColor : theme.borderColor).cgColor
-        box.clipsToBounds = true
-
-        let imgView = UIImageView()
-        imgView.translatesAutoresizingMaskIntoConstraints = false
-        imgView.contentMode = .scaleAspectFill
-        imgView.clipsToBounds = true
-        box.addSubview(imgView)
-        NSLayoutConstraint.activate([
-            imgView.topAnchor.constraint(equalTo: box.topAnchor),
-            imgView.bottomAnchor.constraint(equalTo: box.bottomAnchor),
-            imgView.leadingAnchor.constraint(equalTo: box.leadingAnchor),
-            imgView.trailingAnchor.constraint(equalTo: box.trailingAnchor)
-        ])
-        return box
-    }
-
-    private func makeMiniActionChip(title: String, primary: Bool) -> UIView {
-        let label = UILabel()
-        label.translatesAutoresizingMaskIntoConstraints = false
-        label.text = title
-        label.font = UIFont.systemFont(ofSize: 15, weight: .bold)
-        label.textColor = primary ? theme.buttonFocusedTextColor : theme.artworkPrimaryTextColor
-
-        let chip = UIView()
-        chip.translatesAutoresizingMaskIntoConstraints = false
-        chip.backgroundColor = primary ? theme.buttonFocusedBackgroundColor : theme.chipBackgroundColor
-        chip.layer.cornerRadius = 14
-        chip.layer.cornerCurve = .continuous
-        chip.layer.borderWidth = 1
-        chip.layer.borderColor = theme.borderColor.cgColor
-        chip.addSubview(label)
-        NSLayoutConstraint.activate([
-            label.topAnchor.constraint(equalTo: chip.topAnchor, constant: 6),
-            label.bottomAnchor.constraint(equalTo: chip.bottomAnchor, constant: -6),
-            label.leadingAnchor.constraint(equalTo: chip.leadingAnchor, constant: 14),
-            label.trailingAnchor.constraint(equalTo: chip.trailingAnchor, constant: -14)
-        ])
-        return chip
     }
 
     private func loadArtwork(for item: THLTVTopShelfItem, into imageView: UIImageView, size: CGSize, generation: Int) {

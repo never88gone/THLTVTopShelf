@@ -72,6 +72,7 @@ final class THLTVTopShelfViewModelTests: XCTestCase {
 
         let preview = THLTVTopShelfCarouselPreviewView(theme: .darkDefault)
         preview.frame = CGRect(x: 0, y: 0, width: 1920, height: 184)
+        let loopVideoItem = viewModel.availableItems.first(where: { $0.id == "builtin.dyn.koi_pond" }) ?? second
         for previewStyle in [THLTVTopShelfStyle.carousel, .inset, .sectioned] {
             preview.updatePreview(
                 style: previewStyle,
@@ -80,8 +81,11 @@ final class THLTVTopShelfViewModelTests: XCTestCase {
                 sectionTitle: "精选",
                 sectionGroupingEnabled: true,
                 entryConfig: THLTVTopShelfEntryConfig(enabled: true),
-                items: [viewModel.availableItems[0], second, third],
-                localImageResolver: { _ in nil }
+                items: [loopVideoItem, second, third],
+                localImageResolver: { _ in nil },
+                videoURLResolver: { item in
+                    viewModel.storage.resolvedVideoURL(for: item, preferExtensionLoopback: false)
+                }
             )
             preview.layoutIfNeeded()
             preview.advanceNext(animated: false)
